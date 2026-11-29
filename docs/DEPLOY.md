@@ -21,7 +21,7 @@ Check: `tardigeddon.com` appears under **Websites** in the dashboard.
 1. **Workers & Pages → Create**, then the small **"Looking to deploy Pages?
    Get started"** link at the bottom (the default flow makes a Worker, with a
    `npx wrangler deploy` command; that is the wrong one). Choose **Import an
-   existing Git repository** and pick `EVCV/TardiGeddon`. Allow Cloudflare's
+   existing Git repository** and pick `EVCV-Studios/TardiGeddon`. Allow Cloudflare's
    GitHub app access to it if asked.
 2. Build settings:
    - Production branch: `main`
@@ -64,7 +64,7 @@ Check: an email to support@tardigeddon.com arrives in your inbox.
    dollars a month.
 2. Install `flyctl` (fly.io/docs/flyctl/install) and run `fly auth login`.
 3. Clone the repo and run the commands from inside it (`fly deploy` needs
-   `fly.toml`): `git clone https://github.com/EVCV/TardiGeddon.git`,
+   `fly.toml`): `git clone https://github.com/EVCV-Studios/TardiGeddon.git`,
    `cd TardiGeddon`, `fly apps create tardigeddon-server`. If that name is
    taken, pick another and put it as `app` in `fly.toml`. Then run
    `fly deploy --ha=false`: rooms live in memory, so there must be exactly one
