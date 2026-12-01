@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Facebook Group Cards</title>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Kalam:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#2a2222; --red:#d8423f; --blue:#2f5fb3; --green:#2f8a3e; --paper:#fffdf6; --note:#ffec8a; --tape:rgba(235,222,180,.82); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #bbb; display: flex; flex-direction: column; gap: 40px; align-items: center; padding: 40px 0; }
+  .card {
+    width: 1080px; height: 1350px; position: relative; overflow: hidden;
+    background: var(--paper); color: var(--ink); font-family: 'Kalam', cursive;
+    padding: 70px 72px;
+    /* faint ruled-paper lines so it reads as paper, not a template */
+    background-image: repeating-linear-gradient(transparent 0 58px, rgba(47,95,179,.07) 58px 60px);
+  }
+  .card.grid { background-image:
+      linear-gradient(rgba(47,95,179,.06) 2px, transparent 2px),
+      linear-gradient(90deg, rgba(47,95,179,.06) 2px, transparent 2px);
+    background-size: 54px 54px; }
+  .marker { font-family: 'Permanent Marker', cursive; font-weight: 400; }
+  .hand { font-family: 'Patrick Hand', cursive; }
+  .red { color: var(--red); } .blue { color: var(--blue); } .green { color: var(--green); }
+  h1 { font-family: 'Permanent Marker', cursive; font-weight: 400; margin: 0; line-height: .98; }
+  .squig { display: block; height: 22px; }
+  .photo { position: absolute; background: #fff; padding: 14px 14px 52px; box-shadow: 0 4px 12px rgba(0,0,0,.22); }
+  .photo img { width: 100%; display: block; border: 1px solid #ddd; }
+  .photo figcaption { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-family: 'Patrick Hand', cursive; font-size: 30px; }
+  .tape { position: absolute; width: 140px; height: 44px; background: var(--tape); }
+  .note { position: absolute; background: var(--note); padding: 34px 30px 28px; box-shadow: 0 6px 12px rgba(0,0,0,.16);
+    font-family: 'Patrick Hand', cursive; text-align: center; line-height: 1.1; }
+  .note::before { content: ''; position: absolute; left: 50%; top: -18px; width: 120px; height: 38px; margin-left: -60px; background: var(--tape); transform: rotate(-3deg); }
+  .logo { position: absolute; }
+  .foot { position: absolute; left: 72px; right: 72px; bottom: 56px; display: flex; justify-content: space-between; align-items: flex-end; }
+  .url { font-family: 'Permanent Marker', cursive; font-size: 54px; line-height: 1; }
+  .url small { display: block; font-family: 'Patrick Hand', cursive; font-size: 30px; color: #555; margin-top: 8px; }
+  .by { font-family: 'Permanent Marker', cursive; font-size: 32px; text-align: right; transform: rotate(-2deg); }
+  .circle { position: absolute; border: 5px solid var(--red); border-radius: 50%; }
+  ul.ticks { list-style: none; padding: 0; margin: 0; }
+  ul.ticks li { position: relative; padding-left: 52px; margin-bottom: 16px; }
+  ul.ticks li::before { content: '✔'; position: absolute; left: 0; top: -4px; color: var(--green); font-family: 'Permanent Marker', cursive; font-size: 44px; }
+
+  /* the apps: black store badges in the site's style (site/src/components/AppStores.tsx) */
+  .stores { display: flex; gap: 14px; margin-top: 16px; }
+  .badge { display: inline-block; background: #1d1717; color: #fff; border-radius: 14px; padding: 9px 20px 11px;
+    font-family: 'Helvetica Neue', Arial, sans-serif; font-weight: 700; font-size: 28px; line-height: 1; letter-spacing: -.2px; transform: rotate(-1deg); }
+  .badge small { display: block; font-weight: 500; font-size: 14px; letter-spacing: .2px; margin: 0 0 3px; color: #fff; font-family: inherit; }
+</style>
+</head>
+<body>
+
+<!-- 1. Ambulance / paramedic / NHS groups -->
+<div class="card" id="fb-1-offload">
+  <p class="hand" style="font-size:40px;margin:0 0 6px;transform:rotate(-1.5deg);color:#555">To everyone stuck in the queue outside ED…</p>
+  <h1 style="font-size:132px;transform:rotate(-2deg);transform-origin:left">Bored<br>waiting to<br><span class="red">offload?</span></h1>
+  <svg class="squig" style="width:760px;margin:6px 0 0 10px" viewBox="0 0 300 14" preserveAspectRatio="none"><path d="M3 9 C 40 3, 70 12, 110 7 S 180 4, 220 8 S 280 6, 297 5" fill="none" stroke="#d8423f" stroke-width="3.4" stroke-linecap="round"/></svg>
+  <figure class="photo" style="left:300px;top:610px;width:690px;transform:rotate(3deg);margin:0">
+    <span class="tape" style="top:-20px;left:-40px;transform:rotate(-35deg)"></span>
+    <span class="tape" style="top:-18px;right:-44px;transform:rotate(30deg)"></span>
+    <img src="shot-aim.webp" alt="">
+    <figcaption>blow up some tardigrades instead</figcaption>
+  </figure>
+  <div class="note" style="left:62px;top:900px;width:330px;transform:rotate(-4deg);font-size:38px">
+    <span class="marker" style="font-size:40px;display:block;margin-bottom:8px">Free!</span>on iPhone, Android or in your browser
+  </div>
+  <div class="foot">
+    <div class="url">tardigeddon.com<small>link in the comments 👇</small><span class="stores"><span class="badge"><small>Download on the</small>App Store</span><span class="badge"><small>Get it on</small>Google Play</span></span></div>
+    <div class="by">Made by a<br><span class="red">paramedic</span> 🚑</div>
+  </div>
+</div>
+
+<!-- 2. Indie / gaming / "I made this" groups -->
+<div class="card grid" id="fb-2-i-made-this">
+  <p class="hand" style="font-size:46px;margin:0;transform:rotate(-1deg)">Day job: <b>paramedic</b> 🚑</p>
+  <p class="hand" style="font-size:46px;margin:0 0 22px;transform:rotate(-1deg)">Side project: <b>this…</b></p>
+  <h1 style="font-size:104px;transform:rotate(-2deg);transform-origin:left">I made a game where<br><span class="blue">tardigrades</span><br>have <span class="red">bazookas</span></h1>
+  <figure class="photo" style="left:90px;top:640px;width:760px;transform:rotate(-2.5deg);margin:0">
+    <span class="tape" style="top:-22px;left:50%;margin-left:-70px;transform:rotate(2deg)"></span>
+    <img src="shot-crater.webp" alt="">
+    <figcaption>the CPU is "thinking"… it's about to wreck me</figcaption>
+  </figure>
+  <img class="logo" src="tardi_party.png" alt="" style="right:60px;top:560px;width:170px;transform:rotate(12deg)">
+  <div class="foot">
+    <div class="url">tardigeddon.com<small>free · app or browser · I'd love your feedback</small><span class="stores"><span class="badge"><small>Download on the</small>App Store</span><span class="badge"><small>Get it on</small>Google Play</span></span></div>
+  </div>
+</div>
+
+<!-- 3. Gaming groups: the weapons -->
+<div class="card" id="fb-3-weapons">
+  <h1 style="font-size:116px;transform:rotate(-2deg);transform-origin:left">Pick your<br><span class="red">poison.</span></h1>
+  <svg class="squig" style="width:560px;margin:8px 0 0 8px" viewBox="0 0 300 14" preserveAspectRatio="none"><path d="M3 9 C 40 3, 70 12, 110 7 S 180 4, 220 8 S 280 6, 297 5" fill="none" stroke="#d8423f" stroke-width="3.4" stroke-linecap="round"/></svg>
+  <p style="font-size:44px;line-height:1.2;margin:26px 0 0;max-width:900px">Spore Bazooka. Sticky Dynamite. Acid Rain.<br>A homing spore. A <i>very</i> angry rotifer.</p>
+  <figure class="photo" style="left:60px;top:540px;width:800px;transform:rotate(2deg);margin:0">
+    <span class="tape" style="top:-20px;left:-36px;transform:rotate(-32deg)"></span>
+    <span class="tape" style="bottom:30px;right:-46px;transform:rotate(-28deg)"></span>
+    <img src="shot-weapons.webp" alt="">
+    <figcaption>30-odd daft weapons. none of them for sale.</figcaption>
+  </figure>
+  <div class="note" style="right:46px;top:930px;width:280px;transform:rotate(5deg);font-size:36px">
+    turn-based artillery, like the old days 💥
+  </div>
+  <div class="foot">
+    <div class="url">tardigeddon.com<small>free · never pay-to-win</small><span class="stores"><span class="badge"><small>Download on the</small>App Store</span><span class="badge"><small>Get it on</small>Google Play</span></span></div>
+    <div class="by">made by a<br><span class="red">paramedic</span> 🚑</div>
+  </div>
+</div>
+
+<!-- 4. Friends / family / pass-the-phone -->
+<div class="card grid" id="fb-4-pass-the-phone">
+  <h1 style="font-size:100px;white-space:nowrap;transform:rotate(-2.5deg);transform-origin:left">Pass the phone.</h1>
+  <h1 class="red" style="font-size:94px;white-space:nowrap;transform:rotate(-1deg);transform-origin:left;margin-top:18px">Ruin a friendship.</h1>
+  <figure class="photo" style="left:72px;top:380px;width:936px;transform:rotate(-1.5deg);margin:0">
+    <span class="tape" style="top:-20px;left:-34px;transform:rotate(-30deg)"></span>
+    <span class="tape" style="top:-20px;right:-34px;transform:rotate(30deg)"></span>
+    <img src="shot-phone.webp" alt="">
+    <figcaption>drag to aim, let go, regret everything</figcaption>
+  </figure>
+  <ul class="ticks" style="position:absolute;left:84px;top:900px;font-size:40px;line-height:1.15">
+    <li>Up to 10 teams on one phone</li>
+    <li>Or vs the computer, or online</li>
+    <li>Free app, or play in your browser</li>
+  </ul>
+  <div class="note" style="right:70px;top:890px;width:290px;transform:rotate(4deg);font-size:34px">
+    <span class="marker" style="font-size:34px;display:block;margin-bottom:6px">Apps out now!</span>iPhone, iPad &amp; Android
+  </div>
+  <div class="foot">
+    <div class="url">tardigeddon.com<span class="stores"><span class="badge"><small>Download on the</small>App Store</span><span class="badge"><small>Get it on</small>Google Play</span></span></div>
+    <div class="by">made by a<br><span class="red">paramedic</span> 🚑</div>
+  </div>
+</div>
+
+<!-- 5. Shift workers (nurses, police, care, night shift) -->
+<div class="card" id="fb-5-night-shift">
+  <p class="hand" style="font-size:44px;margin:0;color:#555;transform:rotate(-1.5deg)">night shift? 3am? kettle's on?</p>
+  <h1 style="font-size:122px;margin-top:10px;transform:rotate(-2deg);transform-origin:left">One quick<br>round before<br>the <span class="blue">brew's</span> ready.</h1>
+  <svg class="squig" style="width:700px;margin:6px 0 0 10px" viewBox="0 0 300 14" preserveAspectRatio="none"><path d="M3 9 C 40 3, 70 12, 110 7 S 180 4, 220 8 S 280 6, 297 5" fill="none" stroke="#2f5fb3" stroke-width="3.4" stroke-linecap="round"/></svg>
+  <img class="logo" src="logo.png" alt="TardiGeddon" style="left:60px;top:620px;width:960px;transform:rotate(-3deg)">
+  <div class="note" style="left:90px;top:930px;width:420px;transform:rotate(-3deg);font-size:38px">
+    tardigrades + bazookas.<br>free on your phone,<br>or in your browser
+  </div>
+  <div class="note" style="right:90px;top:960px;width:330px;transform:rotate(4deg);font-size:34px;background:#ffd2c4">
+    <span class="marker" style="font-size:36px;display:block;margin-bottom:6px">Apps out now!</span>iPhone &amp; Android
+  </div>
+  <div class="foot">
+    <div class="url">tardigeddon.com<span class="stores"><span class="badge"><small>Download on the</small>App Store</span><span class="badge"><small>Get it on</small>Google Play</span></span></div>
+    <div class="by">made by a<br><span class="red">paramedic</span> 🚑</div>
+  </div>
+</div>
+
+<!-- ===== Generic groups (no shift / paramedic angle) ===== -->
+
+<!-- 6. Fun fact hook -->
+<div class="card grid" id="fb-6-space">
+  <p class="hand" style="font-size:42px;margin:0;color:#555;transform:rotate(-1.5deg)">fun fact:</p>
+  <h1 style="font-size:96px;margin-top:6px;transform:rotate(-2deg);transform-origin:left">Tardigrades can survive <span class="blue">outer space.</span></h1>
+  <figure class="photo" style="left:150px;top:400px;width:780px;transform:rotate(2deg);margin:0">
+    <span class="tape" style="top:-20px;left:-36px;transform:rotate(-32deg)"></span>
+    <span class="tape" style="top:-20px;right:-36px;transform:rotate(30deg)"></span>
+    <img src="shot-realm-sky.webp" alt="">
+    <figcaption>Waddles, about 2 seconds from finding out</figcaption>
+  </figure>
+  <h1 class="red" style="position:absolute;left:72px;top:925px;font-size:78px;transform:rotate(-2deg);transform-origin:left">They can't survive<br>a Spore Bazooka.</h1>
+  <div class="foot" style="justify-content:flex-end">
+    <div class="url" style="text-align:right">tardigeddon.com<small>free game · app or browser</small><span class="stores" style="justify-content:flex-end"><span class="badge"><small>Download on the</small>App Store</span><span class="badge"><small>Get it on</small>Google Play</span></span></div>
+  </div>
+</div>
+
+<!-- 7. Meme: the wind -->
+<div class="card" id="fb-7-the-wind">
+  <p style="font-size:58px;line-height:1.15;margin:0;transform:rotate(-1deg)"><b>me:</b> spends 5 whole minutes lining up the perfect shot</p>
+  <figure class="photo" style="left:90px;top:250px;width:900px;transform:rotate(-1.5deg);margin:0">
+    <span class="tape" style="top:-20px;left:50%;margin-left:-70px;transform:rotate(3deg)"></span>
+    <img src="shot-aim.webp" alt="">
+    <figcaption>perfect. flawless. can't miss.</figcaption>
+  </figure>
+  <p style="position:absolute;left:72px;top:900px;font-size:58px;margin:0;transform:rotate(-1deg)"><b>the wind:</b></p>
+  <svg style="position:absolute;left:340px;top:860px;width:640px;height:200px" viewBox="0 0 320 100" aria-hidden="true">
+    <path d="M10 40 C 60 20, 110 60, 160 38 S 250 20, 300 44" fill="none" stroke="#2f5fb3" stroke-width="5" stroke-linecap="round"/>
+    <path d="M30 70 C 90 55, 150 85, 230 66" fill="none" stroke="#2f5fb3" stroke-width="4" stroke-linecap="round"/>
+    <path d="M282 30 L 302 45 L 284 60" fill="none" stroke="#2f5fb3" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <p class="marker red" style="position:absolute;right:110px;top:1040px;font-size:72px;margin:0;transform:rotate(-6deg)">nope.</p>
+  <div class="foot">
+    <div class="url">tardigeddon.com<small>free · app or browser</small><span class="stores"><span class="badge"><small>Download on the</small>App Store</span><span class="badge"><small>Get it on</small>Google Play</span></span></div>
+  </div>
+</div>
+
+<!-- 8. Which team are you? -->
+<div class="card grid" id="fb-8-which-team">
+  <h1 style="font-size:124px;transform:rotate(-2deg);transform-origin:left">Which team<br>are <span class="red">you?</span></h1>
+  <svg class="squig" style="width:620px;margin:8px 0 0 8px" viewBox="0 0 300 14" preserveAspectRatio="none"><path d="M3 9 C 40 3, 70 12, 110 7 S 180 4, 220 8 S 280 6, 297 5" fill="none" stroke="#d8423f" stroke-width="3.4" stroke-linecap="round"/></svg>
+  <div style="position:absolute;left:72px;right:72px;top:470px;display:grid;grid-template-columns:1fr 1fr;gap:44px 40px">
+    <div class="note" style="position:relative;transform:rotate(-3deg);font-size:58px;background:#ffc9c2"><span class="marker" style="color:#d8423f">Water Bears</span><br><span style="font-size:32px">the originals. slightly smug.</span></div>
+    <div class="note" style="position:relative;transform:rotate(2.5deg);font-size:58px;background:#c9dbff"><span class="marker" style="color:#2f5fb3">Moss Mob</span><br><span style="font-size:32px">soft. green. surprisingly violent.</span></div>
+    <div class="note" style="position:relative;transform:rotate(2deg);font-size:58px;background:#cfeec9"><span class="marker" style="color:#2f8a3e">Lichen Legion</span><br><span style="font-size:32px">will outlive us all.</span></div>
+    <div class="note" style="position:relative;transform:rotate(-2deg);font-size:58px;background:#ffec8a"><span class="marker" style="color:#b07a00">Puddle Pack</span><br><span style="font-size:32px">chaos. pure chaos.</span></div>
+  </div>
+  <p class="hand" style="position:absolute;left:72px;top:1050px;font-size:44px;margin:0;transform:rotate(-1.5deg)">tell me in the comments 👇</p>
+  <img src="tardi_party.png" alt="" style="position:absolute;right:70px;top:1000px;width:150px;transform:rotate(10deg)">
+  <div class="foot">
+    <div class="url">tardigeddon.com<small>tardigrades with bazookas · free</small><span class="stores"><span class="badge"><small>Download on the</small>App Store</span><span class="badge"><small>Get it on</small>Google Play</span></span></div>
+  </div>
+</div>
+
+<!-- 9. Online with mates -->
+<div class="card" id="fb-9-room-code">
+  <h1 style="font-size:112px;transform:rotate(-2deg);transform-origin:left">Send your mates<br>a <span class="blue">room code.</span></h1>
+  <h1 class="red" style="font-size:84px;margin-top:14px;transform:rotate(-1deg);transform-origin:left">Blow them up.</h1>
+  <figure class="photo" style="left:90px;top:470px;width:560px;transform:rotate(-3deg);margin:0">
+    <span class="tape" style="top:-20px;left:50%;margin-left:-70px;transform:rotate(-2deg)"></span>
+    <img src="shot-online.webp" alt="">
+    <figcaption>no friends online? quick play finds some</figcaption>
+  </figure>
+  <ul class="ticks" style="position:absolute;right:60px;top:560px;width:330px;font-size:40px;line-height:1.15">
+    <li>Free</li>
+    <li>iPhone, Android or computer</li>
+    <li>Free app, or play in the browser</li>
+    <li>Never pay-to-win</li>
+  </ul>
+  <div class="note" style="right:70px;top:1000px;width:300px;transform:rotate(4deg);font-size:32px">
+    <span class="marker" style="font-size:32px;display:block;margin-bottom:6px">Apps out now!</span>App Store &amp; Google Play
+  </div>
+  <div class="foot">
+    <div class="url">tardigeddon.com<span class="stores"><span class="badge"><small>Download on the</small>App Store</span><span class="badge"><small>Get it on</small>Google Play</span></span></div>
+  </div>
+</div>
+
+<!-- 10. Plain and simple -->
+<div class="card grid" id="fb-10-bad-decisions">
+  <p class="hand" style="font-size:48px;margin:0;transform:rotate(-1.5deg)">Free game. Phone, tablet or browser.</p>
+  <h1 style="font-size:96px;white-space:nowrap;margin-top:8px;transform:rotate(-2deg);transform-origin:left">Just water bears<br>&amp; <span class="red">bad decisions.</span></h1>
+  <figure class="photo" style="left:90px;top:420px;width:880px;transform:rotate(1.5deg);margin:0">
+    <span class="tape" style="top:-20px;left:-36px;transform:rotate(-30deg)"></span>
+    <span class="tape" style="bottom:40px;right:-44px;transform:rotate(-30deg)"></span>
+    <img src="shot-crater.webp" alt="">
+    <figcaption>Stylet has 31 health and zero escape routes</figcaption>
+  </figure>
+  <img class="logo" src="logo.png" alt="TardiGeddon" style="left:200px;top:935px;width:620px;transform:rotate(-2deg)">
+  <div class="foot">
+    <div class="url">tardigeddon.com<small>vs the computer, a mate, or the whole internet</small><span class="stores"><span class="badge"><small>Download on the</small>App Store</span><span class="badge"><small>Get it on</small>Google Play</span></span></div>
+  </div>
+</div>
+
+</body>
+</html>

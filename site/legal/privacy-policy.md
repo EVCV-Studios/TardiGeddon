@@ -1,8 +1,8 @@
 # Privacy Policy
 
 **Effective Date:** 3 November 2026
-**Last Modified:** 21 November 2026
-**Document Version:** v2.16
+**Last Modified:** 1 December 2026
+**Document Version:** v2.17
 **Applies To:** https://tardigeddon.com, the TardiGeddon game (including https://tardigeddon.com/play), its online game server (server.tardigeddon.com), and any associated subdomains, applications, and services (together, the "Website" or "Services")
 
 ---
@@ -135,6 +135,8 @@ This Privacy Policy explains what information TardiGeddon uses, why, and the rig
 - problems: that something went wrong, of which kind (a script error, the graphics or sound failing, or an online match falling out of step) and where (the menus, or the kind of match). Never the error's message or other details, which could contain names, and at most ten per visit.
 
 Our online game server counts in the same way, for online play: how long players wait for a quick-play match (in bands such as "10–20 seconds") and how the wait ends (matched, played the computer instead, gave up, disconnected, or an error), and how many private rooms are made and joined and how many online matches and rematches are started.
+
+Our server also counts the web addresses we print on posters and post online (such as tardigeddon.com/go/poster): which one was opened, and whether it sent you to the App Store, Google Play or our Website (which depends only on the kind of phone your browser says it is). It counts nothing while your browser sends a Global Privacy Control or Do Not Track signal, and it keeps only the day's total for each, in the same way as below. When it sends you to an app store, the link carries the poster's name, so Apple or Google can tell us, as totals, how many downloads followed (see their own privacy policies).
 
 2.4.4 These counts only ever contain values from a fixed list, which our server checks. They never include your name, your team or tardigrade names, your account, room codes, error messages, web addresses, the exact time or exact durations, or any identifier for you or your device. The game sends them to our own game server about once a minute, and when you leave the game, without cookies, and it stores nothing on your device to do so. Our server adds them straight away to totals for the day (for example, "40 matches against the Normal computer player today, 21 won by the player") and does not record the IP address they came from. So we cannot see who you are, pick out any one player's counts, follow a player from one day to the next, or link the counts to an account.
 

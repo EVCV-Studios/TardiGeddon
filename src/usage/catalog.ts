@@ -28,6 +28,14 @@ export const USAGE_TUTORIAL = ['walk', 'jump', 'aim', 'look', 'weapons', 'pick',
 export const USAGE_COIN_TAPS = ['banner', 'hero', 'nav', 'wallet', 'looks', 'tab', 'item', 'bundle'] as const;
 /** Where coins are paid for. */
 export const USAGE_STORES = ['stripe', 'play', 'appstore'] as const;
+/**
+ * Printed or posted things whose link or QR code goes through
+ * tardigeddon.com/go/<name> (server/links.ts), so their scans and taps are
+ * counted. Add a name here before printing a new one.
+ */
+export const USAGE_LINKS = ['poster', 'facebook'] as const;
+/** Where such a link sent the person: an app store, or the website. */
+export const USAGE_LINK_TO = ['appstore', 'play', 'web'] as const;
 
 /** A detail's allowed values; 'weapon' means a weapon id (checked by the server with isWeaponId). */
 type Values = readonly string[] | 'weapon';
@@ -71,6 +79,8 @@ export const USAGE_EVENTS = {
   quick: { wait: USAGE_WAITS, end: ['matched', 'cpu', 'gaveup', 'error', 'disconnected'] },
   /** Online rooms (counted by the server): private rooms created and joined, matches started and rematches. */
   room: { kind: ['private', 'quick'], action: ['created', 'joined', 'started', 'rematch'] },
+  /** A poster's QR code scanned or a posted link tapped (counted by the server, server/links.ts): which one, and where it sent them. */
+  link: { from: USAGE_LINKS, to: USAGE_LINK_TO },
 } as const satisfies Record<string, Record<string, Values>>;
 
 export type UsageEvent = keyof typeof USAGE_EVENTS;

@@ -94,7 +94,8 @@ export function usageCounter(db: Pool) {
       for (const x of entries.slice(0, USAGE_BATCH)) {
         if (taken >= PER_MINUTE) break;
         const parts = validUsage(x, isWeaponId) ? [x] : foldLegacy(x);
-        if (!parts) continue;
+        // Poster scans are the server's own count (server/links.ts): a game can't add to them.
+        if (!parts || parts.some((p) => p.e === 'link')) continue;
         taken++;
         counted++;
         for (const p of parts) put(p);

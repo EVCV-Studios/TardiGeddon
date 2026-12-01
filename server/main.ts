@@ -18,6 +18,7 @@ import { TICK_RATE } from '../src/sim/types';
 import { tk } from '../src/i18n/tk';
 import { waitBucket, type UsageDetail, type UsageEvent } from '../src/usage/catalog';
 import { mayCount } from './usage';
+import { handleLink } from './links';
 
 const PORT = Number(process.env.PORT) || 8787;
 /**
@@ -206,6 +207,8 @@ if (process.env.DATABASE_URL) {
 }
 
 const http = createServer(async (req, res) => {
+  // Posters' QR codes and posted links (tardigeddon.com/go/…): counted, then sent to a store or the site.
+  if (handleLink(req, res, accounts ? (detail) => accounts?.countUsage('link', detail) : null)) return;
   if (accounts && (await accounts.handle(req, res))) return;
   if (req.url?.startsWith('/api/')) {
     // The game asks /api/me (with cookies) on every load: answer "no accounts" quietly.
