@@ -3,7 +3,7 @@
 // apart. English only, like the rest of the Sales page.
 
 import { usageReport } from '../account/session';
-import { USAGE_COIN_TAPS, USAGE_DEVICES, USAGE_LENGTHS, USAGE_LOADS, USAGE_PLACES, USAGE_TUTORIAL, USAGE_WAITS, type UsageReport } from '../usage/catalog';
+import { USAGE_COIN_TAPS, USAGE_DEVICES, USAGE_LENGTHS, USAGE_LINKS, USAGE_LINK_TO, USAGE_LOADS, USAGE_PLACES, USAGE_TUTORIAL, USAGE_WAITS, type UsageReport } from '../usage/catalog';
 import { COIN_PACKS, packTotal } from '../shop/catalog';
 import { formatNumber } from '../shop/catalog';
 import { CPU_SKILLS } from '../ai/skills';
@@ -71,6 +71,8 @@ const STEP_NAMES: Record<string, string> = { walk: '1 Walk', jump: '2 Jump', aim
 const TAP_NAMES: Record<string, string> = { banner: 'Lobby banner', hero: 'Lobby picture chip', nav: 'Lobby menu tile', wallet: 'Wallet chip (top bar)', looks: 'World picker card', tab: 'Shop tab', item: 'Shop item (short of coins)', bundle: 'Shop bundle (short of coins)' };
 const STORE_NAMES: Record<string, string> = { stripe: 'Stripe', play: 'Google Play', appstore: 'App Store' };
 const END_NAMES: Record<string, string> = { matched: 'Matched', cpu: 'Chose the CPU', gaveup: 'Gave up', error: 'Error (server full)', disconnected: 'Disconnected' };
+const LINK_NAMES: Record<string, string> = { poster: 'Paramedic poster (QR)', campus: 'Campus poster (QR, tear-offs)', facebook: 'Facebook posts' };
+const LINK_TO_NAMES: Record<string, string> = { appstore: 'App Store', play: 'Google Play', web: 'Website' };
 
 /** "mode=cpu&skill=normal" read back (values are plain: no escaping, and "60m+" keeps its plus). */
 function readDetail(detail: string): Map<string, string> {
@@ -268,6 +270,17 @@ export function usageCards(ctx: HubContext, state: UsageState, days: number): HT
       el('h3', 'usage-sub', 'Where'),
       bars(USAGE_PLACES.map((k) => ({ label: PLACE_NAMES[k] ?? k, value: errorPlaces.get(k) ?? 0 })), 'Nowhere yet.'),
       el('p', 'account-note', `Kinds and places only, never the message (it could hold a player's name). At most a few per visit, so one broken device can't fill this. ${opens ? `About ${(errorTotal / opens).toFixed(2)} per time opened.` : ''}`),
+    ),
+    card(
+      '📮 Posters and links',
+      bars(USAGE_LINKS.map((k) => ({ label: LINK_NAMES[k] ?? k, value: sum('link', (d) => d.get('from') === k) })), 'No scans or taps yet.', true),
+      el('h3', 'usage-sub', 'Sent to'),
+      bars(USAGE_LINK_TO.map((k) => ({ label: LINK_TO_NAMES[k] ?? k, value: sum('link', (d) => d.get('to') === k) })), 'Nowhere yet.', true),
+      el(
+        'p',
+        'account-note',
+        'Scans of the QR codes and taps on tardigeddon.com/go/… links (not counted for browsers asking not to be tracked). Downloads that followed: Play Console → Grow users → Store analysis (by UTM source), and App Store Connect → App Analytics → Campaigns.',
+      ),
     ),
     card('By day', bars(daily, 'No days yet.', true)),
   ];

@@ -13,6 +13,15 @@ export const APPS: Record<AppOs, { live: boolean; store: string; url: string }> 
   android: { live: true, store: 'Google Play', url: 'https://play.google.com/store/apps/details?id=com.tardigeddon.app' },
 };
 
+/**
+ * Our App Store Connect provider token, the `pt=` in a campaign link (App
+ * Store Connect → Apps → TardiGeddon → App Analytics → Acquisition →
+ * Campaigns → "Generate a campaign link"). With it, App Analytics shows the
+ * downloads from each poster (server/links.ts adds `ct=<poster>`); empty, the
+ * links still work but Apple can't tell the posters apart.
+ */
+export const APP_STORE_PROVIDER_TOKEN = '';
+
 /** The App Store's number for the app (Safari's "Open in the app" banner). */
 export const APP_STORE_ID = '6826841030';
 

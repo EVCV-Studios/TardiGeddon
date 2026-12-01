@@ -2,3 +2,8 @@
 # The link we print everywhere for the Discord server. Only the invite here
 # changes if it ever has to be replaced (docs: social/DISCORD.md §9).
 /discord https://discord.gg/qK4gxGm28Z 302
+
+# Posters' QR codes and posted links (tardigeddon.com/go/poster, /go/facebook):
+# the game server counts each one and sends phones to their app store
+# (server/links.ts; the names are USAGE_LINKS in src/usage/catalog.ts).
+/go/* https://server.tardigeddon.com/go/:splat 302

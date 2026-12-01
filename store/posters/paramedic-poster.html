@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Bored Waiting to Offload</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Kalam:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 0; }
+  :root {
+    --ink: #2a2222;
+    --red: #d8423f;
+    --blue: #2f5fb3;
+    --green: #2f8a3e;
+    --paper: #fffdf8;
+    --note: #ffec8a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #ccc; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page {
+    width: 210mm; height: 297mm; margin: 0 auto; position: relative; overflow: hidden;
+    background: var(--paper); color: var(--ink);
+    padding: 14mm 15mm 12mm;
+    font-family: 'Kalam', cursive;
+  }
+  @media print { html, body { background: none; } }
+
+  .hello { font-family: 'Patrick Hand', cursive; font-size: 17pt; margin: 0 0 1mm 2mm; transform: rotate(-1.2deg); color: #555; }
+
+  h1 {
+    font-family: 'Permanent Marker', cursive; font-weight: 400;
+    font-size: 49pt; line-height: .98; margin: 0; letter-spacing: .5px;
+    transform: rotate(-2deg); transform-origin: left;
+  }
+  h1 .red { color: var(--red); }
+  .squiggle { display: block; width: 150mm; height: 7mm; margin: 1mm 0 0 4mm; }
+
+  .moan { font-size: 15.5pt; line-height: 1.25; margin: 4mm 0 0; max-width: 168mm; }
+  .moan s { text-decoration-thickness: 2px; text-decoration-color: var(--red); }
+
+  .instead { display: flex; align-items: center; gap: 4mm; margin: 5mm 0 0; }
+  .instead p { font-family: 'Permanent Marker', cursive; font-size: 23pt; margin: 0; transform: rotate(-1deg); line-height: 1.05; }
+  .instead p .blue { color: var(--blue); }
+
+  .logo { width: 125mm; margin: -4mm 0 0 18mm; display: block; transform: rotate(-1.5deg); }
+
+  /* taped screenshot */
+  .photo {
+    position: absolute; left: 15mm; top: 127mm; width: 106mm;
+    background: #fff; padding: 2.6mm 2.6mm 9mm; transform: rotate(-3deg);
+    box-shadow: 0 .6mm 1.6mm rgba(0,0,0,.25);
+  }
+  .photo img { width: 100%; display: block; border: .3mm solid #ddd; }
+  .photo figcaption { font-family: 'Patrick Hand', cursive; font-size: 13pt; text-align: center; margin-top: 2mm; }
+  .tape {
+    position: absolute; width: 26mm; height: 8mm; background: rgba(235, 222, 180, .78);
+    border-left: .6mm dashed rgba(255,255,255,.5); border-right: .6mm dashed rgba(255,255,255,.5);
+  }
+  .tape.a { top: -4mm; left: -7mm; transform: rotate(-38deg); }
+  .tape.b { top: -3.5mm; right: -8mm; transform: rotate(32deg); }
+
+  /* ticklist */
+  .ticks { position: absolute; right: 13mm; top: 126mm; width: 64mm; list-style: none; margin: 0; padding: 0; font-size: 14.5pt; line-height: 1.2; }
+  .ticks li { position: relative; padding-left: 8mm; margin-bottom: 3mm; }
+  .ticks li::before { content: '✔'; position: absolute; left: 0; top: -.5mm; color: var(--green); font-family: 'Permanent Marker', cursive; font-size: 17pt; }
+  .ticks b { font-weight: 700; }
+
+  /* sticky note */
+  .note {
+    position: absolute; left: 20mm; top: 209mm; width: 64mm; padding: 6mm 5mm 5mm;
+    background: var(--note); transform: rotate(2.5deg);
+    box-shadow: 0 1mm 2mm rgba(0,0,0,.18);
+    font-family: 'Patrick Hand', cursive; font-size: 15.5pt; line-height: 1.15; text-align: center;
+  }
+  .note::before { content: ''; position: absolute; left: 50%; top: -3mm; width: 22mm; height: 7mm; margin-left: -11mm;
+    background: rgba(235, 222, 180, .8); transform: rotate(-3deg); }
+  .note big { display: block; font-family: 'Permanent Marker', cursive; font-size: 18pt; margin-bottom: 1.5mm; }
+
+  /* QR */
+  .qr { position: absolute; right: 18mm; top: 198mm; width: 56mm; text-align: center; }
+  .qr .box { border: 1mm solid var(--ink); border-radius: 3mm 5mm 2mm 4mm; padding: 4mm; background: #fff; transform: rotate(1.2deg); }
+  .qr img.code { width: 100%; display: block; }
+  .qr .url { font-family: 'Permanent Marker', cursive; font-size: 16.5pt; margin-top: 2.5mm; }
+  .scan { position: absolute; left: -44mm; top: 14mm; font-family: 'Permanent Marker', cursive; font-size: 21pt; color: var(--red); transform: rotate(-8deg); }
+  .arrow { position: absolute; left: -34mm; top: 25mm; width: 33mm; height: 22mm; }
+  .party { position: absolute; right: -6mm; top: -15mm; width: 22mm; transform: rotate(10deg); }
+
+  /* signature */
+  .sig { position: absolute; left: 15mm; right: 15mm; bottom: 11mm; display: flex; justify-content: space-between; align-items: flex-end; }
+  .sig .made { font-family: 'Permanent Marker', cursive; font-size: 19pt; transform: rotate(-1.5deg); }
+  .sig .made span { color: var(--red); }
+  .sig .small { font-family: 'Patrick Hand', cursive; font-size: 11.5pt; color: #666; text-align: right; max-width: 70mm; }
+
+  .note .stores { display: flex; flex-direction: column; align-items: center; gap: 2mm; margin-top: 3mm; }
+  .badge { display: inline-block; width: 44mm; background: #1d1717; color: #fff; border-radius: 2.2mm; padding: 1.6mm 3mm 2mm; text-align: left;
+    font-family: 'Helvetica Neue', Arial, sans-serif; font-weight: 700; font-size: 15pt; line-height: 1; letter-spacing: -.2px; }
+  .badge small { display: block; font-weight: 500; font-size: 7.5pt; letter-spacing: .2px; margin-bottom: .6mm; }
+  .qr .also { font-family: 'Patrick Hand', cursive; font-size: 12pt; color: #555; margin-top: .5mm; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <p class="hello">Oi, you lot in the queue outside ED…</p>
+
+  <h1>Bored waiting<br>to <span class="red">offload?</span></h1>
+  <svg class="squiggle" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M3 9 C 40 3, 70 12, 110 7 S 180 4, 220 8 S 280 6, 297 5" fill="none" stroke="#d8423f" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M20 12 C 60 9, 120 13, 170 10" fill="none" stroke="#d8423f" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+
+  <p class="moan">Patient's comfy, handover's ages away and you've already read every poster in the corridor <s>twice</s> three times (well… except this one).</p>
+
+  <div class="instead">
+    <p>Why not blow up some <span class="blue">tardigrades</span> instead?</p>
+  </div>
+
+  <img class="logo" src="logo.png" alt="TardiGeddon">
+
+  <figure class="photo">
+    <span class="tape a"></span><span class="tape b"></span>
+    <img src="shot-aim.webp" alt="A TardiGeddon match: tardigrades on a floating island">
+    <figcaption>yes, the water bears have bazookas</figcaption>
+  </figure>
+
+  <ul class="ticks">
+    <li><b>Free</b> to play</li>
+    <li>Get the <b>free app</b>, or play in your <b>phone's browser</b></li>
+    <li>Quick games vs the computer</li>
+    <li>Pass the phone to your crewmate, or play online</li>
+  </ul>
+
+  <div class="note">
+    <big>Apps out now!</big>
+    on iPhone &amp; Android
+    <span class="stores"><span class="badge"><small>Download on the</small>App Store</span><span class="badge"><small>Get it on</small>Google Play</span></span>
+  </div>
+
+  <div class="qr">
+    <span class="scan">Scan me!</span>
+    <svg class="arrow" viewBox="0 0 100 70" aria-hidden="true">
+      <path d="M6 8 C 30 4, 52 18, 58 34 S 70 58, 92 56" fill="none" stroke="#2a2222" stroke-width="3" stroke-linecap="round"/>
+      <path d="M80 46 L 93 56 L 79 64" fill="none" stroke="#2a2222" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <img class="party" src="tardi_party.png" alt="">
+    <div class="box"><img class="code" src="qr-poster.svg" alt="QR code: tardigeddon.com/go/poster"></div>
+    <div class="url">tardigeddon.com</div>
+    <div class="also">scan on your phone to get the app</div>
+  </div>
+
+  <div class="sig">
+    <div class="made">Made by a <span>paramedic</span> 🚑 one of us!</div>
+    <div class="small">(Not to be played on scene. Obviously.)</div>
+  </div>
+
+</div>
+</body>
+</html>
