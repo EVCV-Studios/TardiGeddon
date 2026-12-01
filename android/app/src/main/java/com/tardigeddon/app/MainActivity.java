@@ -2,6 +2,7 @@ package com.tardigeddon.app;
 
 import android.os.Bundle;
 import android.view.WindowManager;
+import androidx.activity.EdgeToEdge;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -17,6 +18,10 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AgeSignalsPlugin.class);
         registerPlugin(SocialSignInPlugin.class);
         registerPlugin(ReviewPlugin.class);
+        // Draw behind the system bars on every Android version, as Android 15+ already
+        // does for apps targeting SDK 35+ (Google Play asks for this). The page keeps its
+        // buttons clear of notches and bars itself (safe-area insets in style.css).
+        EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
         // Android's font size setting would enlarge only the text, not the buttons
         // around it, so words spilled out of FIRE and friends. The game scales its
