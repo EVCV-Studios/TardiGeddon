@@ -19,10 +19,40 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 /** What people agree to (the server keeps the English as proof of consent: NEWSLETTER_WORDING). */
 export const newsWording = (): string => t('Email me TardiGeddon news: new updates, events and offers, a few times a month at most. I can unsubscribe at any time.');
 
+const DISMISSED_KEY = 'tg-news-signup-dismissed';
+const dismissed = (): boolean => {
+  try {
+    return localStorage.getItem(DISMISSED_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+
 export function newsSignupBox(ctx: HubContext, source: NewsSource): HTMLElement {
   const { me } = account();
   const box = el('section', 'card news-signup');
-  box.append(el('h2', 'card-title', t('📬 Keep up to date by email')));
+  // On the News page the card can be dismissed (remembered on this device); the Account page always has it.
+  // Subscribed people keep it, since it holds "Stop emailing me".
+  if (source === 'news' && (!me || me.newsletter?.status !== 'subscribed') && dismissed()) {
+    box.hidden = true;
+    return box;
+  }
+  const title = el('div', 'news-signup-head');
+  title.append(el('h2', 'card-title', t('📬 Keep up to date by email')));
+  if (source === 'news' && me?.newsletter?.status !== 'subscribed') {
+    const x = el('button', 'hud-btn news-signup-dismiss', t('Not now'));
+    x.type = 'button';
+    x.onclick = () => {
+      try {
+        localStorage.setItem(DISMISSED_KEY, '1');
+      } catch {
+        /* private mode: hidden for this visit only */
+      }
+      box.remove();
+    };
+    title.append(x);
+  }
+  box.append(title);
   if (!me) return box; // accounts off here: nothing to sign up to
   const note = el('p', 'account-note news-signup-note');
   note.setAttribute('role', 'status');
