@@ -53,6 +53,11 @@ The iOS app plan: `docs/IOS.md`.
   what to check after merging. Merging to `main` is what deploys the site and game and builds
   TestFlight; the owner merges.
 - **Every PR that changes something players notice adds or updates its News post** (`src/news/news.ts`, all six languages), and `ships` the roadmap item it delivers (`docs/NEWS.md`, `docs/ROADMAP.md`).
+- **Every PR that changes something players or visitors get raises the version** — web (game and website), Android and iOS share one number, in `package.json` (`npm version <x.y.z> --no-git-tag-version`; the iOS and Android builds and the game's menu footer all take it from there). Since launch (1.0.0, 1 Dec 2026):
+  - **small** changes and fixes → last number (1.0.1 → 1.0.2);
+  - **larger** changes, new features or content → middle number, last back to 0 (1.0.2 → 1.1.0);
+  - **full new versions or major overhauls/fixes** → first number, the others back to 0 (1.4.2 → 2.0.0).
+  If an open PR already raised it past the last release, a second PR only raises it further when it is the bigger change. Only PRs that change nothing shipped (docs, tests, tooling, store/social material) leave it alone. Apple refuses new uploads of a version once it is approved, so a missed bump fails TestFlight (`docs/IOS.md`).
 - Any gameplay change needs a sim test; keep `tests/soak.test.ts` green (it catches soft-locks).
 - Never copy Worms Armageddon assets or signature names (see plan §1).
 - Purchases are cosmetic only — never sell gameplay power. Money buys coins; coins buy looks only. The one exception is the one-off launch Supporter packs (looks bought with money directly, 3 Nov 2026–31 Jan 2027, never sold again; Terms 5.13): don't add more time-limited or direct-money items (Terms 5.1.2 promises no other time-limited offers).
