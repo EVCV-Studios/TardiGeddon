@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Procrastinate Properly</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Kalam:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<!-- For university, college and library noticeboards. Same hand-made look as
+     paramedic-poster.html. QR and tear-offs: tardigeddon.com/go/campus (counted). -->
+<style>
+  @page { size: A4; margin: 0; }
+  :root { --ink: #2a2222; --red: #d8423f; --blue: #2f5fb3; --green: #2f8a3e; --paper: #fffdf8; --note: #ffec8a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #ccc; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  @media print { html, body { background: none; } }
+  .page {
+    width: 210mm; height: 297mm; margin: 0 auto; position: relative; overflow: hidden;
+    background: var(--paper); color: var(--ink); padding: 13mm 15mm 0; font-family: 'Kalam', cursive;
+    /* squared paper, like a notebook page */
+    background-image: linear-gradient(rgba(47,95,179,.07) .3mm, transparent .3mm), linear-gradient(90deg, rgba(47,95,179,.07) .3mm, transparent .3mm);
+    background-size: 6mm 6mm;
+  }
+  .margin { position: absolute; left: 10mm; top: 0; bottom: 36mm; width: .5mm; background: rgba(216,66,63,.35); }
+
+  .hello { font-family: 'Patrick Hand', cursive; font-size: 17pt; margin: 0 0 1mm 2mm; transform: rotate(-1.2deg); color: #555; }
+  .hello s { text-decoration-color: var(--red); text-decoration-thickness: 2px; }
+  h1 { font-family: 'Permanent Marker', cursive; font-weight: 400; font-size: 54pt; line-height: .98; margin: 0; transform: rotate(-2deg); transform-origin: left; }
+  h1 .red { color: var(--red); }
+  .squiggle { display: block; width: 140mm; height: 7mm; margin: 1mm 0 0 4mm; }
+  .moan { font-size: 15pt; line-height: 1.25; margin: 3mm 0 0; max-width: 172mm; }
+  .instead { font-family: 'Permanent Marker', cursive; font-size: 23pt; margin: 3mm 0 0; transform: rotate(-1deg); line-height: 1.05; }
+  .instead .blue { color: var(--blue); }
+  .logo { position: absolute; left: 14mm; top: 88mm; width: 108mm; transform: rotate(-1.5deg); }
+
+  .photo { position: absolute; left: 16mm; top: 116mm; width: 98mm; margin: 0; background: #fff; padding: 2.6mm 2.6mm 9mm; transform: rotate(-2.5deg); box-shadow: 0 .6mm 1.6mm rgba(0,0,0,.25); }
+  .photo img { width: 100%; display: block; border: .3mm solid #ddd; }
+  .photo figcaption { font-family: 'Patrick Hand', cursive; font-size: 12.5pt; text-align: center; margin-top: 2mm; }
+  .tape { position: absolute; width: 26mm; height: 8mm; background: rgba(235, 222, 180, .78); }
+  .tape.a { top: -4mm; left: -7mm; transform: rotate(-38deg); }
+  .tape.b { top: -3.5mm; right: -8mm; transform: rotate(32deg); }
+
+  .ticks { position: absolute; right: 12mm; top: 110mm; width: 66mm; list-style: none; margin: 0; padding: 0; font-size: 13.5pt; line-height: 1.18; }
+  .ticks li { position: relative; padding-left: 8mm; margin-bottom: 2.4mm; }
+  .ticks li::before { content: '✔'; position: absolute; left: 0; top: -.5mm; color: var(--green); font-family: 'Permanent Marker', cursive; font-size: 16pt; }
+
+  .note { position: absolute; left: 20mm; top: 189mm; width: 62mm; padding: 5.5mm 4mm 4.5mm; background: var(--note); transform: rotate(2deg);
+    box-shadow: 0 1mm 2mm rgba(0,0,0,.18); font-family: 'Patrick Hand', cursive; font-size: 14pt; line-height: 1.15; text-align: center; }
+  .note::before { content: ''; position: absolute; left: 50%; top: -3mm; width: 22mm; height: 7mm; margin-left: -11mm; background: rgba(235, 222, 180, .8); transform: rotate(-3deg); }
+  .note big { display: block; font-family: 'Permanent Marker', cursive; font-size: 17pt; margin-bottom: 1mm; }
+  .stores { display: flex; flex-direction: column; align-items: center; gap: 1.8mm; margin-top: 2.5mm; }
+  .badge { display: inline-block; width: 42mm; background: #1d1717; color: #fff; border-radius: 2.2mm; padding: 1.5mm 3mm 1.9mm; text-align: left;
+    font-family: 'Helvetica Neue', Arial, sans-serif; font-weight: 700; font-size: 14pt; line-height: 1; letter-spacing: -.2px; }
+  .badge small { display: block; font-weight: 500; font-size: 7pt; letter-spacing: .2px; margin-bottom: .6mm; }
+
+  .qr { position: absolute; right: 16mm; top: 174mm; width: 54mm; text-align: center; }
+  .qr .box { border: 1mm solid var(--ink); border-radius: 3mm 5mm 2mm 4mm; padding: 3.5mm; background: #fff; transform: rotate(1.2deg); }
+  .qr img.code { width: 100%; display: block; }
+  .qr .url { font-family: 'Permanent Marker', cursive; font-size: 15pt; margin-top: 2mm; }
+  .scan { position: absolute; left: -40mm; top: 6mm; font-family: 'Permanent Marker', cursive; font-size: 20pt; color: var(--red); transform: rotate(-8deg); white-space: nowrap; }
+  .arrow { position: absolute; left: -32mm; top: 17mm; width: 32mm; height: 22mm; }
+  .party { position: absolute; right: -6mm; top: -14mm; width: 20mm; transform: rotate(10deg); }
+
+  .quiet { position: absolute; left: 15mm; right: 15mm; top: 250mm; display: flex; justify-content: space-between; align-items: flex-end; }
+  .quiet .made { font-family: 'Permanent Marker', cursive; font-size: 14pt; transform: rotate(-1.5deg); }
+  .quiet .made span { color: var(--red); }
+  .quiet .small { font-family: 'Patrick Hand', cursive; font-size: 11.5pt; color: #666; text-align: right; }
+
+  /* tear-off strips along the bottom, like every other noticeboard flyer */
+  .tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 36mm; display: flex; border-top: .5mm dashed #999; background: var(--paper); }
+  .tabs .cut { position: absolute; left: 6mm; top: -3.6mm; font-size: 13pt; color: #777; background: var(--paper); padding: 0 1mm; }
+  .tabs div { flex: 1; border-left: .4mm dashed #aaa; writing-mode: vertical-rl; transform: rotate(180deg); display: block; text-align: center;
+    font-family: 'Patrick Hand', cursive; font-size: 11pt; line-height: 1.1; text-align: center; padding: 1.5mm 0; }
+  .tabs span.l { display: block; }
+  .tabs div:last-child { border-left: none; }
+  .tabs b { display: block; font-family: 'Permanent Marker', cursive; font-weight: 400; font-size: 11pt; color: var(--red); }
+</style>
+</head>
+<body>
+<div class="page">
+  <span class="margin" aria-hidden="true"></span>
+
+  <p class="hello">Deadline: tomorrow. Word count: <s>2,000</s> 112.</p>
+
+  <h1>Procrastinate<br><span class="red">properly.</span></h1>
+  <svg class="squiggle" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M3 9 C 40 3, 70 12, 110 7 S 180 4, 220 8 S 280 6, 297 5" fill="none" stroke="#d8423f" stroke-width="3.2" stroke-linecap="round"/>
+  </svg>
+
+  <p class="moan">You've tidied your desk, made a fourth coffee and read every flyer on this board. Might as well commit to it.</p>
+  <p class="instead">Blow up your mates' <span class="blue">tardigrades</span> instead.</p>
+
+  <img class="logo" src="logo.png" alt="TardiGeddon">
+
+  <figure class="photo">
+    <span class="tape a"></span><span class="tape b"></span>
+    <img src="shot-crater.webp" alt="A TardiGeddon match: tardigrades on hills full of craters">
+    <figcaption>"just one more round" (3 hours ago)</figcaption>
+  </figure>
+
+  <ul class="ticks">
+    <li><b>Free</b>, and never pay-to-win</li>
+    <li>Send a <b>room code</b> to the group chat and play online</li>
+    <li>Or pass <b>one phone</b> round, up to 10 teams</li>
+    <li>Quick games vs the computer between lectures</li>
+  </ul>
+
+  <div class="note">
+    <big>Apps out now!</big>
+    iPhone, Android, or any browser
+    <span class="stores"><span class="badge"><small>Download on the</small>App Store</span><span class="badge"><small>Get it on</small>Google Play</span></span>
+  </div>
+
+  <div class="qr">
+    <span class="scan">Scan me!</span>
+    <svg class="arrow" viewBox="0 0 100 70" aria-hidden="true">
+      <path d="M6 8 C 30 4, 52 18, 58 34 S 70 58, 92 56" fill="none" stroke="#2a2222" stroke-width="3" stroke-linecap="round"/>
+      <path d="M80 46 L 93 56 L 79 64" fill="none" stroke="#2a2222" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <img class="party" src="tardi_party.png" alt="">
+    <div class="box"><img class="code" src="qr-campus.svg" alt="QR code: tardigeddon.com/go/campus"></div>
+    <div class="url">tardigeddon.com</div>
+  </div>
+
+  <div class="quiet">
+    <div class="made">Made by <span>one person</span>, not a studio</div>
+    <div class="small">(In the library: sound off, please.)</div>
+  </div>
+
+  <div class="tabs">
+    <span class="cut">✂</span>
+    <div><b>TardiGeddon</b><span class="l">tardigeddon.com</span><span class="l">/go/campus</span></div>
+    <div><b>TardiGeddon</b><span class="l">tardigeddon.com</span><span class="l">/go/campus</span></div>
+    <div><b>TardiGeddon</b><span class="l">tardigeddon.com</span><span class="l">/go/campus</span></div>
+    <div><b>TardiGeddon</b><span class="l">tardigeddon.com</span><span class="l">/go/campus</span></div>
+    <div><b>TardiGeddon</b><span class="l">tardigeddon.com</span><span class="l">/go/campus</span></div>
+    <div><b>TardiGeddon</b><span class="l">tardigeddon.com</span><span class="l">/go/campus</span></div>
+    <div><b>TardiGeddon</b><span class="l">tardigeddon.com</span><span class="l">/go/campus</span></div>
+    <div><b>TardiGeddon</b><span class="l">tardigeddon.com</span><span class="l">/go/campus</span></div>
+    <div><b>TardiGeddon</b><span class="l">tardigeddon.com</span><span class="l">/go/campus</span></div>
+    <div><b>TardiGeddon</b><span class="l">tardigeddon.com</span><span class="l">/go/campus</span></div>
+  </div>
+</div>
+</body>
+</html>

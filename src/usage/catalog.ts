@@ -33,7 +33,7 @@ export const USAGE_STORES = ['stripe', 'play', 'appstore'] as const;
  * tardigeddon.com/go/<name> (server/links.ts), so their scans and taps are
  * counted. Add a name here before printing a new one.
  */
-export const USAGE_LINKS = ['poster', 'facebook'] as const;
+export const USAGE_LINKS = ['poster', 'campus', 'facebook'] as const;
 /** Where such a link sent the person: an app store, or the website. */
 export const USAGE_LINK_TO = ['appstore', 'play', 'web'] as const;
 

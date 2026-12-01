@@ -71,7 +71,7 @@ const STEP_NAMES: Record<string, string> = { walk: '1 Walk', jump: '2 Jump', aim
 const TAP_NAMES: Record<string, string> = { banner: 'Lobby banner', hero: 'Lobby picture chip', nav: 'Lobby menu tile', wallet: 'Wallet chip (top bar)', looks: 'World picker card', tab: 'Shop tab', item: 'Shop item (short of coins)', bundle: 'Shop bundle (short of coins)' };
 const STORE_NAMES: Record<string, string> = { stripe: 'Stripe', play: 'Google Play', appstore: 'App Store' };
 const END_NAMES: Record<string, string> = { matched: 'Matched', cpu: 'Chose the CPU', gaveup: 'Gave up', error: 'Error (server full)', disconnected: 'Disconnected' };
-const LINK_NAMES: Record<string, string> = { poster: 'A4 poster (QR)', facebook: 'Facebook posts' };
+const LINK_NAMES: Record<string, string> = { poster: 'Paramedic poster (QR)', campus: 'Campus poster (QR, tear-offs)', facebook: 'Facebook posts' };
 const LINK_TO_NAMES: Record<string, string> = { appstore: 'App Store', play: 'Google Play', web: 'Website' };
 
 /** "mode=cpu&skill=normal" read back (values are plain: no escaping, and "60m+" keeps its plus). */
