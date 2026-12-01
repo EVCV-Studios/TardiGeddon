@@ -46,6 +46,37 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-01-news-signup-dismiss',
+    date: '2026-12-01',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'Hide the email sign-up',
+        body: ['The “Keep up to date by email” card on the News page now has a “Not now” button, so you can hide it for good. It is still on your Account page if you change your mind.'],
+      },
+      es: {
+        title: 'Oculta el aviso del correo',
+        body: ['La tarjeta «Mantente al día por correo» de la página de Noticias ahora tiene un botón «Ahora no» para ocultarla para siempre. Sigue disponible en tu página de Cuenta por si cambias de idea.'],
+      },
+      'pt-BR': {
+        title: 'Esconda o convite do e-mail',
+        body: ['O cartão «Fique por dentro por e-mail» na página de Novidades agora tem um botão «Agora não» para escondê-lo de vez. Ele continua na página da sua Conta, se mudar de ideia.'],
+      },
+      de: {
+        title: 'E-Mail-Anmeldung ausblenden',
+        body: ['Die Karte „Per E-Mail auf dem Laufenden bleiben“ auf der Neuigkeiten-Seite hat jetzt einen Button „Nicht jetzt“, mit dem du sie dauerhaft ausblendest. Auf deiner Konto-Seite findest du sie weiterhin, falls du es dir anders überlegst.'],
+      },
+      fr: {
+        title: 'Masquer l’inscription par e-mail',
+        body: ['La carte « Reste informé par e-mail » de la page Actualités a maintenant un bouton « Pas maintenant » pour la masquer définitivement. Elle reste sur ta page Compte si tu changes d’avis.'],
+      },
+      ja: {
+        title: 'メール登録の案内を非表示に',
+        body: ['ニュースページの「メールで最新情報を受け取る」カードに「あとで」ボタンを追加しました。押すとずっと非表示になります。気が変わったら、アカウントページからいつでも登録できます。'],
+      },
+    },
+  },
+  {
     id: '2026-12-01-out-now',
     date: '2026-12-01',
     kind: 'update',

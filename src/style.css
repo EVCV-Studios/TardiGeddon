@@ -2606,6 +2606,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .news-signup { display: flex; flex-direction: column; gap: 8px; background: linear-gradient(#fff8ec, #fff3c4); }
 .dark .news-signup { background: var(--surface); }
 .news-signup-text { margin: 0; font-weight: 700; }
+.news-signup-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.news-signup-head .card-title { margin: 0; }
+.news-signup-dismiss { flex: none; }
 .news-signup-form { display: flex; flex-direction: column; gap: 8px; }
 .news-signup-form .field { max-width: 420px; }
 .news-signup-go { align-self: flex-start; }
