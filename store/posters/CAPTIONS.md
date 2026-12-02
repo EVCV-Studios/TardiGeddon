@@ -166,3 +166,33 @@ Reply to everyone who answers. These replies are what push the post into more fe
 - "Thanks to everyone who played after my last post! You asked for X, so I've added it…" (link the News post).
 - Share a funny screenshot or clip of a shot going wrong, with no link in the post. Wait for people to ask, then put the link in a reply.
 - Follow-up post: "Remember the tardigrade game? It's on the App Store and Google Play now."
+
+---
+
+## 11. `fb-11-creators.png` — finding creators: YouTube, Twitch, TikTok, "small streamers", "content creator collab" and indie-game-promo groups
+
+Everything on the card is what Terms §5.12 promises (`server/creators.ts`): the
+fan reward (500 free coins + the Superfan pack, after they confirm their email
+and finish 3 matches), 10% of what reaches us after VAT and store fees for 12
+months, and the ⭐ badge. Don't promise more than that, and don't promise every
+applicant a code: the owner makes each one by hand (Sales page) and each
+creator signs the separate creator agreement first (§5.12.4).
+
+> Any streamers or YouTubers here looking for a new game to play? 🎮
+>
+> I'm a paramedic and I've made a free turn-based artillery game where tardigrades fight with bazookas. Lots of chaos, lots of "wait, WHAT?!" moments, and it's good with viewers: online rooms with a code, or up to 10 teams on one screen.
+>
+> I'm giving creators their own creator code. Your viewers get 500 free coins and an exclusive Superfan pack, and you get 10% of what reaches us from their coin spending (after VAT and store fees) for 12 months, plus a ⭐ creator badge in the game. It's free and never pay-to-win, so it's an easy one to recommend.
+>
+> Apply at tardigeddon.com/creators (link in the comments), or message me with your channel.
+
+Shorter:
+> Creators 👋 Free tardigrade artillery game looking for streamers and YouTubers. Your own creator code: your fans get free coins and an exclusive hat, you get 10% of what we receive from their coin spend (after VAT and store fees) for a year. Apply at tardigeddon.com/creators or message me!
+
+First comment for this one:
+> Apply for a code: https://tardigeddon.com/creators — press kit: https://tardigeddon.com/press — the game itself: https://tardigeddon.com/go/facebook (free on iPhone, Android and in the browser)
+
+Tips for these groups: many "creator" groups only allow collab offers in a
+weekly thread, so look for it first. Say clearly that it's a paid creator code
+(not "free money"), and when someone replies, ask for their channel link before
+promising a code.

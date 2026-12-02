@@ -15,6 +15,7 @@ import { News } from './pages/News';
 import { Roadmap } from './pages/Roadmap';
 import { Giveaway } from './pages/Giveaway';
 import { Patrons } from './pages/Patrons';
+import { Creators } from './pages/Creators';
 
 export function PageFor({ path }: { path: string }) {
   if (path === '/') return <Home />;
@@ -29,6 +30,7 @@ export function PageFor({ path }: { path: string }) {
   if (path === '/roadmap') return <Roadmap />;
   if (path === '/giveaway') return <Giveaway />;
   if (path === '/patrons') return <Patrons />;
+  if (path === '/creators') return <Creators />;
   const legal = /^\/legal\/([a-z-]+)$/.exec(path);
   if (legal) return <Legal slug={legal[1]} />;
   return <NotFound />;

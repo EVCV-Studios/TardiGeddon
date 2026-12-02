@@ -9,6 +9,7 @@ import { MAX_TEAMS } from '../../../src/sim/rosters';
 import { CPU_SKILLS } from '../../../src/ai/skills';
 import { PLAY_URL, SITE_URL } from '../config';
 import { appsLine } from '../components/AppStores';
+import { Link } from '../router';
 
 const WEAPONS = PANEL_WEAPONS.filter((w) => w.id !== 'skip').length;
 
@@ -43,7 +44,7 @@ export function Press() {
       <p className="lead">
         Writing about TardiGeddon, streaming it or listing it? Everything you need is here. Use any of it freely to cover
         the game, and get in touch at <a href="mailto:support@tardigeddon.com">support@tardigeddon.com</a> for anything
-        else.
+        else. Make videos or streams? <Link to="/creators">Get your own creator code</Link>.
       </p>
 
       <div className="press-grid">
