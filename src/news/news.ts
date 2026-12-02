@@ -46,6 +46,61 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-02-creator-codes',
+    date: '2026-12-02',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'Make videos? Get a creator code',
+        body: [
+          'YouTubers, streamers and TikTokers can now apply for their own creator code at tardigeddon.com/creators.',
+          '- Players who join with your code get 500 free coins and the Superfan pack.',
+          '- You get 10% of what they spend on coins for 12 months, and a ⭐ creator badge.',
+        ],
+      },
+      es: {
+        title: '¿Haces vídeos? Pide un código de creador',
+        body: [
+          'Los youtubers, streamers y tiktokers ya pueden pedir su propio código de creador en tardigeddon.com/creators.',
+          '- Los jugadores que se unen con tu código reciben 500 monedas gratis y el pack Superfán.',
+          '- Tú recibes el 10 % de lo que gasten en monedas durante 12 meses, y una insignia ⭐ de creador.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Faz vídeos? Peça um código de criador',
+        body: [
+          'YouTubers, streamers e tiktokers agora podem pedir seu próprio código de criador em tardigeddon.com/creators.',
+          '- Quem entra com seu código ganha 500 moedas grátis e o pacote Superfã.',
+          '- Você ganha 10% do que eles gastarem em moedas por 12 meses, e um selo ⭐ de criador.',
+        ],
+      },
+      de: {
+        title: 'Du machst Videos? Hol dir einen Creator-Code',
+        body: [
+          'YouTuber, Streamer und TikToker können jetzt auf tardigeddon.com/creators ihren eigenen Creator-Code beantragen.',
+          '- Spieler, die mit deinem Code dazukommen, bekommen 500 Gratis-Münzen und das Superfan-Paket.',
+          '- Du bekommst 12 Monate lang 10 % von dem, was sie für Münzen ausgeben, und ein ⭐ Creator-Abzeichen.',
+        ],
+      },
+      fr: {
+        title: 'Tu fais des vidéos ? Demande un code créateur',
+        body: [
+          'Les youtubeurs, streamers et tiktokeurs peuvent maintenant demander leur propre code créateur sur tardigeddon.com/creators.',
+          '- Les joueurs qui arrivent avec ton code reçoivent 500 pièces gratuites et le pack Superfan.',
+          '- Tu reçois 10 % de ce qu’ils dépensent en pièces pendant 12 mois, et un badge ⭐ de créateur.',
+        ],
+      },
+      ja: {
+        title: '動画を作っている方へ：クリエイターコード',
+        body: [
+          'YouTuber、配信者、TikTokerの方は、tardigeddon.com/creators から自分専用のクリエイターコードを申し込めるようになりました。',
+          '- あなたのコードで参加したプレイヤーは、無料コイン500枚とスーパーファンパックがもらえます。',
+          '- あなたには12か月間、その人たちがコインに使った額の10%と、⭐クリエイターバッジが入ります。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-01-news-signup-dismiss',
     date: '2026-12-01',
     kind: 'update',

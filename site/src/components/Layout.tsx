@@ -202,6 +202,9 @@ export function Layout({ children }: { children: ReactNode }) {
               <li>
                 <Link to="/press">Press kit</Link>
               </li>
+              <li>
+                <Link to="/creators">For creators</Link>
+              </li>
               {PATREON_LIVE && (
                 <li>
                   <Link to="/patrons">Support us on Patreon</Link>

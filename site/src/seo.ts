@@ -17,6 +17,7 @@ import { LEGAL_PAGES } from './legal';
 import { PROMO } from './promo';
 import { SOCIAL } from './social';
 import { PATREON_LIVE } from './patrons';
+import { CREATOR_INVITE_COINS } from '../../src/shop/rewards';
 
 const WEAPON_COUNT = PANEL_WEAPONS.filter((w) => w.id !== 'skip').length;
 
@@ -103,6 +104,12 @@ export const PAGES: Record<string, PageMeta> = {
     crumb: 'Patrons',
     // Out of search until the Patreon page is published.
     noindex: !PATREON_LIVE,
+  },
+  '/creators': {
+    title: 'Become a TardiGeddon Creator: Your Own Creator Code',
+    description: `YouTubers, streamers and TikTokers: get your own TardiGeddon creator code. Your viewers get ${CREATOR_INVITE_COINS} free coins and the Superfan pack, and you earn a share of what they spend.`,
+    ...HOME_IMAGE,
+    crumb: 'Creators',
   },
   '/promo-codes': {
     title: `TardiGeddon Promo Codes: Free ${PROMO.hatName} Hat Code`,

@@ -184,13 +184,13 @@ creator signs the separate creator agreement first (§5.12.4).
 >
 > I'm giving creators their own creator code. Your viewers get 500 free coins and an exclusive Superfan pack, and you get 10% of what they spend on coins for 12 months, plus a ⭐ creator badge in the game. It's free and never pay-to-win, so it's an easy one to recommend.
 >
-> Comment or message me if you'd like a code, and tell me your channel. Press kit (screenshots, trailer, logos) in the comments.
+> Apply at tardigeddon.com/creators (link in the comments), or message me with your channel.
 
 Shorter:
-> Creators 👋 Free tardigrade artillery game looking for streamers and YouTubers. Your own creator code: your fans get free coins and an exclusive hat, you get 10% of their coin spend for a year. Message me if you're interested!
+> Creators 👋 Free tardigrade artillery game looking for streamers and YouTubers. Your own creator code: your fans get free coins and an exclusive hat, you get 10% of their coin spend for a year. Apply at tardigeddon.com/creators or message me!
 
 First comment for this one:
-> Press kit: https://tardigeddon.com/press — and the game itself: https://tardigeddon.com/go/facebook (free on iPhone, Android and in the browser)
+> Apply for a code: https://tardigeddon.com/creators — press kit: https://tardigeddon.com/press — the game itself: https://tardigeddon.com/go/facebook (free on iPhone, Android and in the browser)
 
 Tips for these groups: many "creator" groups only allow collab offers in a
 weekly thread, so look for it first. Say clearly that it's a paid creator code
