@@ -182,12 +182,12 @@ creator signs the separate creator agreement first (§5.12.4).
 >
 > I'm a paramedic and I've made a free turn-based artillery game where tardigrades fight with bazookas. Lots of chaos, lots of "wait, WHAT?!" moments, and it's good with viewers: online rooms with a code, or up to 10 teams on one screen.
 >
-> I'm giving creators their own creator code. Your viewers get 500 free coins and an exclusive Superfan pack, and you get 10% of what they spend on coins for 12 months, plus a ⭐ creator badge in the game. It's free and never pay-to-win, so it's an easy one to recommend.
+> I'm giving creators their own creator code. Your viewers get 500 free coins and an exclusive Superfan pack, and you get 10% of what reaches us from their coin spending (after VAT and store fees) for 12 months, plus a ⭐ creator badge in the game. It's free and never pay-to-win, so it's an easy one to recommend.
 >
 > Apply at tardigeddon.com/creators (link in the comments), or message me with your channel.
 
 Shorter:
-> Creators 👋 Free tardigrade artillery game looking for streamers and YouTubers. Your own creator code: your fans get free coins and an exclusive hat, you get 10% of their coin spend for a year. Apply at tardigeddon.com/creators or message me!
+> Creators 👋 Free tardigrade artillery game looking for streamers and YouTubers. Your own creator code: your fans get free coins and an exclusive hat, you get 10% of what we receive from their coin spend (after VAT and store fees) for a year. Apply at tardigeddon.com/creators or message me!
 
 First comment for this one:
 > Apply for a code: https://tardigeddon.com/creators — press kit: https://tardigeddon.com/press — the game itself: https://tardigeddon.com/go/facebook (free on iPhone, Android and in the browser)

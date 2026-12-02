@@ -51,7 +51,8 @@ export function Creators() {
               <strong>
                 You get {PERCENT}% of what they spend on coins for {MONTHS} months
               </strong>{' '}
-              after they join, paid monthly. It comes out of our share, so it costs them nothing extra.
+              after they join, counted on what reaches us after VAT and the app store’s or payment fees, and paid monthly.
+              It comes out of our share, so it costs them nothing extra.
             </li>
             <li>
               <strong>A ⭐ creator badge</strong> beside your name, including in online games, and the creator medal emblem.
