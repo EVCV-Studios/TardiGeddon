@@ -4,7 +4,7 @@
 |---|---|
 | `paramedic-poster.html` → `.pdf` / `.png` | The A4 "Bored waiting to offload?" poster for the ED corridor. Print the PDF. |
 | `campus-poster.html` → `.pdf` / `.png` | The A4 "Procrastinate properly." poster for universities, colleges and libraries, with tear-off strips. Print the PDF. |
-| `facebook-cards.html` → `facebook/*.png` | Ten 1080×1350 cards for Facebook groups: 1–5 for paramedics and shift workers, 6–10 for everyone else. |
+| `facebook-cards.html` → `facebook/*.png` | Eleven 1080×1350 cards for Facebook groups: 1–5 for paramedics and shift workers, 6–10 for everyone else, 11 to find creators (YouTubers, streamers) for creator codes. |
 | `CAPTIONS.md` | What to write with each card, and how to post in groups. |
 | `qr-poster.svg`, `qr-campus.svg` | The posters' QR codes: `https://tardigeddon.com/go/poster` and `/go/campus` (the campus tear-offs print `/go/campus` too). |
 
