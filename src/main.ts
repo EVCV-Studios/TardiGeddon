@@ -32,7 +32,8 @@ import type { Lockstep } from './net/lockstep';
 import { presetScheme } from './sim/schemes';
 import { refreshNews } from './news/feed';
 
-const touchMode = matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('touch');
+// The phone apps are always touch (some Android WebViews report a fine pointer, which left the page in its desktop layout).
+const touchMode = isNativeApp() || matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('touch');
   initTextSize();
   applyAccess();
   void initDeviceDisplay();

@@ -89,6 +89,18 @@ describe('daily challenges', () => {
     expect(challengeScore('targets', 3, 100)).toBeGreaterThan(challengeScore('targets', 3, 9000));
   }, 60_000);
 
+  it('gives the rope race a ghost that replays your fastest try, and the server agrees', () => {
+    const { s, run } = play('rope', '2026-10-21');
+    const mine = run.result(s);
+    expect(mine.value).toBeGreaterThan(0);
+    // The ghost (team 1) took the same line as one of our tries, so it reaches the flag too.
+    const ghost = s.race!.best[1];
+    expect(ghost).toBeGreaterThan(0);
+    expect(ghost).toBeGreaterThanOrEqual(mine.value);
+    const frames = unpackFrames(JSON.parse(JSON.stringify(run.packed())), cleanFrame)!;
+    expect(playBack('rope', '2026-10-21', you, frames)).toEqual(mine);
+  }, 120_000);
+
   it('refuses runs that aren’t frames or are too long', () => {
     expect(unpackFrames('nope', cleanFrame)).toBeNull();
     expect(unpackFrames([-(MAX_FRAMES + 1)], cleanFrame)).toBeNull();

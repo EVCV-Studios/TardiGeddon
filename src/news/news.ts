@@ -46,6 +46,55 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-03-rope-ghost-phone-portrait',
+    date: '2026-12-03',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'Race your own ghost, and the Android app stays sideways',
+        body: [
+          '- The daily Rope Race now has a ghost: on its go it swings the same line as your fastest try so far, so you race yourself.',
+          '- Android: some phones let the game show upright in a squashed, zoomed-in layout. It now always asks you to turn the phone sideways.',
+        ],
+      },
+      es: {
+        title: 'Corre contra tu fantasma, y la app de Android se queda en horizontal',
+        body: [
+          '- La Carrera de Cuerda diaria ahora tiene un fantasma: en su turno repite el recorrido de tu intento más rápido hasta ahora, así que corres contra ti mismo.',
+          '- Android: en algunos móviles el juego se veía en vertical, ampliado y deformado. Ahora siempre te pide que gires el móvil.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Corra contra o seu fantasma, e o app Android fica na horizontal',
+        body: [
+          '- A Corrida de Corda diária agora tem um fantasma: na vez dele, ele repete o caminho da sua tentativa mais rápida até agora, então você corre contra si mesmo.',
+          '- Android: em alguns celulares o jogo aparecia na vertical, ampliado e espremido. Agora ele sempre pede para virar o celular.',
+        ],
+      },
+      de: {
+        title: 'Renne gegen deinen eigenen Geist, und die Android-App bleibt quer',
+        body: [
+          '- Das tägliche Seilrennen hat jetzt einen Geist: In seinem Zug schwingt er dieselbe Linie wie dein bisher schnellster Versuch, du trittst also gegen dich selbst an.',
+          '- Android: Auf manchen Handys erschien das Spiel hochkant, gezoomt und gequetscht. Jetzt bittet es immer darum, das Handy zu drehen.',
+        ],
+      },
+      fr: {
+        title: 'Courez contre votre fantôme, et l’appli Android reste en paysage',
+        body: [
+          '- La Course de Corde quotidienne a maintenant un fantôme : à son tour, il refait la trajectoire de votre essai le plus rapide jusqu’ici, vous courez donc contre vous-même.',
+          '- Android : sur certains téléphones, le jeu s’affichait en portrait, zoomé et écrasé. Il demande désormais toujours de tourner le téléphone.',
+        ],
+      },
+      ja: {
+        title: '自分のゴーストとレース、Androidアプリは横向きのまま',
+        body: [
+          '- 毎日のロープレースにゴーストが登場。ゴーストの番では、これまでの最速の挑戦と同じ軌道でスイングするので、自分自身と競えます。',
+          '- Android：一部のスマホで、ゲームが縦向きのまま拡大されて崩れて表示される問題を修正。常にスマホを横向きにするよう案内します。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-02-creator-codes',
     date: '2026-12-02',
     kind: 'update',

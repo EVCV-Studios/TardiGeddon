@@ -1,5 +1,6 @@
 package com.tardigeddon.app;
 
+import android.content.pm.ActivityInfo;
 import android.os.Bundle;
 import android.view.WindowManager;
 import androidx.activity.EdgeToEdge;
@@ -23,6 +24,8 @@ public class MainActivity extends BridgeActivity {
         // buttons clear of notches and bars itself (safe-area insets in style.css).
         EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
+        // The manifest's landscape lock, asked for again in code: some phones' systems ignore the manifest alone.
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
         // Android's font size setting would enlarge only the text, not the buttons
         // around it, so words spilled out of FIRE and friends. The game scales its
         // whole interface by the same amount instead (DisplayPlugin, src/ui/textSize.ts).
