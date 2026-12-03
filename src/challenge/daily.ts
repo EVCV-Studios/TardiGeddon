@@ -37,7 +37,7 @@ const TARGETS: TeamConfig = {
   names: Array.from({ length: TARGET_COUNT }, (_, i) => `Target ${i + 1}`),
 };
 
-/** In the Rope Race challenge, a stand-in second team that never races. */
+/** In the Rope Race challenge, the second team: your own ghost, replaying your fastest try so far. In Targets, a stand-in that never plays. */
 const GHOST: TeamConfig = { name: 'Ghost', color: 0x9aa4ad, cpu: true, names: ['Ghost'] };
 
 /** The match for a challenge day. Your team's looks are yours; nothing else is. */
@@ -94,7 +94,7 @@ export function challengeOver(kind: ChallengeKind, s: WorldState, myTurnsStarted
   return kind === 'targets' && myTurnsStarted > TARGET_TURNS;
 }
 
-/** The frame the stand-in team plays: it ends its turn at once. */
+/** The frame the stand-in team plays when it has nothing to replay: it ends its turn at once. */
 export const SKIP_FRAME: InputFrame = { ...EMPTY_INPUT, cmd: { t: 'skip' } };
 
 /**
@@ -111,15 +111,50 @@ export class ChallengeRun {
     readonly day: string,
   ) {}
 
-  /** Who moves this tick: the player, or the stand-in team (which always skips). */
+  /** Your tries so far (Rope Race), by turn number: the frames you pressed and, if you reached the flag, how fast. */
+  private tries = new Map<number, { frames: InputFrame[]; ticks: number }>();
+  private ghostTurn = -1;
+  private ghostFrames: readonly InputFrame[] = [];
+  private ghostAt = 0;
+
+  /**
+   * Who moves this tick: the player, or the stand-in team. In the Rope Race the
+   * stand-in is a ghost of you: on its go it presses exactly the buttons of your
+   * fastest finished try so far (else your latest), so it takes the same line you
+   * did. (The course is the same every go: no wind, mines reset.) Anything sent
+   * for the stand-in's frames is ignored, so the server works it out the same way.
+   */
   frameFor(s: WorldState, playerFrame: InputFrame): InputFrame {
-    return s.turn.teamIdx === 0 ? playerFrame : SKIP_FRAME;
+    const turn = s.turn.turnNumber;
+    if (s.turn.teamIdx === 0) {
+      let t = this.tries.get(turn);
+      if (!t) this.tries.set(turn, (t = { frames: [], ticks: -1 }));
+      t.frames.push(playerFrame);
+      return playerFrame;
+    }
+    if (this.kind !== 'rope') return SKIP_FRAME;
+    if (this.ghostTurn !== turn) {
+      this.ghostTurn = turn;
+      this.ghostAt = 0;
+      let pick: { frames: InputFrame[]; ticks: number } | null = null;
+      for (const t of this.tries.values()) {
+        if (!pick || (t.ticks >= 0 && (pick.ticks < 0 || t.ticks <= pick.ticks)) || (pick.ticks < 0 && t.ticks < 0)) pick = t;
+      }
+      this.ghostFrames = pick?.frames ?? [];
+    }
+    return this.ghostFrames[this.ghostAt++] ?? EMPTY_INPUT;
   }
 
   /** Record a played frame and its events; returns true once the run is over. */
   played(s: WorldState, f: InputFrame, events: readonly SimEvent[]): boolean {
     this.frames.push(f);
-    for (const e of events) if (e.t === 'turnStart' && e.team === 0) this.myTurns++;
+    for (const e of events) {
+      if (e.t === 'turnStart' && e.team === 0) this.myTurns++;
+      if (e.t === 'finish' && e.team === 0) {
+        const t = [...this.tries.values()].pop();
+        if (t) t.ticks = e.ticks;
+      }
+    }
     if (this.endTick < 0 && challengeOver(this.kind, s, this.myTurns)) this.endTick = s.tick;
     return this.endTick >= 0;
   }

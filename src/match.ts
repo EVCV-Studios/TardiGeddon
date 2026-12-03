@@ -21,6 +21,7 @@ import { MatchRecorder, type MatchReplay } from './stats/matchReplay';
 import { keepReplay } from './ui/replays';
 import { decodeWorld } from './net/snapshot';
 import { cleanFrame } from './net/protocol';
+import { isNativeApp } from './native';
 import { unpackFrames } from './challenge/daily';
 import { findEgg, onEggFound } from './ui/eggs';
 import { Captions, captionFor } from './ui/captions';
@@ -54,7 +55,7 @@ const TICK_MS = 1000 / TICK_RATE;
 /** Phones: how long after the last touch the game drops to 30 frames a second. */
 const CALM_AFTER_MS = 1500;
 const CALM_EVENTS = ['pointerdown', 'pointermove', 'keydown'] as const;
-const touchMode = matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('touch');
+const touchMode = isNativeApp() || matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('touch');
 
 /** The Pixi app the game draws into (one, made for the first match and kept). */
 let app: Promise<Application> | null = null;
