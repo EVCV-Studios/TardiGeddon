@@ -11,6 +11,8 @@ come (VIDEOS.md). The list, with each post's Sociamonials id, is
 
 **Batch 3 scheduled** (12 Nov 2026): the 22 Launch Giveaway posts, Tuesdays and Fridays at 19:30 UK from 13 Nov to 29 Jan plus 31 Jan 10:00, on Facebook, Instagram, X, Bluesky, Threads and TikTok (the three videos on YouTube Shorts too), never Pinterest. Media in Sociamonials' collection `TardiGeddon posts batch 3`; the list with each post's id is `store/social/queue/batch-3-scheduled.csv`. **Don't import `batch-3.csv`.**
 
+**Videos batch 1 scheduled** (5 Dec 2026): 32 videos from `store/videos/2026-12-01`. 24 Shorts on Mondays, Wednesdays and Fridays at 18:30 UK from 7 Dec to 29 Jan, on Facebook Reels, Instagram, X, Bluesky, Threads, TikTok, YouTube Shorts and Pinterest (`Free Browser Games`); 8 long videos on Saturdays at 17:00 UK from 12 Dec to 30 Jan, on YouTube and Facebook (captions and music, no narration). Media in Sociamonials' collection `TardiGeddon posts videos 1`; the words are in `store/social/queue/videos-1.json` and each post's id in `videos-1-scheduled.csv`. YouTube thumbnails are added by hand in Studio.
+
 **The idea:** the posts are made here, not typed by hand. Each post's words
 live in `scripts/social/posts.ts`, and one command draws a picture card for
 each in the game's style (and writes a CSV in Sociamonials' bulk-upload
