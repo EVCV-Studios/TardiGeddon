@@ -35,10 +35,18 @@ export class ShotTrails {
   private team = -1;
   private live = new Map<number, Trail>();
   private ticks = 0;
+  private charge: number | null = null;
+  private powers = new Map<number, number>();
 
   /** Call once before every sim tick. */
   record(s: WorldState): void {
     this.ticks++;
+    // The power a throw left at: the last value seen before charging stopped.
+    if (s.turn.charging) this.charge = s.turn.power;
+    else if (this.charge !== null) {
+      this.powers.set(this.team, this.charge);
+      this.charge = null;
+    }
     if (s.turn.turnNumber !== this.turn) {
       this.keep();
       this.current = [];
@@ -83,6 +91,11 @@ export class ShotTrails {
   /** The team's last shot from an earlier turn (none if it hasn't fired). */
   lastShot(team: number): readonly Trail[] {
     return this.last.get(team) ?? [];
+  }
+
+  /** The power (0..1000) of the team's last throw, if it has thrown. */
+  lastPower(team: number): number | null {
+    return this.powers.get(team) ?? null;
   }
 
   /** The turn is over: if it fired anything, that's now the team's last shot. */

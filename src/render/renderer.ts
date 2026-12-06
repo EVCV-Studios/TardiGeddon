@@ -2,7 +2,7 @@
 
 import { Application, Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 import type { SimEvent, Tardi, WorldState } from '../sim/types';
-import { aimVector, activeTardi, girderFits, predictPath, ropeTrace, TARDI_R } from '../sim/world';
+import { AIM_MAX, aimVector, activeTardi, girderFits, predictPath, ropeTrace, TARDI_R } from '../sim/world';
 import { isSolid } from '../sim/terrain/terrain';
 import { WEAPONS } from '../sim/weapons';
 import { TerrainView } from './terrainView';
@@ -15,6 +15,7 @@ import { WeatherView } from './weather';
 import { GroundWeather } from './groundWeather';
 import { bounds, spring1, springTo, type Vec } from './cameraMotion';
 import { ShotTrails, type Trail } from './trails';
+import { TouchAimView } from './touchAim';
 import { accessSettings } from '../ui/access';
 import { t } from '../i18n/i18n';
 import { tk } from '../i18n/tk';
@@ -93,8 +94,13 @@ export class GameRenderer {
   /** Flight paths: this turn's shots, and the last shot of whoever is aiming. */
   private trailLayer = new Graphics();
   private shots = new ShotTrails();
-  /** A person at this screen has the turn: show their team's last shot (set by the match). */
+  /** A person at this screen has the turn: show their team's last shot and aiming help (set by the match). */
   showLastShot = false;
+  readonly touchAim = new TouchAimView();
+  /** This is a touch screen (set by the match). */
+  touchScreen = false;
+  /** Where on the screen a finger or pointer is dragging to aim (set by the match). */
+  aimDrag: { x: number; y: number } | null = null;
   private overlay = new Graphics();
   private fx = new Graphics();
   private waterBack = new Graphics();
@@ -168,6 +174,8 @@ export class GameRenderer {
       this.overlay,
       this.weather.world,
       this.waterFront,
+      // Above the water, so the aiming tip is never hidden under it.
+      this.touchAim.root,
       this.floatLayer,
     );
     app.stage.addChild(this.world, this.weather.front);
@@ -675,6 +683,7 @@ export class GameRenderer {
     }
 
     this.drawTrails(s, alpha);
+    this.drawAimHelp(s, alpha);
 
     // Projectiles, plus countdown numbers over grenades and armed mines
     const pg = this.projectiles;
@@ -850,6 +859,14 @@ export class GameRenderer {
             ap.x + dx * len + nx * w, ap.y + dy * len + ny * w,
             ap.x + dx * len - nx * w, ap.y + dy * len - ny * w,
           ]).stroke({ width: 1.5, color: PALETTE.outline });
+          const before = this.showLastShot && s.scheme.aimGuide > 0 ? this.shots.lastPower(s.turn.teamIdx) : null;
+          if (before !== null) {
+            // A tick across the bar where the last throw let go.
+            const l = 14 + (before / 1000) * 60;
+            const half = 14;
+            ov.moveTo(ap.x + dx * l + nx * half, ap.y + dy * l + ny * half).lineTo(ap.x + dx * l - nx * half, ap.y + dy * l - ny * half).stroke({ width: 5, color: PALETTE.outline, cap: 'round' });
+            ov.moveTo(ap.x + dx * l + nx * half, ap.y + dy * l + ny * half).lineTo(ap.x + dx * l - nx * half, ap.y + dy * l - ny * half).stroke({ width: 2.5, color: 0xffffff, cap: 'round' });
+          }
           if (style.tail && Math.random() < dt * 40) {
             // Comet: sparks streaming back off the tip.
             this.particles.push({
@@ -909,6 +926,31 @@ export class GameRenderer {
       drawCross(g, end.x, end.y, 7 * big, PALETTE.outline, 0.7);
       drawCross(g, end.x, end.y, 5 * big, 0xffffff, 0.9);
     }
+  }
+
+  private drawAimHelp(s: WorldState, alpha: number): void {
+    const me = activeTardi(s);
+    const def = WEAPONS[s.turn.weapon];
+    const aims = def && (def.kind === 'charge' || def.kind === 'hitscan' || def.kind === 'rope');
+    if (!this.showLastShot || !me || !aims || me.rope || s.turn.phase !== 'aim' || s.projectiles.length) {
+      this.touchAim.hide();
+      return;
+    }
+    const at = this.lerpPos(me.id, me.x, me.y, alpha);
+    const { dx, dy } = aimVector(me.facing, s.turn.aim);
+    this.touchAim.draw({
+      x: at.x,
+      y: at.y,
+      cx: at.x + dx * 46,
+      cy: at.y + dy * 46,
+      degrees: Math.round((s.turn.aim * 90) / AIM_MAX),
+      lastPower: def.kind === 'charge' && s.scheme.aimGuide > 0 ? this.shots.lastPower(s.turn.teamIdx) : null,
+      drag: this.aimDrag && this.screenToWorld(this.aimDrag.x, this.aimDrag.y),
+      touch: this.touchScreen,
+      charging: s.turn.charging,
+      zoom: this.camera.zoom,
+      time: this.time,
+    });
   }
 
   private drawMarker(ov: Graphics, x: number, y: number, r: number, color: number, style: AimStyle): void {

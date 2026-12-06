@@ -39,6 +39,22 @@ describe('shot trails (src/render/trails.ts)', () => {
     expect(trails.lastShot(1 - team)).toEqual([]);
   });
 
+  it('remembers the power each team last threw with', () => {
+    const s = world();
+    const trails = new ShotTrails();
+    for (let i = 0; i < 500 && s.turn.phase !== 'aim'; i++) step(s, trails);
+    const team = s.turn.teamIdx;
+    expect(trails.lastPower(team)).toBeNull();
+    step(s, trails, BTN_FIRE, BTN_FIRE);
+    for (let i = 0; i < 20; i++) step(s, trails, BTN_FIRE);
+    const held = s.turn.power;
+    step(s, trails);
+    step(s, trails);
+    expect(held).toBeGreaterThan(0);
+    expect(Math.abs((trails.lastPower(team) ?? 0) - held)).toBeLessThanOrEqual(held / 10);
+    expect(trails.lastPower(1 - team)).toBeNull();
+  });
+
   it('never grows without limit', () => {
     const s = world();
     const trails = new ShotTrails();

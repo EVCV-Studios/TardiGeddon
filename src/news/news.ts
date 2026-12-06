@@ -46,6 +46,62 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-06-touch-aiming',
+    date: '2026-12-06',
+    kind: 'update',
+    ships: '2026-12-06-see-your-shots',
+    text: {
+      en: {
+        title: 'Easier aiming by touch',
+        body: [
+          '- On touch screens a ring shows where to drag from, and you can drag the crosshair too.',
+          '- While you drag, the angle and your last power show above your finger.',
+          '- A mark on the power bar shows where you let go last time.',
+        ],
+      },
+      es: {
+        title: 'Apuntar con el dedo, más fácil',
+        body: [
+          '- En pantallas táctiles, un anillo muestra desde dónde arrastrar, y también puedes arrastrar la mira.',
+          '- Mientras arrastras, el ángulo y tu última potencia aparecen encima del dedo.',
+          '- Una marca en la barra de potencia muestra dónde soltaste la última vez.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Mirar com o toque, mais fácil',
+        body: [
+          '- Em telas de toque, um anel mostra de onde arrastar, e você também pode arrastar a mira.',
+          '- Enquanto você arrasta, o ângulo e a sua última força aparecem acima do dedo.',
+          '- Uma marca na barra de força mostra onde você soltou da última vez.',
+        ],
+      },
+      de: {
+        title: 'Leichteres Zielen per Touch',
+        body: [
+          '- Auf Touchscreens zeigt ein Ring, von wo du ziehen kannst, und auch das Fadenkreuz lässt sich ziehen.',
+          '- Beim Ziehen stehen Winkel und letzte Kraft über deinem Finger.',
+          '- Eine Markierung am Kraftbalken zeigt, wo du zuletzt losgelassen hast.',
+        ],
+      },
+      fr: {
+        title: 'Une visée tactile plus facile',
+        body: [
+          '- Sur écran tactile, un anneau montre d’où glisser, et tu peux aussi faire glisser le réticule.',
+          '- Pendant que tu glisses, l’angle et ta dernière puissance s’affichent au-dessus du doigt.',
+          '- Un repère sur la barre de puissance montre où tu as lâché la dernière fois.',
+        ],
+      },
+      ja: {
+        title: 'タッチで狙いやすく',
+        body: [
+          '- タッチ画面では、ドラッグを始める場所をリングで表示。照準もドラッグできます。',
+          '- ドラッグ中は、角度と前回のパワーが指の上に表示されます。',
+          '- パワーバーの印で、前回どこで指を離したかがわかります。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-06-shot-trails',
     date: '2026-12-06',
     kind: 'update',

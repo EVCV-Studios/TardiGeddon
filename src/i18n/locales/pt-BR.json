@@ -536,6 +536,8 @@
  "Helicopter": "Helicóptero",
  "Last shot": "Último tiro",
  "Lines showing where shots fly, and your last shot kept faintly on your next turn to help you aim. The last shot is hidden in matches with no shot path guide.": "Linhas que mostram por onde os tiros voam, e o seu último tiro fica fraquinho no seu próximo turno para ajudar na mira. O último tiro fica oculto em partidas sem guia de trajetória.",
+ "{angle} · last power {power}%": "{angle} · última força {power}%",
+ "👆 Drag to aim": "👆 Arraste para mirar",
  "Shot trails": "Rastros dos tiros",
  "Help prompts": "Dicas de ajuda",
  "Here’s what we’re working on, and what might come next. A vote helps us decide what comes first, but it isn’t a promise.": "Veja no que estamos trabalhando e o que pode vir a seguir. Um voto ajuda a decidir o que vem primeiro, mas não é uma promessa.",
