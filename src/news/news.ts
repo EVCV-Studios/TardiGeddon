@@ -46,6 +46,73 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-06-clearer-styles',
+    date: '2026-12-06',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'Game styles you can see, and clearer rules',
+        body: [
+          '- Match setup now shows each game style as a picture card.',
+          '- Customise is grouped into Teams, Rules, Weapons and hazards, and Map, shows what you changed, and has a Reset.',
+          '- The Guide has Ways to play, with a Try it button for every style.',
+          '- A ? by your weapon opens the firing controls in a match.',
+          '- After a match the lobby may show a Did you know? tip. Switch them off in Settings → Accessibility.',
+        ],
+      },
+      es: {
+        title: 'Estilos de juego a la vista y reglas más claras',
+        body: [
+          '- Configurar partida muestra cada estilo de juego como una tarjeta con imagen.',
+          '- Personalizar se agrupa en Equipos, Reglas, Armas y peligros y Mapa, muestra lo que cambiaste y tiene un botón para restablecer.',
+          '- La Guía incluye Formas de jugar, con un botón Probar para cada estilo.',
+          '- Un ? junto a tu arma abre los controles de disparo en la partida.',
+          '- Después de una partida, el vestíbulo puede mostrar un «¿Sabías que…?». Puedes desactivarlos en Ajustes → Accesibilidad.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Estilos de jogo à vista e regras mais claras',
+        body: [
+          '- Configurar partida agora mostra cada estilo de jogo como um cartão com figura.',
+          '- Personalizar é dividido em Times, Regras, Armas e perigos e Mapa, mostra o que você mudou e tem um botão de redefinir.',
+          '- O Guia ganhou Jeitos de jogar, com um botão Experimentar em cada estilo.',
+          '- Um ? ao lado da arma abre os controles de tiro na partida.',
+          '- Depois de uma partida, o saguão pode mostrar um “Você sabia?”. Desligue em Configurações → Acessibilidade.',
+        ],
+      },
+      de: {
+        title: 'Spielstile zum Ansehen und klarere Regeln',
+        body: [
+          '- Das Spiel-Setup zeigt jeden Spielstil als Bildkarte.',
+          '- „Anpassen“ ist in Teams, Regeln, Waffen und Gefahren sowie Karte gegliedert, zeigt deine Änderungen und hat ein Zurücksetzen.',
+          '- Die Anleitung hat „Spielweisen“, mit einem Ausprobieren-Knopf für jeden Stil.',
+          '- Ein ? neben deiner Waffe öffnet im Spiel die Feuersteuerung.',
+          '- Nach einem Spiel zeigt die Lobby vielleicht ein „Wusstest du schon?“. Abschalten unter Einstellungen → Barrierefreiheit.',
+        ],
+      },
+      fr: {
+        title: 'Des styles de jeu visibles et des règles plus claires',
+        body: [
+          '- Les réglages de la partie montrent chaque style de jeu sous forme de carte illustrée.',
+          '- Personnaliser est rangé en Équipes, Règles, Armes et dangers et Carte, indique ce que tu as modifié et permet de réinitialiser.',
+          '- Le Guide propose Façons de jouer, avec un bouton Essayer pour chaque style.',
+          '- Un ? près de ton arme ouvre les commandes de tir pendant la partie.',
+          '- Après une partie, le salon peut afficher un « Le savais-tu ? ». Désactive-les dans Réglages → Accessibilité.',
+        ],
+      },
+      ja: {
+        title: 'ゲームスタイルが見やすく、ルールもわかりやすく',
+        body: [
+          '- 試合設定で、ゲームスタイルを絵のカードで選べるようになりました。',
+          '- カスタマイズは「チーム」「ルール」「武器と障害物」「マップ」に分かれ、変更点の表示とリセットもできます。',
+          '- ガイドに「遊び方いろいろ」を追加。どのスタイルも「試す」ボタンで遊べます。',
+          '- 試合中は武器の横の「?」で発射の操作を切り替えられます。',
+          '- 試合のあと、ロビーに「知ってた？」のヒントが出ることがあります。設定 → アクセシビリティでオフにできます。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-06-tardi-school-lessons',
     date: '2026-12-06',
     kind: 'update',
@@ -290,7 +357,6 @@ export const NEWS: NewsPost[] = [
         body: [
           'The new first lesson and three short ones are in. Still to come:',
           '- Short lessons for more of the weapons.',
-          '- Clearer game styles, customising and tips.',
         ],
       },
       es: {
@@ -298,7 +364,6 @@ export const NEWS: NewsPost[] = [
         body: [
           'Ya están la nueva primera lección y tres cortas. Falta:',
           '- Lecciones cortas para más armas.',
-          '- Estilos de juego, personalización y consejos más claros.',
         ],
       },
       'pt-BR': {
@@ -306,7 +371,6 @@ export const NEWS: NewsPost[] = [
         body: [
           'A nova primeira lição e três curtas já chegaram. Ainda falta:',
           '- Lições curtas para mais armas.',
-          '- Estilos de jogo, personalização e dicas mais claros.',
         ],
       },
       de: {
@@ -314,7 +378,6 @@ export const NEWS: NewsPost[] = [
         body: [
           'Die neue erste Lektion und drei kurze sind da. Noch offen:',
           '- Kurze Lektionen für mehr Waffen.',
-          '- Verständlichere Spielstile, Anpassungen und Tipps.',
         ],
       },
       fr: {
@@ -322,7 +385,6 @@ export const NEWS: NewsPost[] = [
         body: [
           'La nouvelle première leçon et trois courtes sont là. À venir :',
           '- De courtes leçons pour plus d’armes.',
-          '- Des styles de jeu, une personnalisation et des astuces plus clairs.',
         ],
       },
       ja: {
@@ -330,7 +392,6 @@ export const NEWS: NewsPost[] = [
         body: [
           '新しい最初のレッスンと短いレッスン3つを追加しました。今後の予定：',
           '- ほかの武器の短いレッスン。',
-          '- ゲームスタイルやカスタマイズ、ヒントをもっとわかりやすく。',
         ],
       },
     },

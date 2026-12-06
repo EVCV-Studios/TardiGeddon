@@ -6,6 +6,7 @@
 // this device. (The tutorial, practice and the guide are in the lobby.)
 
 import { ACTIONS, MAX_BINDINGS, bind, bindable, controls, defaultControls, keyLabel, unbind, type Action, type Controls, type TouchSize } from '../input/controls';
+import { fireSwitches } from './fireSwitches';
 import { account, chooseMusic, chooseSounds, ownedItems, saveControls, wearMusic, wearSounds } from '../account/session';
 import { audioSettings, hasSilentSwitch, saveAudioSettings, unlockAudio, type AudioSettings } from '../audio/mixer';
 import { TRACKS } from '../audio/music';
@@ -286,24 +287,7 @@ function gameControlsCard(save: (next: Controls, note?: string) => void): HTMLEl
   const card = el('section', 'card settings-access settings-game');
   card.dataset.section = 'game';
   card.append(el('h2', 'card-title', `🎮 ${t('Game controls')}`));
-  const controlSwitch = (key: 'tapFire' | 'slowPower' | 'powerBounce', title: string, help: string) => {
-    const on = controls()[key];
-    const row = el('div', 'access-row');
-    const b = el('button', 'seg-btn' + (on ? ' on' : ''), on ? t('On') : t('Off'));
-    b.setAttribute('role', 'switch');
-    b.setAttribute('aria-checked', String(on));
-    const name = el('b', '', title);
-    name.id = `access-${key.toLowerCase()}`;
-    b.setAttribute('aria-labelledby', name.id);
-    const label = el('div', 'access-text');
-    label.append(name, el('span', 'account-note', help));
-    b.onclick = () => save({ ...controls(), [key]: !on });
-    row.append(label, b);
-    card.append(row);
-  };
-  controlSwitch('tapFire', t('Tap to fire'), t('No holding: tap Fire once to start charging a shot and again to let go. Works with keys, mouse and touch.'));
-  controlSwitch('slowPower', t('Slower power bar'), t('Throws charge up at half speed, so it’s easier to let go at the right power while you learn. Only for you: other players keep their own.'));
-  controlSwitch('powerBounce', t('Power bar goes back down'), t('At full power the bar falls back and rises again until you let go, instead of throwing by itself.'));
+  card.append(...fireSwitches(save));
   return card;
 }
 
@@ -372,6 +356,7 @@ function accessCard(ctx: HubContext): HTMLElement {
     t('Short words at the bottom of the screen for what the sounds are saying (“💥 Boom”, “⚠️ Mine ticking”, “🔔 Next turn”), so nothing is missed with the sound off.'),
   );
   toggle('hints', t('Help prompts'), t('A line at the bottom of the screen in a match saying what to do next with the weapon in hand (“Tap the map where it should fall”).'));
+  toggle('tips', t('Tips'), t('After a match, the lobby may show one “Did you know?” line about something you can try. Each is shown once.'));
   // Shot trails: All, Last shot only, or Off.
   const trailRow = el('div', 'access-row access-row-wide');
   const trailLabel = el('div', 'access-text');

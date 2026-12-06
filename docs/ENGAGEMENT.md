@@ -171,8 +171,10 @@ One weapon or pair, about a minute each, on a purpose-built map.
 The first lesson and lessons 1 to 3 (`src/ui/lessons.ts` the list and the
 daily offer, `lessonWorlds.ts` the maps, `tutorial.ts` the steps;
 `tests/tutorial.test.ts` plays each one through). It was built before
-1.1.0 was released, so it goes out in that version. Still to do: style cards and
-tips (section 5), lessons 4 onwards, and the Slime reward.
+1.1.0 was released, so it goes out in that version. Still to do: lessons on
+styles, Customise and the map editor, lessons 4 onwards, and the
+Slime reward. Section 5's style cards, grouped Customise with Reset, "?" firing
+controls, lobby tips (`src/ui/tips.ts`) and Ways to play are built too.
 
 ### Building it
 Start with the new first lesson and lessons 1 to 3. Needs sim tests that each

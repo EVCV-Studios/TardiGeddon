@@ -8,11 +8,12 @@ import { usage } from '../usage/usage';
 import { closeNewThing, newThing, newThingSeen } from './drops';
 import { seasonSky } from './seasonSky';
 import { renderGuidePage } from './guide';
+import { closeTip, lobbyTip } from './tips';
 import { newNewsState, renderNewsPage } from './news';
 import { onNews } from '../news/feed';
 import { mascotSvg } from './mascot';
 import { loadProfiles } from './teams';
-import { buildLobby, type Lobby, type MatchSetup } from './menu';
+import { buildLobby, trySetup, type Lobby, type MatchSetup } from './menu';
 import { newSignInState, renderAccountPage, renderStatsPage } from './account';
 import { newShopState, renderShop } from './shop';
 import { EARLY_BIRD_COINS, FOUNDER_COINS, INVITE_MATCHES } from '../shop/rewards';
@@ -276,10 +277,32 @@ export function showHub(
     }
 
     const fresh = tab === 'lobby' ? newThing() : null;
+    const banner = !!fresh && !newThingSeen(fresh.id);
+    // Otherwise, after a match, a "Did you know?" may take the same spot (never both).
+    const tip = tab === 'lobby' && !banner && !shown ? lobbyTip() : null;
     news.innerHTML = '';
-    news.classList.toggle('hidden', !fresh || newThingSeen(fresh.id));
+    news.classList.toggle('hidden', !banner && !tip);
+    news.classList.toggle('hub-tip', !!tip);
     shell.classList.toggle('has-news', !news.classList.contains('hidden'));
-    if (fresh && !newThingSeen(fresh.id)) {
+    if (tip) {
+      const x = el('button', 'hub-notice-x', '×');
+      x.setAttribute('aria-label', t('Dismiss'));
+      x.onclick = () => {
+        closeTip();
+        render();
+      };
+      const open = tip.open;
+      news.append(el('span', '', `💡 ${t('Did you know?')} ${t(matchMedia('(pointer: coarse)').matches && tip.touch ? tip.touch : tip.text)}`));
+      if (open) {
+        const look = el('button', 'hud-btn hub-news-go', t('Take a look'));
+        look.onclick = () => {
+          closeTip();
+          go(open);
+        };
+        news.append(look);
+      }
+      news.append(x);
+    } else if (banner && fresh) {
       const look = el('button', 'hud-btn hub-news-go', t('Take a look'));
       look.onclick = () => {
         closeNewThing(fresh.id);
@@ -312,7 +335,7 @@ export function showHub(
       return;
     }
     if (tab === 'guide') {
-      page.replaceChildren(renderGuidePage(ctx, onTutorial, onPractice));
+      page.replaceChildren(renderGuidePage(ctx, onTutorial, onPractice, (style) => onStart(trySetup(style))));
       return;
     }
     if (tab === 'news') {
