@@ -46,6 +46,68 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-06-medals-rematch-update',
+    date: '2026-12-06',
+    kind: 'update',
+    ships: '2026-12-06-medals-rematches',
+    text: {
+      en: {
+        title: 'Medals, rematches and best of three',
+        body: [
+          '- Medals for great (and terrible) shots: Long shot, Double pop, Big hit, Into the drink and Own goal.',
+          '- Rematch with the same teams and rules, or press Best of 3: first to two wins takes the series.',
+          '- Online, the host can start a rematch straight from the results.',
+          '- Share your daily challenge result without giving the map away.',
+        ],
+      },
+      es: {
+        title: 'Medallas, revanchas y al mejor de tres',
+        body: [
+          '- Medallas para los grandes disparos (y los desastrosos): Tiro lejano, Doble estallido, Golpetazo, Al agua y Gol en propia.',
+          '- Revancha con los mismos equipos y reglas, o pulsa Al mejor de 3: gana la serie quien llegue a dos victorias.',
+          '- En línea, el anfitrión puede empezar la revancha desde los resultados.',
+          '- Comparte tu resultado del reto diario sin desvelar el mapa.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Medalhas, revanches e melhor de três',
+        body: [
+          '- Medalhas para tiros incríveis (e terríveis): Tiro de longe, Estouro duplo, Pancada, Direto pra água e Gol contra.',
+          '- Revanche com os mesmos times e regras, ou toque em Melhor de 3: quem fizer duas vitórias leva a série.',
+          '- Online, o anfitrião pode começar a revanche direto dos resultados.',
+          '- Compartilhe o resultado do desafio diário sem entregar o mapa.',
+        ],
+      },
+      de: {
+        title: 'Medaillen, Revanchen und Best of 3',
+        body: [
+          '- Medaillen für großartige (und furchtbare) Schüsse: Weitschuss, Doppelplatzer, Volltreffer, Ab ins Wasser und Eigentor.',
+          '- Revanche mit denselben Teams und Regeln, oder tippe auf Best of 3: Wer zuerst zweimal gewinnt, holt die Serie.',
+          '- Online kann der Host die Revanche direkt aus den Ergebnissen starten.',
+          '- Teile dein Ergebnis der täglichen Herausforderung, ohne die Karte zu verraten.',
+        ],
+      },
+      fr: {
+        title: 'Médailles, revanches et au meilleur des trois',
+        body: [
+          '- Des médailles pour les tirs géniaux (et les ratés) : Tir lointain, Doublé, Gros coup, À la flotte et But contre son camp.',
+          '- Revanche avec les mêmes équipes et règles, ou choisis Au meilleur des 3 : le premier à deux victoires remporte la série.',
+          '- En ligne, l’hôte peut lancer la revanche depuis les résultats.',
+          '- Partage ton résultat du défi quotidien sans dévoiler la carte.',
+        ],
+      },
+      ja: {
+        title: 'メダル、再戦、3本勝負',
+        body: [
+          '- すごい一発（とひどい一発）にメダル：ロングショット、ダブルポップ、大ダメージ、ドボン、オウンゴール。',
+          '- 同じチームとルールで再戦。「3本勝負」を押せば、先に2勝したチームがシリーズを制します。',
+          '- オンラインでは、ホストが結果画面からすぐに再戦を始められます。',
+          '- マップを明かさずにデイリーチャレンジの結果をシェアできます。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-06-clearer-styles',
     date: '2026-12-06',
     kind: 'update',

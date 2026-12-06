@@ -2534,6 +2534,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- End of match ---------- */
 .gameover-box { max-width: min(720px, calc(calc(100 * var(--vw)) - 24px)); max-height: calc(calc(100 * var(--vh)) - 24px); overflow: auto; }
+.gameover-box > * { flex-shrink: 0; }
 .gameover-stats { overflow-x: auto; }
 .gameover-stats table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .gameover-stats th, .gameover-stats td { padding: 4px 8px; border-bottom: 2px solid var(--line-soft); text-align: right; white-space: nowrap; }
@@ -2546,12 +2547,37 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .gameover-review { display: block; margin: 10px auto 0; font-weight: 800; font-size: 15px; color: var(--text); }
 .gameover-go { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .gameover-go .big-btn { flex: 1 1 180px; }
+/* Medals: cards that drop in at the side as they're earned, and a list at the end. */
+.medal-pops { position: absolute; top: calc(18% + 56px); right: calc(10px + env(safe-area-inset-right)); display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
+.medal-pop { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 8px; background: var(--paper); color: var(--text); border: 3px solid var(--ink); border-left: 10px solid var(--team); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); animation: medal-in .45s cubic-bezier(.34, 1.56, .64, 1) both; }
+.medal-icon { font-size: 24px; line-height: 1; }
+.medal-words { display: flex; flex-direction: column; text-align: left; line-height: 1.1; }
+.medal-words b { font-family: var(--title); font-weight: 400; font-size: 19px; }
+.medal-words small { font-size: 11px; font-weight: 800; }
+@keyframes medal-in { from { opacity: 0; transform: translateX(30px) scale(.8); } }
+@media (prefers-reduced-motion: reduce) { .medal-pop { animation: none; } }
+.replaying .medal-pops { visibility: hidden; }
+.gameover-medals { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.gameover-medals li { display: flex; align-items: center; gap: 4px; padding: 2px 10px 2px 6px; border: 2px solid var(--ink); border-left: 8px solid var(--team); border-radius: 99px; background: var(--surface); font-size: 13px; font-weight: 800; }
+.medal-team { color: var(--team); }
+.series { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.series-title { margin: 0; font-family: var(--title); font-size: 20px; }
+.series-teams { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.series-teams li { display: flex; align-items: center; gap: 8px; padding: 2px 10px; border: 3px solid var(--ink); border-left: 10px solid var(--team); border-radius: 10px; background: var(--surface); font-size: 14px; font-weight: 800; }
+.series-teams b { font-family: var(--title); font-weight: 400; font-size: 22px; }
+.series-teams li.champion { background: var(--accent); color: var(--on-accent); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .replaying .hud > :not(.hud-banner) { visibility: hidden; }
 @media (max-height: 450px) {
   .gameover-box { padding: 10px 14px; gap: 8px; }
   .gameover-stats table { font-size: 12px; }
   .gameover-box .title-small { font-size: 26px; margin: 0; }
+  .series-title { font-size: 16px; }
+  .series-teams b { font-size: 18px; }
+  .gameover-medals li { font-size: 11px; }
+  .medal-pops { top: 64px; }
+  .medal-words b { font-size: 15px; }
+  .medal-icon { font-size: 19px; }
 }
 
 /* ---------- Daily challenge ---------- */

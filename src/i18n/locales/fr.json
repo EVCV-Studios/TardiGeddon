@@ -1775,5 +1775,16 @@
  "Weapons and hazards": "Armes et dangers",
  "You can aim with the mouse: drag from your tardigrade. The wheel zooms.": "Tu peux viser à la souris : fais glisser depuis ton tardigrade. La molette zoome.",
  "Your last shot stays on screen as a faint line. Nudge your aim from it.": "Ton dernier tir reste affiché en trait léger. Ajuste ta visée à partir de lui.",
- "🕹️ Ways to play": "🕹️ Façons de jouer"
+ "🕹️ Ways to play": "🕹️ Façons de jouer",
+ "Best of 3: first to {n} wins": "Au meilleur des 3 : le premier à {n} victoires",
+ "Big hit": "Gros coup",
+ "Double pop": "Doublé",
+ "Into the drink": "À la flotte",
+ "Long shot": "Tir lointain",
+ "Medals": "Médailles",
+ "Next game": "Partie suivante",
+ "Own goal": "But contre son camp",
+ "Rematch": "Revanche",
+ "{team} takes the series!": "{team} remporte la série !",
+ "🏆 Best of 3": "🏆 Au meilleur des 3"
 }

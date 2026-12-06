@@ -1775,5 +1775,16 @@
  "Weapons and hazards": "Waffen und Gefahren",
  "You can aim with the mouse: drag from your tardigrade. The wheel zooms.": "Du kannst mit der Maus zielen: Zieh von deinem Bärtierchen aus. Das Rad zoomt.",
  "Your last shot stays on screen as a faint line. Nudge your aim from it.": "Dein letzter Schuss bleibt als blasse Linie zu sehen. Korrigiere von dort aus.",
- "🕹️ Ways to play": "🕹️ Spielweisen"
+ "🕹️ Ways to play": "🕹️ Spielweisen",
+ "Best of 3: first to {n} wins": "Best of 3: Wer zuerst {n} Siege hat, gewinnt",
+ "Big hit": "Volltreffer",
+ "Double pop": "Doppelplatzer",
+ "Into the drink": "Ab ins Wasser",
+ "Long shot": "Weitschuss",
+ "Medals": "Medaillen",
+ "Next game": "Nächstes Spiel",
+ "Own goal": "Eigentor",
+ "Rematch": "Revanche",
+ "{team} takes the series!": "{team} gewinnt die Serie!",
+ "🏆 Best of 3": "🏆 Best of 3"
 }

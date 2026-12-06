@@ -37,6 +37,8 @@ export interface MatchSetup {
   seed: number;
   /** How well CPU teams play. */
   cpuSkill: CpuSkill;
+  /** Best of three: games won so far, per team (stats/series.ts). */
+  series?: number[];
 }
 
 const STORE_KEY = 'tardigeddon.menu';

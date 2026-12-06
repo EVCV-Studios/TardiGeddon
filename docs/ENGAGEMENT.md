@@ -62,7 +62,7 @@ journal, map and scheme swapping, remaining lessons (a few per release).
 
 ### On the public roadmap
 Posted as "coming" items in `src/news/news.ts` (ids start `2026-12-06-`):
-**Shipped:** See your shots. **Now:** Tardi School. **Next:** Medals and rematches. **Later:** Player
+**Shipped:** See your shots, Medals and rematches. **Now:** Tardi School. **Later:** Player
 levels, Daily goals, Solo adventure. Move an item to `now` when work starts;
 the update that delivers it says `ships: '<id>'`.
 
@@ -358,6 +358,12 @@ is heading against games children play.
 | Brief slow-motion and camera push on a match-winning hit (render only; skippable, off with Calmer effects) | Medium |
 | Shot of the match replayed on the results screen, from the saved input frames | Medium |
 | Wider banter: tardigrades gloat, sulk, hold grudges | Small |
+
+**Built (1.1.0):** medals (`src/stats/medals.ts`; nothing stored, no rewards),
+Rematch, best of 3 (`src/stats/series.ts`; also the online host's Rematch on
+the results, but no online series) and the spoiler-free daily share. Not built:
+slow motion, shot of the match beyond the existing winning shot, wider banter,
+"Surprise me" and "one thing gained" on the results.
 
 **One more match** (autonomy)
 | Idea | Effort |
