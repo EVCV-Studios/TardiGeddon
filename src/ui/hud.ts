@@ -1,6 +1,8 @@
 // In-game HUD (DOM overlay): turn timer, wind, team health, weapon panel,
 // banners and touch controls.
 
+import { fireSwitches } from './fireSwitches';
+import { saveControls } from '../account/session';
 import type { TeamTally } from '../stats/tally';
 import { emblemSvg } from '../render/emblems';
 import { hiddenTeamsKey, teamLabel } from '../net/blocked';
@@ -115,6 +117,9 @@ export class Hud {
   private fuseBtn = el('button', 'hud-btn hud-fuse');
   private panel = el('div', 'weapon-panel hidden');
   private info = el('p', 'weapon-info');
+  /** "?" by the weapon button: how Fire works, switchable without leaving the match. */
+  private helpBtn = el('button', 'hud-btn hud-help');
+  private help = el('div', 'weapon-panel aim-help hidden');
   /** The weapon in hand (for the panel's line when nothing is pointed at). */
   private inHand = 'bazooka';
   /** A weapon just picked from the panel: its line shows as the hint until `until`. */
@@ -160,14 +165,37 @@ export class Hud {
     };
     const bottom = el('div', 'hud-bottom');
     const tools = el('div', 'hud-tools');
-    tools.append(this.fuseBtn, this.weaponBtn);
+    this.helpBtn.textContent = '?';
+    this.helpBtn.title = t('Firing controls');
+    this.helpBtn.setAttribute('aria-label', t('Firing controls'));
+    this.helpBtn.onclick = () => this.toggleHelp();
+    tools.append(this.helpBtn, this.fuseBtn, this.weaponBtn);
     const clock = el('div', 'hud-clock');
     clock.append(this.timer, this.round);
     bottom.append(clock, this.teams, tools);
 
     this.buildPanel();
-    this.root.append(top, this.banner, this.hint, bottom, this.panel, this.gameOver);
+    this.root.append(top, this.banner, this.hint, bottom, this.panel, this.help, this.gameOver);
     if (touchMode) this.buildTouch();
+  }
+
+  private toggleHelp(open = this.help.classList.contains('hidden')): void {
+    this.help.classList.toggle('hidden', !open);
+    if (!open) return;
+    this.togglePanel(false);
+    const draw = (changed = false) => {
+      const title = el('h2', '', `🎮 ${t('Firing controls')}`);
+      const close = el('button', 'hud-btn', t('Done'));
+      close.onclick = () => this.toggleHelp(false);
+      const note = el('p', 'account-note', t('Tap to fire changes straight away. The power bar switches start with your next match. All three are also in Settings → Game controls.'));
+      this.help.replaceChildren(title, ...fireSwitches((next) => {
+        // (Signed in, they're saved to the account; if that fails they still last for this visit.)
+        void saveControls(next).catch(() => {});
+        draw(true);
+      }), note, close);
+      if (changed) this.help.querySelector('button')?.focus();
+    };
+    draw();
   }
 
   private buildPanel(): void {
@@ -234,6 +262,8 @@ export class Hud {
   }
 
   togglePanel(show?: boolean): void {
+    // (One pop-up at a time.)
+    if (show !== false) this.help.classList.add('hidden');
     const open = show ?? this.panel.classList.contains('hidden');
     if (open && !this.humanTurn) return;
     if (open) this.showInfo(null);
@@ -459,6 +489,8 @@ export class Hud {
     this.aimPad?.classList.toggle('aim-off', !usesUpDown(def, !!me?.rope));
     this.weaponBtn.innerHTML = `<span class="wi">${def.icon}</span> ${t(def.name)}${ammoLeft > 0 ? ` ×${ammoLeft}` : ''}`;
     this.weaponBtn.disabled = !humanTurn || turn.phase !== 'aim';
+    this.helpBtn.disabled = !humanTurn || turn.phase !== 'aim';
+    if (this.helpBtn.disabled) this.help.classList.add('hidden');
     this.fuseBtn.style.display = def.projectile?.playerFuse ? '' : 'none';
     this.fuseBtn.textContent = `⏱ ${t('{s}s', { s: turn.fuseSeconds })}`;
     this.fuseBtn.dataset.fuse = String(turn.fuseSeconds);

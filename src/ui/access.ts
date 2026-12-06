@@ -28,13 +28,15 @@ export interface AccessSettings {
   hints: boolean;
   /** Shot trails in a match (render/trails.ts). */
   trails: TrailSetting;
+  /** "Did you know?" lines in the lobby between matches (ui/tips.ts). */
+  tips: boolean;
 }
 
 const KEY = 'tardigeddon.access';
 
 /** What each setting is until the player changes it. */
 function defaults(d: DeviceDisplay): AccessSettings {
-  return { symbols: true, colourBlind: d.noColour, highContrast: d.contrast, dark: 'auto', calm: d.calm, captions: false, hints: true, trails: 'on' };
+  return { symbols: true, colourBlind: d.noColour, highContrast: d.contrast, dark: 'auto', calm: d.calm, captions: false, hints: true, trails: 'on', tips: true };
 }
 
 /** Only what the player changed (the rest follows the device). */
@@ -45,7 +47,7 @@ function load(): Partial<AccessSettings> {
   saved = {};
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Record<string, unknown>;
-    for (const k of ['symbols', 'colourBlind', 'highContrast', 'calm', 'captions', 'hints'] as const) {
+    for (const k of ['symbols', 'colourBlind', 'highContrast', 'calm', 'captions', 'hints', 'tips'] as const) {
       if (typeof raw[k] === 'boolean') saved[k] = raw[k];
     }
     if (raw.dark === 'auto' || raw.dark === 'on' || raw.dark === 'off') saved.dark = raw.dark;

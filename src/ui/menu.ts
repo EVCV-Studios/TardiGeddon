@@ -8,8 +8,9 @@ import { emblemSvg } from '../render/emblems';
 import { CPU_SKILLS, type CpuSkill } from '../ai/skills';
 import { SCHEME_PRESETS, presetScheme } from '../sim/schemes';
 import { DEFAULT_SCHEME, type Scheme } from '../sim/types';
+import { FIELDS, RULE_GROUPS, optionFor, ruleChanges, sameAsStyle, type Field } from './rules';
+import { chooseStyle, styleCard, STYLE_IDS } from './styleCards';
 import { MAX_TEAMS } from '../sim/rosters';
-import { MAP_STYLES } from '../sim/terrain/generate';
 import { hex, shown, teamSymbol } from '../render/palette';
 import { loadProfiles, nextColor, saveProfiles, updateProfile, type TeamProfile } from './teams';
 import { openTeamEditor } from './teamEditor';
@@ -24,7 +25,6 @@ import { tutorialSeen } from './learn';
 import { schoolToday } from './lessons';
 import { myMaps } from './myMaps';
 import { lang, t } from '../i18n/i18n';
-import { tk } from '../i18n/tk';
 import { newsUnread } from '../news/feed';
 import { usage } from '../usage/usage';
 
@@ -43,6 +43,8 @@ const STORE_KEY = 'tardigeddon.menu';
 
 interface Saved {
   style: string;
+  /** The game style custom rules started from (for "changed from" and Reset). */
+  base?: string;
   custom: Scheme;
   players: boolean[];
   cpuSkill: CpuSkill;
@@ -59,7 +61,7 @@ function load(): Saved {
       const v = JSON.parse(raw) as Saved;
       const players = Array.isArray(v.players) && v.players.length >= 2 && v.players.length <= MAX_TEAMS ? v.players : DEFAULT_PLAYERS;
       const cpuSkill = CPU_SKILLS.some((k) => k.id === v.cpuSkill) ? v.cpuSkill : 'normal';
-      return { style: v.style ?? 'standard', custom: { ...DEFAULT_SCHEME, ...v.custom }, players, cpuSkill };
+      return { style: v.style ?? 'standard', base: v.base, custom: { ...DEFAULT_SCHEME, ...v.custom }, players, cpuSkill };
     }
   } catch {
     /* ignore */
@@ -75,72 +77,15 @@ function save(v: Saved): void {
   }
 }
 
-/** Editable fields in the Customise panel. */
-interface Field {
-  key: keyof Scheme;
-  label: string;
-  options: [string, number | boolean | string][];
-  /** What it means, on hover. */
-  hint?: string;
-  /** Only shown for Rope Race rules. */
-  raceOnly?: boolean;
-}
-
-const FIELDS: Field[] = [
-  {
-    key: 'raceRounds',
-    label: tk('Goes each'),
-    options: [['1', 1], ['2', 2], ['3', 3], ['5', 5]],
-    hint: tk('Rope Race: how many goes each team gets. The best time of all its goes counts.'),
-    raceOnly: true,
-  },
-  { key: 'tardisPerTeam', label: tk('Tardigrades per team'), options: [['2', 2], ['3', 3], ['4', 4]] },
-  { key: 'turnTime', label: tk('Turn time'), options: [[tk('20s'), 20], [tk('30s'), 30], [tk('45s'), 45], [tk('60s'), 60], [tk('90s'), 90]] },
-  { key: 'roundTime', label: tk('Sudden death after'), options: [[tk('3 min'), 3], [tk('5 min'), 5], [tk('10 min'), 10], [tk('15 min'), 15], [tk('20 min'), 20]] },
-  { key: 'startHp', label: tk('Starting health'), options: [['50', 50], ['60', 60], ['100', 100], ['150', 150], ['200', 200]] },
-  { key: 'mines', label: tk('Mines'), options: [[tk('None'), 0], [tk('Few'), 4], [tk('Normal'), 8], [tk('Lots'), 16]] },
-  { key: 'drums', label: tk('Brine drums'), options: [[tk('None'), 0], [tk('Few'), 3], [tk('Lots'), 8]] },
-  { key: 'crateChance', label: tk('Crates'), options: [[tk('Off'), 0], [tk('Rare'), 0.25], [tk('Normal'), 0.5], [tk('Every turn'), 1]] },
-  { key: 'supers', label: tk('Superweapons'), options: [[tk('Crates only'), 0], [tk('1 each'), 1]] },
-  { key: 'windMax', label: tk('Wind'), options: [[tk('Off'), 0], [tk('Light'), 0.5], [tk('Normal'), 1]] },
-  { key: 'fallDamage', label: tk('Fall damage'), options: [[tk('On'), true], [tk('Off'), false]] },
-  {
-    key: 'friendlyFire',
-    label: tk('Friendly fire'),
-    options: [[tk('On'), true], [tk('Off'), false]],
-    hint: tk('On: your own weapons can hurt your own team, and you. Off: they only hurt the other teams.'),
-  },
-  { key: 'movement', label: tk('Walking'), options: [[tk('On'), true], [tk('Off (Artillery)'), false]] },
-  {
-    key: 'mapStyle',
-    label: tk('Map'),
-    options: [[tk('Surprise me'), 'random'], ...MAP_STYLES.map((m): [string, string] => [m.name, m.id])],
-    hint: tk('What kind of land you fight on. Surprise me picks a different one every match.'),
-  },
-  {
-    key: 'armour',
-    label: tk('Armour'),
-    options: [[tk('None'), 0], [tk('Light'), 25], [tk('Heavy'), 50]],
-    hint: tk('Armour plates take every hit until they are used up; only then does health go down.'),
-  },
-  {
-    key: 'aimGuide',
-    label: tk('Shot path guide'),
-    options: [[tk('Off'), 0], [tk('Short'), 1], [tk('Full'), 2]],
-    hint: tk('While you charge a shot, dots show where it will fly (wind included). Short shows the start of the path; Full shows all of it.'),
-  },
-  {
-    key: 'weather',
-    label: tk('Weather'),
-    options: [[tk('On'), true], [tk('Off'), false]],
-    hint: tk('Rain, snow, sunshine and fog. Very rarely, a tornado throws every tardigrade somewhere new.'),
-  },
-];
-
 /** The game style last chosen in the menu (used by the online lobby). */
 export function savedScheme(): { style: string; custom: Scheme } {
   const v = load();
   return { style: v.style, custom: v.custom };
+}
+
+/** A quick match in one game style, you against the computer (the Guide's "Try it"). */
+export function trySetup(style: string): MatchSetup {
+  return { players: [...DEFAULT_PLAYERS], teams: loadProfiles().slice(0, 2), scheme: presetScheme(style), seed: (Math.random() * 1e9) | 0, cpuSkill: load().cpuSkill };
 }
 
 /** Pop-ups go above the whole menu (top bar and footer included), not inside the page. */
@@ -170,7 +115,6 @@ export function buildLobby(
 ): Lobby {
   const root = document.createElement('div');
   const saved = load();
-  const styleOptions = SCHEME_PRESETS.map((p) => `<option value="${p.id}">${t(p.name)}</option>`).join('');
   root.className = 'page lobby';
   root.innerHTML = `
       <section class="card lobby-hero">
@@ -206,10 +150,12 @@ export function buildLobby(
         <div class="slots"></div>
         <p class="players-hint">${t('Tap a team to switch Human / CPU · the colour dot to change its colour · ✎ to edit. Humans share this device and take turns.')}</p>
         <div class="style-row">
-          <label>${t('Game style')}
-            <select name="style">${styleOptions}<option value="custom">${t('Custom')}</option></select>
-          </label>
-          <button class="hud-btn customise">${t('Customise')}</button>
+          <div class="style-head">
+            <b id="style-label">${t('Game style')}</b>
+            <button class="hud-btn customise">${t('Customise')}</button>
+          </div>
+          <div class="style-cards" role="radiogroup" aria-labelledby="style-label"></div>
+          <button class="style-current"></button>
         </div>
         <p class="style-blurb"></p>
         <div class="custom-panel hidden"></div>
@@ -243,7 +189,11 @@ export function buildLobby(
     root.closest('.menu')?.scrollTo({ top: 0 }); // with big text the whole screen scrolls
   };
 
-  const styleSel = root.querySelector<HTMLSelectElement>('select[name=style]')!;
+  const cards = root.querySelector<HTMLDivElement>('.style-cards')!;
+  const currentBtn = root.querySelector<HTMLButtonElement>('.style-current')!;
+  let style = STYLE_IDS.includes(saved.style) ? saved.style : 'standard';
+  const isPreset = (id: string | undefined): id is string => SCHEME_PRESETS.some((p) => p.id === id);
+  let base = isPreset(saved.base) ? saved.base : isPreset(style) ? style : 'standard';
   const blurb = root.querySelector<HTMLParagraphElement>('.style-blurb')!;
   const panel = root.querySelector<HTMLDivElement>('.custom-panel')!;
   const customiseBtn = root.querySelector<HTMLButtonElement>('.customise')!;
@@ -318,18 +268,18 @@ export function buildLobby(
   skillSel.onchange = () => persist();
   const playSum = root.querySelector<HTMLElement>('.play-sum')!;
   const persist = () => {
-    save({ style: styleSel.value, custom, players, cpuSkill: skillSel.value as CpuSkill });
+    save({ style, base, custom, players, cpuSkill: skillSel.value as CpuSkill });
     // Phones: what PLAY will start, under the button.
     const humans = players.filter((cpu) => !cpu).length;
-    const preset = SCHEME_PRESETS.find((p) => p.id === styleSel.value);
-    const style = styleSel.value === 'custom' ? t('Custom rules') : preset ? t(preset.name) : '';
+    const preset = SCHEME_PRESETS.find((p) => p.id === style);
+    const styleName = style === 'custom' ? t('Custom rules') : preset ? t(preset.name) : '';
     const who =
       humans === players.length
         ? t('{n} players', { n: humans })
         : humans === 1
           ? t('vs {n} CPU', { n: players.length - 1 })
           : t('{n} teams', { n: players.length });
-    playSum.textContent = `${who} · ${style}`;
+    playSum.textContent = `${who} · ${styleName}`;
   };
   countSel.value = String(PLAYER_COUNTS.includes(players.length) ? players.length : 2);
   if (players.length !== Number(countSel.value)) players = players.slice(0, Number(countSel.value));
@@ -342,45 +292,19 @@ export function buildLobby(
   };
   renderSlots();
 
-  const current = (): Scheme => (styleSel.value === 'custom' ? { ...custom } : presetScheme(styleSel.value));
+  const current = (): Scheme => (style === 'custom' ? { ...custom } : presetScheme(style));
 
   const renderPanel = () => {
     const sc = current();
     keepPlaceAfter(root);
     panel.innerHTML = '';
-    for (const base of FIELDS) {
-      if (base.raceOnly && !sc.race) continue;
-      const label = document.createElement('label');
-      label.textContent = t(base.label);
-      if (base.hint) label.title = t(base.hint);
-      const sel = document.createElement('select');
-      // The Map list also has the maps made in the map editor (the map itself goes in customMap).
-      const mine = base.key === 'mapStyle' ? myMaps() : [];
-      if (sc.customMap && base.key === 'mapStyle' && !mine.some((m) => m.map === sc.customMap)) mine.push({ name: t('Your map'), map: sc.customMap, at: 0 });
-      const f: Field = mine.length ? { ...base, options: [...base.options, ...mine.map((m): [string, string] => [`🗺️ ${m.name}`, `my:${m.name}`])] } : base;
-      const value = base.key === 'mapStyle' && sc.customMap ? `my:${mine.find((m) => m.map === sc.customMap)!.name}` : sc[f.key];
-      // Show the nearest option if a preset uses a value not in the list.
-      let best = 0;
-      f.options.forEach(([text, v], i) => {
-        const o = document.createElement('option');
-        o.textContent = t(text);
-        o.value = String(i);
-        sel.append(o);
-        if (typeof v === 'number' && typeof value === 'number') {
-          if (Math.abs(v - value) < Math.abs((f.options[best][1] as number) - value)) best = i;
-        } else if (v === value) best = i;
-      });
-      sel.value = String(best);
-      sel.onchange = () => {
-        // Editing any field switches to Custom, starting from what was shown.
-        const v = f.options[Number(sel.value)][1];
-        const my = typeof v === 'string' && v.startsWith('my:') ? mine.find((m) => `my:${m.name}` === v) : undefined;
-        custom = base.key === 'mapStyle' ? { ...current(), mapStyle: my ? undefined : (v as string), customMap: my?.map } : { ...current(), [f.key]: v };
-        styleSel.value = 'custom';
-        refresh(false);
-      };
-      label.append(sel);
-      panel.append(label);
+    if (style === 'custom') panel.append(changesSummary());
+    for (const group of RULE_GROUPS) {
+      const h = document.createElement('h3');
+      h.className = 'custom-group';
+      h.textContent = t(group.name);
+      panel.append(h);
+      for (const key of group.keys) renderField(sc, FIELDS.find((f) => f.key === key)!);
     }
     if (sc.weapons) {
       const note = document.createElement('p');
@@ -390,8 +314,91 @@ export function buildLobby(
     }
   };
 
+  /** What's been changed from the style the rules started from, and a way back. */
+  const changesSummary = (): HTMLElement => {
+    const box = document.createElement('div');
+    box.className = 'custom-changes';
+    const preset = SCHEME_PRESETS.find((p) => p.id === base)!;
+    const list = ruleChanges(custom, base).map((c) => `${t(c.field.label)}: ${c.value === undefined ? t('Your map') : t(c.value)}`);
+    const text = document.createElement('span');
+    const head = document.createElement('b');
+    head.textContent = t('Changed from {style}', { style: t(preset.name) });
+    text.append(head, list.length ? ` · ${list.join(' · ')}` : '');
+    const reset = document.createElement('button');
+    reset.className = 'hud-btn custom-reset';
+    reset.textContent = t('Reset');
+    reset.onclick = () => {
+      custom = presetScheme(base);
+      pickStyle(base);
+    };
+    box.append(text, reset);
+    return box;
+  };
+
+  const renderField = (sc: Scheme, field: Field) => {
+      if (field.raceOnly && !sc.race) return;
+      const label = document.createElement('label');
+      label.textContent = t(field.label);
+      if (field.hint) label.title = t(field.hint);
+      const sel = document.createElement('select');
+      // The Map list also has the maps made in the map editor (the map itself goes in customMap).
+      const mine = field.key === 'mapStyle' ? myMaps() : [];
+      if (sc.customMap && field.key === 'mapStyle' && !mine.some((m) => m.map === sc.customMap)) mine.push({ name: t('Your map'), map: sc.customMap, at: 0 });
+      const f: Field = mine.length ? { ...field, options: [...field.options, ...mine.map((m): [string, string] => [`🗺️ ${m.name}`, `my:${m.name}`])] } : field;
+      const value = field.key === 'mapStyle' && sc.customMap ? `my:${mine.find((m) => m.map === sc.customMap)!.name}` : sc[f.key];
+      f.options.forEach(([text], i) => {
+        const o = document.createElement('option');
+        o.textContent = t(text);
+        o.value = String(i);
+        sel.append(o);
+      });
+      // (A preset may use a value not in the list: the nearest one shows.)
+      sel.value = String(optionFor(f, value));
+      sel.onchange = () => {
+        // Editing any field switches to Custom, starting from what was shown.
+        const v = f.options[Number(sel.value)][1];
+        const my = typeof v === 'string' && v.startsWith('my:') ? mine.find((m) => `my:${m.name}` === v) : undefined;
+        if (style !== 'custom') base = style;
+        custom = field.key === 'mapStyle' ? { ...current(), mapStyle: my ? undefined : (v as string), customMap: my?.map } : { ...current(), [f.key]: v };
+        // Changed back to just what the style was? Then it is that style.
+        style = sameAsStyle(custom, base) ? base : 'custom';
+        refresh();
+      };
+      label.append(sel);
+      panel.append(label);
+  };
+
+  const pickStyle = (id: string) => {
+    style = id;
+    if (id !== 'custom') base = id;
+    refresh();
+  };
+
+  /** The style cards (and on phones, the one chosen, which opens them all). */
+  const renderStyles = () => {
+    const focused = cards.contains(document.activeElement);
+    cards.replaceChildren(
+      ...STYLE_IDS.map((id) => {
+        const b = styleCard(id);
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', String(id === style));
+        b.onclick = () => pickStyle(id);
+        return b;
+      }),
+    );
+    if (focused) cards.querySelector<HTMLButtonElement>('[aria-checked=true]')?.focus();
+    const now = styleCard(style);
+    const more = document.createElement('span');
+    more.className = 'style-more';
+    more.textContent = t('Change');
+    currentBtn.replaceChildren(...now.childNodes, more);
+    currentBtn.dataset.style = style;
+  };
+  currentBtn.onclick = () => chooseStyle(overlayHost(root), style, pickStyle);
+
   const refresh = (rebuild = true) => {
-    const id = styleSel.value;
+    const id = style;
+    renderStyles();
     // Friendly fire surprises new players: always say whether it's on.
     const ff = current().friendlyFire
       ? t('Friendly fire on: your own blasts can hurt your team, and you.')
@@ -402,9 +409,6 @@ export function buildLobby(
     persist();
   };
 
-  styleSel.value = saved.style;
-  if (!styleSel.value) styleSel.value = 'standard';
-  styleSel.onchange = () => refresh();
   customiseBtn.onclick = () => {
     panel.classList.toggle('hidden');
     root.classList.toggle('rules-open', !panel.classList.contains('hidden'));

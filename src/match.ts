@@ -12,6 +12,7 @@ import { Application } from 'pixi.js';
 import { aimVector, cloneWorld, createWorld, tick, type TeamConfig } from './sim/world';
 import { Coach, TutorialDummy, dummyPlayer, practiceWorld } from './ui/tutorial';
 import { lessonWorld } from './ui/lessonWorlds';
+import { noteMatchForTips } from './ui/tips';
 import type { LessonId } from './ui/lessons';
 import { EMPTY_INPUT, TICK_RATE, type InputFrame, type SimEvent, type WorldState } from './sim/types';
 import { GameRenderer } from './render/renderer';
@@ -207,6 +208,8 @@ export class Match {
     }
 
     if (this.usageMode) usage('match', { mode: this.usageMode, skill: this.usageSkill });
+    // After a real match (not a lesson), the lobby may have a "Did you know?".
+    if (this.usageMode && mode.kind !== 'tutorial') noteMatchForTips();
     setUsagePlace(this.usageMode ?? (mode.kind === 'replay' ? 'replay' : 'watch'));
     // Chosen once: "Surprise me" must not change the world when the view is rebuilt mid-match.
     // Online, the host may have picked the world for everyone.
