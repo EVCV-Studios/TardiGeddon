@@ -148,7 +148,8 @@ export function showChallengeResult(
     status.textContent = t('Checking your run…');
     submitChallenge(kind, day, packed, charge).then(
       (r) => {
-        status.textContent = r.me ? t('You’re number {rank} today!', { rank: r.me.rank }) : t('Sent.');
+        const said = r.me ? t('You’re number {rank} today!', { rank: r.me.rank }) : t('Sent.');
+        status.textContent = r.xp ? `${said} ${t('+{n} XP', { n: r.xp })}` : said;
         void showBoard();
       },
       (e: Error) => {

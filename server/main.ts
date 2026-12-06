@@ -298,6 +298,7 @@ wss.on('connection', (ws: WebSocket, req) => {
     if (ws.readyState === ws.OPEN) connected.add(member);
     member.rating = 'rating' in p ? p.rating : undefined;
     member.badge = 'badge' in p ? p.badge : undefined;
+    member.level = 'level' in p ? p.level : undefined;
     return p.owned;
   });
   // Messages are handled in order, once we know what the player owns.

@@ -1786,5 +1786,22 @@
  "Own goal": "オウンゴール",
  "Rematch": "再戦",
  "{team} takes the series!": "{team}がシリーズを制した！",
- "🏆 Best of 3": "🏆 3本勝負"
+ "🏆 Best of 3": "🏆 3本勝負",
+ "+{n} XP": "+{n} XP",
+ "Level {n}": "レベル{n}",
+ "Level {n}!": "レベル{n}！",
+ "Level {n}: {coins} coins": "レベル{n}：{coins}コイン",
+ "Level {n}: {slime} Slime": "レベル{n}：スライム{slime}",
+ "Lv {n}": "Lv {n}",
+ "Player level: earned by playing": "プレイヤーレベル：遊ぶと上がります",
+ "Top level": "最高レベル",
+ "You reached level {n}!": "レベル{n}に到達！",
+ "Your player level. You earn it by playing: finishing and winning matches, popping tardigrades and the daily challenge. It never goes down.": "あなたのプレイヤーレベルです。試合を終える・勝つ、クマムシを倒す、デイリーチャレンジで上がります。下がることはありません。",
+ "You’re level {n}, from the matches you’ve played!": "これまでの試合で、レベル{n}になりました！",
+ "You’ve reached the top of the level track. Thank you for playing!": "レベルの最上段に到達しました。遊んでくれてありがとう！",
+ "{coins} free coins are waiting for you: confirm your email on the Account page.": "無料コイン{coins}枚が待っています：アカウントページでメールを確認してください。",
+ "{n} / {total} XP": "{n} / {total} XP",
+ "{n} XP to level {level}": "レベル{level}まであと{n} XP",
+ "{slime} Slime for the levels so far. Spend it in the Shop.": "ここまでのレベルでスライム{slime}。ショップで使えます。",
+ "⬆️ Level {n}!": "⬆️ レベル{n}！"
 }

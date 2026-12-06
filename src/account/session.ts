@@ -51,6 +51,10 @@ export interface MeResponse {
   appStore?: boolean;
   /** The player's control settings, if they've saved any (input/controls.ts). */
   controls?: unknown;
+  /** Player level (src/shop/levels.ts): XP, level, and how far into it; coins from levels reached that wait for a confirmed email. */
+  level?: { xp: number; level: number; into: number; need: number; coinsWaiting?: number };
+  /** Levels reached since last time (said once): the range and what they paid. */
+  levelNews?: { from: number; to: number; slime: number; coins: number };
   /** Has the Founder pack (src/shop/rewards.ts): shows the 🌱 badge. */
   founder?: boolean;
   /** The Founder pack was given just now: say thank you. */
@@ -142,6 +146,15 @@ const OWNED_KEY = 'tardigeddon.owned';
 let me: MeResponse | null = null;
 /** Invite rewards the server reported, until the hub's pop-up has shown them. */
 let inviteNewsWaiting: MeResponse['inviteNews'] | null = null;
+/** Levels reached (said once), until the hub's pop-up has shown them. */
+let levelNewsWaiting: MeResponse['levelNews'] | null = null;
+
+/** Levels reached, waiting to be shown (once: taking them clears them). */
+export function takeLevelNews(): MeResponse['levelNews'] | null {
+  const n = levelNewsWaiting;
+  levelNewsWaiting = null;
+  return n;
+}
 
 /** Invite rewards waiting to be shown (once: taking them clears them). */
 export function takeInviteNews(): MeResponse['inviteNews'] | null {
@@ -200,6 +213,7 @@ function set(next: MeResponse | null): void {
   // Invite rewards are reported once: keep them until a screen shows them (takeInviteNews).
   if (next?.inviteNews) inviteNewsWaiting = next.inviteNews;
   if (next?.prizeNews) prizeNewsWaiting = next.prizeNews;
+  if (next?.levelNews) levelNewsWaiting = next.levelNews;
   me = next;
   loaded = true;
   if (next) {
@@ -712,16 +726,17 @@ export async function managePurchases(): Promise<void> {
 }
 
 /** A finished match against the CPU, for the signed-in player's stats (online ones are counted by the server). */
-export async function reportCpuMatch(r: { won: boolean; popped: number; damage: number; selfDamage: number; selfPopped: number }): Promise<number> {
-  if (!me?.user) return 0;
-  let slime = 0;
+export async function reportCpuMatch(r: { won: boolean; popped: number; damage: number; selfDamage: number; selfPopped: number }): Promise<{ slime: number; xp: number }> {
+  if (!me?.user) return { slime: 0, xp: 0 };
+  let got = { slime: 0, xp: 0 };
   try {
-    slime = (await call<{ slime?: number }>('/api/stats/match', r)).slime ?? 0;
+    const x = await call<{ slime?: number; xp?: number }>('/api/stats/match', r);
+    got = { slime: x.slime ?? 0, xp: x.xp ?? 0 };
   } catch {
     /* stats are a nice-to-have */
   }
   await refreshAccount();
-  return slime;
+  return got;
 }
 
 /**
@@ -992,8 +1007,8 @@ export async function challengeBoard(kind: string, day: string): Promise<{ rows:
 }
 
 /** Send a finished run; the server plays it back and keeps the player's best. */
-export function submitChallenge(kind: string, day: string, frames: unknown, charge: string): Promise<{ me: BoardRow | null }> {
-  return call<{ me: BoardRow | null }>('/api/challenge/submit', { kind, day, frames, charge });
+export function submitChallenge(kind: string, day: string, frames: unknown, charge: string): Promise<{ me: BoardRow | null; xp?: number }> {
+  return call<{ me: BoardRow | null; xp?: number }>('/api/challenge/submit', { kind, day, frames, charge });
 }
 
 /** A friend (server/friends.ts), named by their friend code. */

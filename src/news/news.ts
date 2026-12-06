@@ -46,6 +46,68 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-07-player-levels-update',
+    date: '2026-12-07',
+    kind: 'update',
+    ships: '2026-12-06-player-levels',
+    text: {
+      en: {
+        title: 'Player levels',
+        body: [
+          'Play, level up. Your level shows on your Stats page and by your name in online lobbies.',
+          '- XP for finishing matches, winning, popping tardigrades and your daily challenge.',
+          '- Every level pays Slime, and levels 10, 20, 30, 40 and 50 pay free coins too (with a confirmed email).',
+          '- Levels never go down, never run out and never unlock anything you can’t earn another way. Matches you have already played count.',
+        ],
+      },
+      es: {
+        title: 'Niveles de jugador',
+        body: [
+          'Juega y sube de nivel. Tu nivel aparece en tu página de Estadísticas y junto a tu nombre en los salones en línea.',
+          '- XP por terminar partidas, ganar, reventar tardígrados y el desafío diario.',
+          '- Cada nivel da Baba, y los niveles 10, 20, 30, 40 y 50 también dan monedas gratis (con el correo confirmado).',
+          '- Los niveles nunca bajan, nunca caducan y nunca desbloquean nada que no puedas conseguir de otra forma. Cuentan las partidas que ya jugaste.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Níveis de jogador',
+        body: [
+          'Jogue e suba de nível. Seu nível aparece na página de Estatísticas e ao lado do seu nome nos lobbies online.',
+          '- XP por terminar partidas, vencer, estourar tardígrados e o desafio diário.',
+          '- Cada nível dá Gosma, e os níveis 10, 20, 30, 40 e 50 também dão moedas grátis (com o e-mail confirmado).',
+          '- Os níveis nunca diminuem, nunca expiram e nunca liberam nada que você não possa ganhar de outro jeito. As partidas que você já jogou contam.',
+        ],
+      },
+      de: {
+        title: 'Spielerlevel',
+        body: [
+          'Spielen und aufsteigen. Dein Level steht auf deiner Statistikseite und neben deinem Namen in Online-Lobbys.',
+          '- XP fürs Beenden von Matches, Siege, geplatzte Tardigraden und die tägliche Challenge.',
+          '- Jedes Level gibt Schleim, und die Level 10, 20, 30, 40 und 50 geben zusätzlich Gratis-Münzen (mit bestätigter E-Mail).',
+          '- Level sinken nie, laufen nie ab und schalten nichts frei, was du nicht auch anders verdienen kannst. Bereits gespielte Matches zählen.',
+        ],
+      },
+      fr: {
+        title: 'Niveaux de joueur',
+        body: [
+          'Joue, monte de niveau. Ton niveau s’affiche sur ta page Statistiques et près de ton nom dans les salons en ligne.',
+          '- De l’XP pour finir des parties, gagner, éclater des tardigrades et le défi du jour.',
+          '- Chaque niveau donne de la Slime, et les niveaux 10, 20, 30, 40 et 50 donnent aussi des pièces gratuites (avec un e-mail confirmé).',
+          '- Les niveaux ne baissent jamais, n’expirent jamais et ne débloquent rien qu’on ne puisse gagner autrement. Les parties déjà jouées comptent.',
+        ],
+      },
+      ja: {
+        title: 'プレイヤーレベル',
+        body: [
+          '遊んでレベルアップ。レベルは統計ページとオンラインロビーの名前の横に表示されます。',
+          '- 試合の完走、勝利、クマムシ撃破、デイリーチャレンジでXPが貯まります。',
+          '- レベルごとにスライムがもらえ、レベル10・20・30・40・50では無料コインも（メール確認済みの場合）。',
+          '- レベルは下がらず、期限もなく、ほかの方法で手に入らないものを解放することもありません。これまでに遊んだ試合も反映されます。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-06-medals-rematch-update',
     date: '2026-12-06',
     kind: 'update',

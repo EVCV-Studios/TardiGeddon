@@ -3,6 +3,7 @@
 // Stats: your lifetime stats and your collection.
 
 import { tierFor } from '../stats/rank';
+import { levelPill } from './levels';
 import { NAME_PROBLEM_TEXT, nameProblem } from '../names';
 import { mascotSvg } from './mascot';
 import { loadProfiles } from './teams';
@@ -537,6 +538,7 @@ export function renderStatsPage(me: MeResponse, ctx: HubContext): HTMLElement {
     const rank = el('div', 'rank-badge', s.ratedGames > 0 ? `${tier.emoji} ${t(tier.name)} · ${s.rating}` : `${tier.emoji} ${t('Unranked: play quick play to get a rank')}`);
     rank.title = t('Your quick-play rank. Winning quick-play matches against signed-in players moves it up; quick play finds you players of a similar rank.');
     who.append(rank);
+    if (me.level) who.append(levelPill(me.level));
   }
   head.append(pic, who);
   const big = el('div', 'stats-big');

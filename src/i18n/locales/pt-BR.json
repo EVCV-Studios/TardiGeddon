@@ -1786,5 +1786,22 @@
  "Own goal": "Gol contra",
  "Rematch": "Revanche",
  "{team} takes the series!": "{team} leva a série!",
- "🏆 Best of 3": "🏆 Melhor de 3"
+ "🏆 Best of 3": "🏆 Melhor de 3",
+ "+{n} XP": "+{n} XP",
+ "Level {n}": "Nível {n}",
+ "Level {n}!": "Nível {n}!",
+ "Level {n}: {coins} coins": "Nível {n}: {coins} moedas",
+ "Level {n}: {slime} Slime": "Nível {n}: {slime} de Gosma",
+ "Lv {n}": "Nv {n}",
+ "Player level: earned by playing": "Nível de jogador: ganho jogando",
+ "Top level": "Nível máximo",
+ "You reached level {n}!": "Você chegou ao nível {n}!",
+ "Your player level. You earn it by playing: finishing and winning matches, popping tardigrades and the daily challenge. It never goes down.": "Seu nível de jogador. Você o ganha jogando: terminando e vencendo partidas, estourando tardígrados e no desafio diário. Ele nunca diminui.",
+ "You’re level {n}, from the matches you’ve played!": "Você é nível {n}, pelas partidas que já jogou!",
+ "You’ve reached the top of the level track. Thank you for playing!": "Você chegou ao fim da trilha de níveis. Obrigado por jogar!",
+ "{coins} free coins are waiting for you: confirm your email on the Account page.": "{coins} moedas grátis esperam por você: confirme seu e-mail na página da Conta.",
+ "{n} / {total} XP": "{n} / {total} XP",
+ "{n} XP to level {level}": "{n} XP para o nível {level}",
+ "{slime} Slime for the levels so far. Spend it in the Shop.": "{slime} de Gosma pelos níveis até agora. Gaste na Loja.",
+ "⬆️ Level {n}!": "⬆️ Nível {n}!"
 }

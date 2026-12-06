@@ -4,7 +4,7 @@
 // the game's renderer to download.
 
 import { shown } from './render/palette';
-import { myUnlockedWeapons, reportCpuMatch, wearArena, wearMusic, wearSounds, wornLooks } from './account/session';
+import { account, myUnlockedWeapons, refreshAccount, reportCpuMatch, wearArena, wearMusic, wearSounds, wornLooks } from './account/session';
 import { MatchTally } from './stats/tally';
 import { MedalWatch } from './stats/medals';
 import { champion, recordWin } from './stats/series';
@@ -602,6 +602,18 @@ export class Match {
     this.callMedals(ls.state, fresh);
   }
 
+  /** The level the signed-in player was at when the match began, to show how far it moved them. */
+  private levelAtStart = account().me?.level;
+
+  /** The XP the match gave, and the bar for it, on the results (`gain` null: work it out from the account). */
+  private showXp(gain: number | null): void {
+    const now = account().me?.level;
+    if (this.destroyed || !now) return;
+    const before = this.levelAtStart;
+    const given = gain ?? (before ? now.xp - before.xp : 0);
+    if (given > 0) this.hud.showProgress(given, now, before);
+  }
+
   /** Medals are called out as they're earned. */
   private callMedals(s: WorldState, fresh: SimEvent[]): void {
     // (Not in lessons or challenge runs, which aren't fights between teams.)
@@ -749,9 +761,13 @@ export class Match {
             if (this.setup?.series) this.setup.series = recordWin(this.setup.series, this.state.teams.length, e.winner);
             if (this.tally) {
               noteCpuResult(e.winner === 0);
-              void reportCpuMatch({ won: e.winner === 0, ...this.tally.teams[0] }).then((slime) => {
+              void reportCpuMatch({ won: e.winner === 0, ...this.tally.teams[0] }).then(({ slime, xp }) => {
                 if (slime > 0 && !this.destroyed) this.hud.showBanner(t('+{n} Slime 🟢', { n: slime }), 0x5aa83a, 3);
+                this.showXp(xp);
               });
+            } else if (this.net && this.net.ls.you >= 0 && account().me?.user) {
+              // Online, the server counts the match: ask what it paid once it has.
+              setTimeout(() => void refreshAccount().then(() => this.showXp(null)), 2500);
             }
             if (this.playback) {
               setTimeout(() => this.replayOver(), 3000);
