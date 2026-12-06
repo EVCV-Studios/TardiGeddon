@@ -46,6 +46,67 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-07-drag-and-fire',
+    date: '2026-12-07',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'Drag to aim and throw, and trails that match the game',
+        body: [
+          '- New choice: Aim and fire. Drag out from your tardigrade, how far sets the power, and let go to throw. Let go close to your tardigrade to cancel.',
+          '- Dragging now works with your aim look: the finger marker, line and colours match your crosshair.',
+          '- Shot trails are now chunky dabs in your team colour, drawn like the rest of the game.',
+          '- Pick Off, Aim or Aim and fire in Settings, under Game controls, or with the ? button in a match.',
+        ],
+      },
+      es: {
+        title: 'Arrastra para apuntar y lanzar, y estelas a juego con el juego',
+        body: [
+          '- Nueva opción: Apuntar y disparar. Arrastra desde tu tardígrado, la distancia fija la potencia, y suelta para lanzar. Suelta cerca de tu tardígrado para cancelar.',
+          '- Arrastrar ahora usa tu estilo de mira: el marcador del dedo, la línea y los colores coinciden con tu mira.',
+          '- Las estelas ahora son manchas gruesas del color de tu equipo, dibujadas como el resto del juego.',
+          '- Elige Desactivado, Apuntar o Apuntar y disparar en Ajustes, en Controles del juego, o con el botón ? en una partida.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Arraste para mirar e lançar, e rastros com o visual do jogo',
+        body: [
+          '- Nova opção: Mirar e atirar. Arraste a partir do seu tardígrado, a distância define a força, e solte para lançar. Solte perto do seu tardígrado para cancelar.',
+          '- Arrastar agora usa o seu estilo de mira: o marcador do dedo, a linha e as cores combinam com a sua mira.',
+          '- Os rastros agora são manchinhas grossas na cor do seu time, desenhadas como o resto do jogo.',
+          '- Escolha Desligado, Mirar ou Mirar e atirar em Configurações, em Controles do jogo, ou no botão ? durante a partida.',
+        ],
+      },
+      de: {
+        title: 'Ziehen zum Zielen und Werfen, und Spuren im Stil des Spiels',
+        body: [
+          '- Neue Wahl: Zielen und feuern. Zieh von deinem Bärtierchen weg, die Länge bestimmt die Kraft, und lass zum Werfen los. Nah am Bärtierchen loslassen bricht ab.',
+          '- Das Ziehen nutzt jetzt deinen Ziel-Look: Fingermarkierung, Linie und Farben passen zu deinem Fadenkreuz.',
+          '- Flugspuren sind jetzt dicke Tupfer in deiner Teamfarbe, gezeichnet wie der Rest des Spiels.',
+          '- Wähle Aus, Zielen oder Zielen und feuern in den Einstellungen unter Spielsteuerung oder mit der ?-Taste im Spiel.',
+        ],
+      },
+      fr: {
+        title: 'Glisse pour viser et lancer, et des traînées dans le style du jeu',
+        body: [
+          '- Nouveau choix : Viser et tirer. Glisse en t’éloignant de ton tardigrade, la distance règle la puissance, et relâche pour lancer. Relâche près de ton tardigrade pour annuler.',
+          '- Le glissement reprend ton style de visée : le repère du doigt, la ligne et les couleurs vont avec ton viseur.',
+          '- Les traînées sont maintenant des taches bien rondes à la couleur de ton équipe, dessinées comme le reste du jeu.',
+          '- Choisis Désactivé, Viser ou Viser et tirer dans les Réglages, sous Commandes de jeu, ou avec le bouton ? en match.',
+        ],
+      },
+      ja: {
+        title: 'ドラッグで狙って投げる、ゲームらしい軌跡',
+        body: [
+          '- 新しい選択肢「狙って撃つ」。クマムシから外へドラッグし、長さがパワーになり、離すと投げます。クマムシの近くで離すとキャンセルです。',
+          '- ドラッグが照準の見た目に合うようになりました。指のマーク、線、色が照準と同じです。',
+          '- 軌跡はチームの色の太いしずくになり、ほかの絵と同じタッチで描かれます。',
+          '- 設定の「ゲーム操作」か、試合中の？ボタンで、オフ・狙う・狙って撃つを選べます。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-07-player-levels-update',
     date: '2026-12-07',
     kind: 'update',

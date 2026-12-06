@@ -2,8 +2,58 @@
 // bounce. Shown in Settings → Game controls and, behind the "?" by the weapon
 // button, in a match.
 
-import { controls, type Controls } from '../input/controls';
+import { DRAG_AIMS, controls, type Controls, type DragAim } from '../input/controls';
 import { t } from '../i18n/i18n';
+
+const SEEN = 'tardigeddon.dragAimIntro';
+
+/** Has the player been shown the drag-to-aim choice (it opens by itself once, in their first local match)? */
+export function dragIntroSeen(): boolean {
+  try {
+    return localStorage.getItem(SEEN) === '1';
+  } catch {
+    return true;
+  }
+}
+
+export function markDragIntroSeen(): void {
+  try {
+    localStorage.setItem(SEEN, '1');
+  } catch {
+    /* shown again next visit */
+  }
+}
+
+/** Off / Aim / Aim and fire: what dragging from your own tardigrade does. */
+function dragRow(save: (next: Controls) => void): HTMLElement {
+  const now = controls().dragAim;
+  const r = document.createElement('div');
+  r.className = 'access-row access-row-wide';
+  const name = document.createElement('b');
+  name.textContent = t('Drag from your tardigrade');
+  name.id = 'access-dragaim';
+  const note = document.createElement('span');
+  note.className = 'account-note';
+  note.textContent = t('Aim: the crosshair follows your finger, and Fire works as usual. Aim and fire: how far you drag sets the power and letting go throws; let go close to your tardigrade to cancel. Off: dragging moves the map instead.');
+  const label = document.createElement('div');
+  label.className = 'access-text';
+  label.append(name, note);
+  const seg = document.createElement('div');
+  seg.className = 'seg';
+  seg.setAttribute('role', 'group');
+  seg.setAttribute('aria-labelledby', name.id);
+  const names: Record<DragAim, string> = { off: t('Off'), aim: t('Aim'), fire: t('Aim and fire') };
+  for (const id of DRAG_AIMS) {
+    const b = document.createElement('button');
+    b.className = 'seg-btn' + (now === id ? ' on' : '');
+    b.textContent = names[id];
+    b.setAttribute('aria-pressed', String(now === id));
+    b.onclick = () => save({ ...controls(), dragAim: id });
+    seg.append(b);
+  }
+  r.append(label, seg);
+  return r;
+}
 
 export function fireSwitches(save: (next: Controls) => void): HTMLElement[] {
   const row = (key: 'tapFire' | 'slowPower' | 'powerBounce', title: string, help: string) => {
@@ -30,6 +80,7 @@ export function fireSwitches(save: (next: Controls) => void): HTMLElement[] {
     return r;
   };
   return [
+    dragRow(save),
     row('tapFire', t('Tap to fire'), t('No holding: tap Fire once to start charging a shot and again to let go. Works with keys, mouse and touch.')),
     row('slowPower', t('Slower power bar'), t('Throws charge up at half speed, so it’s easier to let go at the right power while you learn. Only for you: other players keep their own.')),
     row('powerBounce', t('Power bar goes back down'), t('At full power the bar falls back and rises again until you let go, instead of throwing by itself.')),
