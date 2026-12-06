@@ -6,6 +6,8 @@
 import { shown } from './render/palette';
 import { myUnlockedWeapons, reportCpuMatch, wearArena, wearMusic, wearSounds, wornLooks } from './account/session';
 import { MatchTally } from './stats/tally';
+import { MedalWatch } from './stats/medals';
+import { champion, recordWin } from './stats/series';
 import { TurnRecorder } from './stats/replay';
 import 'pixi.js/unsafe-eval';
 import { Application } from 'pixi.js';
@@ -108,6 +110,10 @@ export class Match {
   private challenge: ChallengeRun | null = null;
   /** Everyone's numbers for the end-of-match screen (every kind of match). */
   private stats: MatchTally | null = null;
+  /** Medals earned (stats/medals.ts). */
+  private medals = new MedalWatch();
+  /** A match set up in the menu (for rematches and a best of three). */
+  private setup: MatchSetup | null = null;
   /** Each turn's start and inputs, to show the winning shot again. */
   private recorder = new TurnRecorder();
   /** Showing the winning shot again: its own copy of the world, and how far through its frames. */
@@ -160,7 +166,7 @@ export class Match {
     private onAgain: () => void,
   ) {
     if (mode.kind === 'local') {
-      const setup = mode.setup;
+      const setup = (this.setup = mode.setup);
       const teams: TeamConfig[] = setup.players.map((cpu, i) => {
         const p = setup.teams[i];
         return { name: p.name, color: p.color, ...wornLooks(p), names: matchNames(p, i), cpu, ...(cpu ? {} : { charge: chargeStyle(controls()) }) };
@@ -363,8 +369,21 @@ export class Match {
   private showResults(labels: readonly [string, string]): void {
     if (this.destroyed) return;
     const stats = this.stats?.teams;
+    const setup = this.setup;
+    const net = this.net;
+    const room = net?.client.room;
+    // Online, the room's host can start the next one straight from here (everyone follows).
+    const host = !!room && !!net && net.ls.you >= 0 && room.slots[net.ls.you]?.host === true;
     this.hud.showGameOver(this.state, this.onAgain, this.onMenu, labels, {
       stats,
+      medals: this.medals.earned,
+      series: setup?.series,
+      onBestOf3: setup && !setup.series ? () => {
+        // This game counts as the first of the three.
+        setup.series = recordWin(undefined, this.state.teams.length, this.state.turn.winner);
+        this.onAgain();
+      } : undefined,
+      onRematch: host ? () => net!.client.send({ t: 'start', scheme: this.state.scheme }) : undefined,
       onReplay: this.recorder.winningShot() ? () => this.startReplay() : undefined,
       onShare: stats ? () => shareMatch(this.state, stats) : undefined,
       reviewUrl: this.reviewAsk() ?? undefined,
@@ -494,6 +513,7 @@ export class Match {
         if (human && !pb) this.countShots(fresh);
         this.tally?.add(s, fresh);
         this.statsFor(s).add(s, fresh);
+        this.callMedals(s, fresh);
         if (this.challenge && this.challenge.played(s, input, fresh)) this.finishChallenge(s);
       }
     }
@@ -579,6 +599,14 @@ export class Match {
     this.recorder.after(fresh);
     if (mine) this.countShots(fresh);
     this.statsFor(ls.state).add(ls.state, fresh);
+    this.callMedals(ls.state, fresh);
+  }
+
+  /** Medals are called out as they're earned. */
+  private callMedals(s: WorldState, fresh: SimEvent[]): void {
+    // (Not in lessons or challenge runs, which aren't fights between teams.)
+    if (this.coach || this.challenge) return;
+    for (const m of this.medals.add(s, fresh)) this.hud.showMedal(m.id, s.teams[m.team]);
   }
 
   /** The player's own shots, by weapon (anonymous statistics). */
@@ -718,6 +746,7 @@ export class Match {
             // Only matches against someone have a winner for the player; the rest are just done.
             const m = this.usageMode;
             this.usageEnd(m !== 'cpu' && m !== 'online' ? 'done' : e.winner < 0 ? 'draw' : youLost ? 'lost' : 'won');
+            if (this.setup?.series) this.setup.series = recordWin(this.setup.series, this.state.teams.length, e.winner);
             if (this.tally) {
               noteCpuResult(e.winner === 0);
               void reportCpuMatch({ won: e.winner === 0, ...this.tally.teams[0] }).then((slime) => {
@@ -732,7 +761,9 @@ export class Match {
             const rec = this.matchRec.finish(this.state, (id) => teamLabel(this.state.teams[id]));
             if (rec) keepReplay(rec);
             if (this.coach || this.challenge) break; // the coach, or the challenge result, says how it went
-            const labels: [string, string] = this.net ? [t('Back to room'), t('Leave')] : [t('Play again'), t('Main menu')];
+            const series = this.setup?.series;
+            const next = series && champion(series) < 0 ? t('Next game') : t('Rematch');
+            const labels: [string, string] = this.net ? [t('Back to room'), t('Leave')] : [next, t('Main menu')];
             setTimeout(() => this.showResults(labels), 4200); // after the victory dance
           }
           break;

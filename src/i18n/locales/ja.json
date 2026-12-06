@@ -1775,5 +1775,16 @@
  "Weapons and hazards": "武器と障害物",
  "You can aim with the mouse: drag from your tardigrade. The wheel zooms.": "マウスでも狙えます。クマムシからドラッグ。ホイールでズーム。",
  "Your last shot stays on screen as a faint line. Nudge your aim from it.": "前の一撃はうすい線で残ります。そこから狙いを微調整しよう。",
- "🕹️ Ways to play": "🕹️ 遊び方いろいろ"
+ "🕹️ Ways to play": "🕹️ 遊び方いろいろ",
+ "Best of 3: first to {n} wins": "3本勝負：先に{n}勝で決着",
+ "Big hit": "大ダメージ",
+ "Double pop": "ダブルポップ",
+ "Into the drink": "ドボン",
+ "Long shot": "ロングショット",
+ "Medals": "メダル",
+ "Next game": "次の試合",
+ "Own goal": "オウンゴール",
+ "Rematch": "再戦",
+ "{team} takes the series!": "{team}がシリーズを制した！",
+ "🏆 Best of 3": "🏆 3本勝負"
 }

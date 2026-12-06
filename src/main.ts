@@ -1,3 +1,4 @@
+import { carryOn } from './stats/series';
 import '@fontsource/luckiest-guy';
 import '@fontsource/nunito/600.css';
 import '@fontsource/nunito/800.css';
@@ -97,7 +98,8 @@ async function boot(): Promise<void> {
     usageLoad('match', pressed);
     return current;
   };
-  const start = (setup: MatchSetup) => void play({ kind: 'local', setup }, menu, () => start({ ...setup, seed: (Math.random() * 1e9) | 0 }));
+  // A rematch: the same teams and rules on a new map; a best of three keeps its score until it's won.
+  const start = (setup: MatchSetup) => void play({ kind: 'local', setup }, menu, () => start({ ...setup, series: carryOn(setup.series), seed: (Math.random() * 1e9) | 0 }));
   const lesson = (id: LessonId) => void play({ kind: 'tutorial', lesson: id }, menu, () => lesson(id));
   // Never tried it: straight into the first lesson. After that, the lesson list.
   const school = () => (tutorialSeen() ? chooseLesson(ui, lesson) : lesson('first'));
