@@ -6,6 +6,7 @@ import { saveControls } from '../account/session';
 import type { TeamTally } from '../stats/tally';
 import { MEDALS, MEDAL_IDS, type Medal, type MedalId } from '../stats/medals';
 import { SERIES_WINS, champion } from '../stats/series';
+import { progressBlock, type LevelShown } from './levels';
 import { emblemSvg } from '../render/emblems';
 import { hiddenTeamsKey, teamLabel } from '../net/blocked';
 import { BTN_DOWN, BTN_FIRE, BTN_LEFT, BTN_RIGHT, BTN_UP, PRESS_JUMP, TICK_RATE, type WorldState } from '../sim/types';
@@ -162,6 +163,8 @@ export class Hud {
   /** A weapon just picked from the panel: its line shows as the hint until `until`. */
   private picked: { id: string; at: number; until: number } | null = null;
   private gameOver = el('div', 'overlay hidden');
+  /** What the match gave toward the player's level, for the results. */
+  private progress: HTMLElement | null = null;
   /** Medals just earned. */
   private medals = el('div', 'medal-pops');
   private touch = el('div', 'touch-pad');
@@ -394,6 +397,7 @@ export class Hud {
     if (extra.series) box.append(seriesScore(s, extra.series));
     if (extra.stats && !s.race) box.append(statsTable(s, extra.stats));
     if (extra.medals?.length) box.append(medalList(s, extra.medals));
+    if (this.progress) box.append(this.progress);
     const tools = el('div', 'gameover-tools');
     if (extra.onBestOf3) {
       const three = el('button', 'hud-btn best-of-3', t('🏆 Best of 3'));
@@ -446,6 +450,16 @@ export class Hud {
     this.gameOver.append(box);
     this.gameOver.classList.remove('hidden');
     first.focus();
+  }
+
+  /** The XP bar on the results (put in whether they're up yet or not: it can arrive after). */
+  showProgress(gain: number, now: LevelShown, before?: LevelShown): void {
+    this.progress = progressBlock(gain, now, before);
+    const box = this.gameOver.querySelector('.gameover-box');
+    if (!box) return;
+    box.querySelector('.gameover-xp')?.remove();
+    const anchor = box.querySelector('.gameover-tools') ?? box.querySelector('.gameover-go');
+    box.insertBefore(this.progress, anchor);
   }
 
   /** A medal just earned: a card under the clock, one at a time. */

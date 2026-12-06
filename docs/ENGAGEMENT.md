@@ -44,7 +44,7 @@ Version numbers are suggestions; sizes are rough guesses.
 | 1.1.0 **See your shots** | Weapon trails, last-shot line, touch aiming (section 5) | Medium | No | No |
 | 1.2.0 **Tardi School** | New first lesson, lessons 1 to 3, style cards and tips (sections 5 and 6) | Medium to large | No | No (usage catalogue: check `docs/USAGE.md`) |
 | 1.3.0 **One more match** | Medals, rematch, best-of-3, shareable daily result | Medium | No | No |
-| 1.4.0 **Levels** | Levels, little incentives, lesson Slime rewards, new Slime looks (sections 7 to 9) | Large | Yes | Terms 5.0.2 and 5.6, Privacy, store answers |
+| 1.4.0 **Levels** | Levels, little incentives, lesson Slime rewards, new Slime looks (sections 7 to 9). **Built so far (shipped as 1.2.0):** XP, levels 1 to 50, Slime and coin rewards, catch-up, Stats pill, lobby chip, results progress, level pop-up. **Not built yet:** level looks and badge, daily-goal incentives, lesson Slime rewards | Large | Yes | Terms 5.0.2 and 5.6.4 and Privacy 2.2 updated; store answers still to check |
 | 1.5.0 **Big moments** | Slow motion, shot of the match, more banter | Medium | No | No |
 | 1.6.0 **Today** | Today card, Moss stamps, friends board | Large | Yes | Terms 5.6, Privacy |
 | 1.7.0 **Solo adventure** | CPU battles and bosses with stars (needs its own design first) | Very large | For saved progress | Check when designed |

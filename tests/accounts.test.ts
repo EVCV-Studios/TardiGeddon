@@ -15,6 +15,7 @@ import type { CreatorReport, GiftSent, SalesReport } from '../src/account/sessio
 import { wearableTeam } from '../server/room';
 import { canWearHat, promoFor, PROMOS, prizeLook, SHOP_ITEMS } from '../src/shop/catalog';
 import { PRIZE_GRANT_MAX } from '../src/shop/prizeRules';
+import { CHALLENGE_XP, CPU_XP_PER_DAY, LEVEL_SLIME, xpAt } from '../src/shop/levels';
 import { migrate, revokePurchase, unspentCoins } from '../server/store';
 import { earlyBirdRule, founderRule, grantEarlyBird, isEarlyBird, isFounder, signupNumber } from '../server/rewards';
 import { SUPPORTER_PACKS, supporterSaleOn } from '../src/shop/catalog';
@@ -488,7 +489,8 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     accounts.resetLimits();
     const r2 = (await (await post('/api/stats/match', { won: true, popped: 2 }, cookie)).json()) as { slime: number };
     expect(r2.slime).toBe(10);
-    expect((await me(cookie)).wallet.slime).toBe(65 + 29 + 10);
+    // (200 XP reached on the way: level 2 pays its 50 Slime.)
+    expect((await me(cookie)).wallet.slime).toBe(65 + 29 + 10 + LEVEL_SLIME);
     // Spend it: 600 for the Pollen Pinball.
     expect((await post('/api/shop/unlock', { item: 'weapon:pinball' }, cookie)).status).toBe(402);
     await accounts.db.query('UPDATE wallet SET slime = 700 WHERE user_id = $1', [id]);
@@ -508,7 +510,7 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     expect(await sendWebhook('checkout.session.completed', paid('cs_1', id, 'hat:pirate'))).toBe(200); // retry
     expect((await me(cookie)).owned).toEqual(['hat:pirate']);
     expect((await accounts.db.query('SELECT 1 FROM purchase WHERE id = $1', ['cs_1'])).rowCount).toBe(1);
-    expect(await accounts.playerFor({ cookie })).toEqual({ userId: id, owned: ['hat:pirate'], rating: 1000 });
+    expect(await accounts.playerFor({ cookie })).toMatchObject({ userId: id, owned: ['hat:pirate'], rating: 1000 });
 
     expect(await sendWebhook('charge.refunded', { id: 'ch_1', refunded: true, payment_intent: 'pi_cs_1' })).toBe(200);
     expect((await me(cookie)).owned).toEqual([]);
@@ -982,6 +984,62 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
       expect((await me(c.cookie)).wallet.coins).toBe(INVITE_COINS);
       expect((await me(a.cookie)).wallet.coins).toBe(INVITE_COINS);
     }
+  });
+
+  it('counts XP for matches, pays each level once, and keeps coins until the email is confirmed', async () => {
+    const a = await signUp('leveller@example.com');
+    const first = await me(a.cookie);
+    expect(first.level).toMatchObject({ xp: 0, level: 1 });
+    expect(first.levelNews).toBeUndefined();
+    // A win with three pops against the CPU: 50 + 25 + 15.
+    accounts.resetLimits();
+    const r = (await (await post('/api/stats/match', { won: true, popped: 3 }, a.cookie)).json()) as { xp: number };
+    expect(r.xp).toBe(90);
+    expect((await me(a.cookie)).level).toMatchObject({ xp: 90, level: 1, into: 90, need: 200 });
+    // The CPU pays only 600 XP a day.
+    for (let i = 0; i < 12; i++) {
+      accounts.resetLimits();
+      await post('/api/stats/match', { won: true, popped: 8 }, a.cookie);
+    }
+    const day = await me(a.cookie);
+    expect(day.level!.xp).toBe(CPU_XP_PER_DAY);
+    // Level 3 at 450 XP: levels 2 and 3 paid their Slime once, told once.
+    expect(day.level!.level).toBe(3);
+    expect(day.levelNews).toEqual({ from: 1, to: 3, slime: 2 * LEVEL_SLIME, coins: 0 });
+    expect((await me(a.cookie)).levelNews).toBeUndefined();
+    const slimeBefore = (await me(a.cookie)).wallet.slime;
+    await accounts.db.query('SELECT 1');
+    expect((await me(a.cookie)).wallet.slime).toBe(slimeBefore);
+    // Coins at level 10 wait for a confirmed email, then are paid once.
+    await accounts.db.query('UPDATE player_xp SET xp = $2 WHERE user_id = $1', [a.id, xpAt(10)]);
+    const ten = await me(a.cookie);
+    expect(ten.level).toMatchObject({ level: 10, coinsWaiting: 25 });
+    expect(ten.wallet.coins).toBe(0);
+    expect(ten.levelNews).toMatchObject({ from: 3, to: 10, coins: 25 });
+    await accounts.db.query('UPDATE "user" SET "emailVerified" = true WHERE id = $1', [a.id]);
+    const paid = await me(a.cookie);
+    expect(paid.wallet.coins).toBe(25);
+    expect(paid.level!.coinsWaiting).toBeUndefined();
+    expect((await me(a.cookie)).wallet.coins).toBe(25);
+    const lots = await accounts.db.query('SELECT paid, coins FROM coin_lot WHERE user_id = $1', [a.id]);
+    expect(lots.rows).toEqual([{ paid: false, coins: 25 }]);
+  });
+
+  it('gives players from before levels a level from their matches, once, and counts a first match only once', async () => {
+    const old = await signUp('veteran@example.com');
+    await accounts.db.query('DELETE FROM player_xp WHERE user_id = $1', [old.id]);
+    await accounts.db.query('INSERT INTO player_stats (user_id, online_played, online_won, popped) VALUES ($1, 10, 4, 20)', [old.id]);
+    // 1,000 + 200 + 100 = 1,300 XP: level 5 (200 + 250 + 300 + 350 = 1,100).
+    const m = await me(old.cookie);
+    expect(m.level).toMatchObject({ xp: 1300, level: 5 });
+    expect(m.levelNews).toMatchObject({ from: 1, to: 5, slime: 4 * LEVEL_SLIME });
+    // A player with matches but no XP row yet: the match they finish is added to their past ones, not counted twice.
+    const other = await signUp('veteran2@example.com');
+    await accounts.db.query('DELETE FROM player_xp WHERE user_id = $1', [other.id]);
+    await accounts.db.query('INSERT INTO player_stats (user_id, cpu_played, cpu_won) VALUES ($1, 4, 2)', [other.id]);
+    accounts.resetLimits();
+    await post('/api/stats/match', { won: false, popped: 0 }, other.cookie);
+    expect((await me(other.cookie)).level!.xp).toBe(4 * 50 + 2 * 25 + 50);
   });
 
   it('gives the Early bird pack to the first accounts made in time', async () => {
@@ -1501,7 +1559,10 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     // A real run: the server's own playback gives the same result.
     const r = await post('/api/challenge/submit', { kind: 'targets', day, frames: good.packed }, a.cookie);
     expect(r.status).toBe(200);
-    expect(((await r.json()) as { result: unknown }).result).toEqual(good.result);
+    const done = (await r.json()) as { result: unknown; xp?: number };
+    expect(done.result).toEqual(good.result);
+    // The first run of the day pays XP (50); a run again the same day doesn't.
+    expect(done.xp).toBe(CHALLENGE_XP);
     expect((await post('/api/challenge/submit', { kind: 'targets', day, frames: good.packed }, a.cookie)).status).toBe(429);
     expect((await post('/api/challenge/submit', { kind: 'targets', day, frames: idle.packed }, b.cookie)).status).toBe(200);
     // A worse run later doesn't replace the best.
@@ -1511,6 +1572,7 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     expect(board.rows.map((x) => [x.rank, x.value])).toEqual([[1, good.result.value], [2, 0]]);
     expect(board.rows[1].you).toBe(true);
     expect(board.me?.rank).toBe(2);
+    expect((await me(a.cookie)).level!.xp).toBe(CHALLENGE_XP);
     expect((await fetch(`${base}/api/challenge/board?kind=nope`)).status).toBe(400);
   }, 120_000);
 

@@ -38,6 +38,13 @@ free without an account.
   (20 for playing, +30 for a win, +5 per pop up to 8); games against the CPU
   are reported by the game and pay less (10, +15, +2 per pop), at most 200 a
   day (`server/store.ts`).
+- **Levels:** `player_xp` (`server/levels.ts`, numbers in `src/shop/levels.ts`; plan in
+  `docs/ENGAGEMENT.md` §7). XP: online 100, +50 win, +10 per pop (max 8); CPU 50, +25, +5, at most
+  600 a day; one daily challenge run a day, 50. 200 XP for level 2, +50 each level up to 1,000. Each
+  level pays 50 Slime; levels 10/20/30/40/50 pay 25/50/75/100/150 free coins (`coin_lot`, never
+  paid), only with a confirmed email. Pay is by comparing the level with `slime_level` / `coin_level`,
+  so it can't pay twice; `told_level` drives the once-only pop-up. Accounts from before levels get
+  XP from `player_stats` the first time they are seen (CPU part capped). The server alone counts.
 - **Quick-play ranks** (`src/stats/rank.ts`): `player_stats.rating` (Elo-style,
   from 1000) moves only after quick-play matches between two or more signed-in
   accounts (`MatchResult.ranked`; private rooms never count). The game server

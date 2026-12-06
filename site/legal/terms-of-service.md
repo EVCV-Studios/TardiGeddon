@@ -1,7 +1,7 @@
 # Terms of Service
 
 **Effective Date:** 3 November 2026
-**Last Modified:** 13 November 2026
+**Last Modified:** 7 December 2026
 **Document Version:** v2.5
 **Applies To:** https://tardigeddon.com, the TardiGeddon game (including https://tardigeddon.com/play), its online game server (server.tardigeddon.com), and any associated subdomains, applications, and services (together, the "Website" or "Services")
 
@@ -132,7 +132,7 @@ Please read these Terms of Service carefully before using TardiGeddon. This docu
 5.0.2 The game has two kinds of in-game currency, kept strictly apart:
 
 - **Slime** is earned by playing (see Section 5.6). It cannot be bought. You can spend it to unlock season weapons and some cosmetic items.
-- **Coins** are bought with real money in coin packs (see Section 5.1). You can spend them only on cosmetic items (such as hats, skins, aim styles, explosion effects and arena themes), which change how your team, or your own view of the game, looks and never how it plays. You can also spend them on gifts of cosmetic items for other players (Section 5.8).
+- **Coins** are bought with real money in coin packs (see Section 5.1); a small number of free coins are also given as level rewards (Section 5.6.4). You can spend them only on cosmetic items (such as hats, skins, aim styles, explosion effects and arena themes), which change how your team, or your own view of the game, looks and never how it plays. You can also spend them on gifts of cosmetic items for other players (Section 5.8).
 
 The launch Supporter packs (Section 5.13) are the only items you can buy with money directly; like everything else, they are cosmetic only.
 
@@ -197,6 +197,8 @@ There is no way to exchange coins for Slime, so money can never buy a gameplay a
 5.6.2 Unlocked season weapons are switched on for every player in the matches you start (including private online rooms you host), so everyone in that match can use them. Quick play online matches use the standard weapons only.
 
 5.6.3 Earning Slime by cheating, automated play, or exploiting bugs breaks these Terms (Section 4.1); we may remove Slime and items obtained that way.
+
+5.6.4 Player levels. While signed in, you also earn experience points (XP) for finishing and winning matches, popping tardigrades and playing the daily challenge (games against the computer count up to a daily limit). XP makes up your player level, from 1 to 50, which is shown on your Stats page and, in online games, next to your name. Your level never goes down, never expires and never unlocks a weapon or any advantage in play. Each level pays Slime, and levels 10, 20, 30, 40 and 50 also pay a few free coins (400 in all), each only once and only to an account with a confirmed email address. Free coins have no cash value, cannot be bought or sold, and are used only on cosmetic items like any other coins. Players who had played before levels began start at the level their past matches add up to. Section 5.6.3 applies to XP and levels too.
 
 ### 5.7 App Stores
 

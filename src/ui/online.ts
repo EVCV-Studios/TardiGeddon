@@ -357,6 +357,11 @@ export function showOnline(
         f.setAttribute('aria-label', f.title);
         row.append(f);
       }
+      if (s.level) {
+        const lv = el('span', 'lobby-level', t('Lv {n}', { n: s.level }));
+        lv.title = t('Player level: earned by playing');
+        row.append(lv);
+      }
       row.append(tag);
       if (otherPlayer(s, i, room.you)) row.append(playerActions(root, s, (reason) => client?.report(i, reason), () => renderLobby(client?.room ?? room)));
       if (isHost && s.cpu) {

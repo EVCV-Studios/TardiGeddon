@@ -1,8 +1,8 @@
 # Privacy Policy
 
 **Effective Date:** 3 November 2026
-**Last Modified:** 1 December 2026
-**Document Version:** v2.17
+**Last Modified:** 7 December 2026
+**Document Version:** v2.18
 **Applies To:** https://tardigeddon.com, the TardiGeddon game (including https://tardigeddon.com/play), its online game server (server.tardigeddon.com), and any associated subdomains, applications, and services (together, the "Website" or "Services")
 
 ---
@@ -88,6 +88,7 @@ This Privacy Policy explains what information TardiGeddon uses, why, and the rig
 - contest prizes given to your account (Terms of Service, Section 5.14): which looks, and when, and whether your account has the 🏆 Launch Winner badge. If it has, other players in online games see the 🏆 badge beside your team;
 - if you send or claim gifts: for each gift, the item, its price in coins, the preset message chosen, when it was bought, claimed or taken back, the account that bought it and the account that claimed it, and the last four characters of its code. We keep the full code only in scrambled ("hashed") form, so it cannot be read back from our records;
 - your coin and Slime balances, and how much Slime you have earned from games against the computer today (for the daily limit);
+- your experience points (XP) and player level, which levels have paid their rewards, and how much XP you have earned from games against the computer today (for the daily limit). In online games, other players see your level beside your name;
 - your control settings, if you change them on the Settings page while signed in (which keys, mouse buttons and touch buttons do what), so they follow you to any device;
 - your game stats while signed in: online games and one-player games against the computer played and won, win streaks, how many tardigrades you have popped, the damage you have dealt, and your own goals (damage to, and pops of, your own team), and your quick-play rating (a number that goes up and down with your quick-play results, used to match you with players of a similar level). They are shown to you, not to other players.
 - your friends, if you add any while signed in: your friend code, the players you've asked or accepted, and when. Only players who have both accepted each other are friends. Your friends can see your player name, whether you're on the online screen, and the code of a private room you're in so they can join it; they can send you an invite to their room. There is no chat. You can remove a friend or cancel a request at any time, and deleting your account removes your friends list.
