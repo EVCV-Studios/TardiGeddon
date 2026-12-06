@@ -503,6 +503,7 @@ export class Match {
     this.banter.onEvents(this.state, this.events, (id, text) => this.renderer.say(id, text));
     this.playSounds(this.events);
     this.events.length = 0;
+    this.renderer.showLastShot = this.isHumanTurn();
     this.renderer.render(this.state, Math.min(1, this.acc / TICK_MS), dt / 1000, true);
     this.hud.update(this.state, this.isHumanTurn());
     this.captions.update();

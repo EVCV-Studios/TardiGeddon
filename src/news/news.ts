@@ -46,10 +46,65 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-06-shot-trails',
+    date: '2026-12-06',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'Shot trails',
+        body: [
+          '- Every shot now leaves a trail, so you can see where it flew.',
+          '- Your last shot stays faintly on your next turn, with a cross where it landed.',
+          '- Choose All, Last shot or Off in Settings, under Accessibility.',
+        ],
+      },
+      es: {
+        title: 'Estelas de disparo',
+        body: [
+          '- Ahora cada disparo deja una estela para que veas por dónde voló.',
+          '- Tu último disparo se queda tenue en tu siguiente turno, con una cruz donde cayó.',
+          '- Elige Todo, Último disparo o No en Ajustes, en Accesibilidad.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Rastros dos tiros',
+        body: [
+          '- Agora cada tiro deixa um rastro, para você ver por onde ele voou.',
+          '- O seu último tiro fica fraquinho no seu próximo turno, com um X onde caiu.',
+          '- Escolha Tudo, Último tiro ou Desligado em Configurações, em Acessibilidade.',
+        ],
+      },
+      de: {
+        title: 'Flugspuren',
+        body: [
+          '- Jeder Schuss hinterlässt jetzt eine Spur, damit du siehst, wo er entlanggeflogen ist.',
+          '- Dein letzter Schuss bleibt im nächsten Zug schwach sichtbar, mit einem Kreuz am Einschlag.',
+          '- Wähle Alle, Letzter Schuss oder Aus in den Einstellungen unter Barrierefreiheit.',
+        ],
+      },
+      fr: {
+        title: 'Traînées des tirs',
+        body: [
+          '- Chaque tir laisse maintenant une traînée, pour voir par où il est passé.',
+          '- Ton dernier tir reste en filigrane à ton tour suivant, avec une croix au point de chute.',
+          '- Choisis Tout, Dernier tir ou Non dans les Paramètres, sous Accessibilité.',
+        ],
+      },
+      ja: {
+        title: '弾道の軌跡',
+        body: [
+          '- すべての弾が軌跡を残すようになり、どこを飛んだかがわかります。',
+          '- 次の自分のターンには前の一発がうっすら残り、着弾点に×印がつきます。',
+          '- 設定のアクセシビリティで「すべて」「前の一発」「オフ」を選べます。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-06-see-your-shots',
     date: '2027-02-01',
     kind: 'coming',
-    stage: 'next',
+    stage: 'now',
     text: {
       en: {
         title: 'See your shots',

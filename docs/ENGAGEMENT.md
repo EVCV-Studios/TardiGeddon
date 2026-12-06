@@ -62,7 +62,8 @@ journal, map and scheme swapping, remaining lessons (a few per release).
 
 ### On the public roadmap
 Posted as "coming" items in `src/news/news.ts` (ids start `2026-12-06-`):
-**Next:** See your shots, Tardi School, Medals and rematches. **Later:** Player
+**Now:** See your shots (trails done, touch aiming to do). **Next:** Tardi
+School, Medals and rematches. **Later:** Player
 levels, Daily goals, Solo adventure. Move an item to `now` when work starts;
 the update that delivers it says `ships: '<id>'`.
 
@@ -86,7 +87,10 @@ From player feedback.
 
 Players aren't finding much of this.
 
-### Weapon trails (new)
+### Weapon trails (have, 1.1.0)
+Built in `src/render/trails.ts`; the setting is Settings → Accessibility → Shot
+trails. Guns and the Silk Rope fire no projectile, so they leave no trail.
+
 - A trail behind every projectile in flight, with each cluster piece its own.
 - Your **last shot stays as a faint line** on your next turn, with a mark where
   it landed, so you can correct your aim.
