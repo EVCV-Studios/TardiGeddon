@@ -6,6 +6,7 @@
 // furthest without a dunking, and goes on from each. Then it presses exactly
 // those buttons, which (the sim being deterministic) do exactly that.
 
+import { deepClone } from '../sim/clone';
 import { AIM_MAX, activeTardi, ropeTrace, tick } from '../sim/world';
 import { BTN_FIRE, BTN_LEFT, BTN_RIGHT, BTN_UP, EMPTY_INPUT, PRESS_JUMP, type InputFrame, type SimEvent, type WorldState } from '../sim/types';
 
@@ -29,7 +30,7 @@ const MAX_STEPS = 40;
  */
 function raceClone(s: WorldState): WorldState {
   const { terrain, ...rest } = s;
-  const c = structuredClone(rest) as WorldState;
+  const c = deepClone(rest) as WorldState;
   c.terrain = terrain;
   return c;
 }

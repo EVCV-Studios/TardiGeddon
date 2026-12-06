@@ -6,6 +6,7 @@
 //    angles go through math/trig.ts. (Enforced by tests/purity.test.ts.)
 //  - All state lives in WorldState so it can be cloned, hashed and replayed.
 
+import { deepClone } from './clone';
 import { cosA, sinA, ANGLE_QUARTER } from './math/trig';
 import { createRng, rngFloat, rngInt, rngNext } from './math/prng';
 import { generateMap, isMapStyle, randomMapStyle, type MapStyle } from './terrain/generate';
@@ -474,7 +475,7 @@ function findSpawns(
 // ---------------------------------------------------------------- helpers
 
 export function cloneWorld(s: WorldState): WorldState {
-  return structuredClone(s);
+  return deepClone(s);
 }
 
 export function getTardi(s: WorldState, id: number): Tardi | undefined {
