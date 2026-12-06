@@ -9,7 +9,7 @@ import { MatchTally } from './stats/tally';
 import { TurnRecorder } from './stats/replay';
 import 'pixi.js/unsafe-eval';
 import { Application } from 'pixi.js';
-import { cloneWorld, createWorld, tick, type TeamConfig } from './sim/world';
+import { aimVector, cloneWorld, createWorld, tick, type TeamConfig } from './sim/world';
 import { Coach, TutorialDummy, dummyPlayer, practiceWorld, tutorialWorld } from './ui/tutorial';
 import { EMPTY_INPUT, TICK_RATE, type InputFrame, type SimEvent, type WorldState } from './sim/types';
 import { GameRenderer } from './render/renderer';
@@ -504,6 +504,7 @@ export class Match {
     this.playSounds(this.events);
     this.events.length = 0;
     this.renderer.showLastShot = this.isHumanTurn();
+    this.renderer.touchScreen = touchMode;
     this.renderer.render(this.state, Math.min(1, this.acc / TICK_MS), dt / 1000, true);
     this.hud.update(this.state, this.isHumanTurn());
     this.captions.update();
@@ -780,9 +781,12 @@ export class Match {
       if (e.pointerType === 'mouse' && this.mouseAction(e, true)) return;
       c.setPointerCapture(e.pointerId);
       // A drag that starts on your own tardi aims instead of moving the camera.
-      const aim = this.pointers.size === 0 && e.button === 0 && this.nearActiveTardi(e.clientX, e.clientY);
+      const aim = this.pointers.size === 0 && e.button === 0 && this.nearActiveTardi(e.clientX, e.clientY, e.pointerType === 'touch');
       this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, moved: false, aim, button: e.button });
-      if (this.pointers.size === 2) this.pinchDist = this.pointerSpread();
+      if (this.pointers.size === 2) {
+        this.pinchDist = this.pointerSpread();
+        this.renderer.aimDrag = null;
+      }
     };
     c.onpointermove = (e) => {
       const p = this.pointers.get(e.pointerId);
@@ -805,7 +809,11 @@ export class Match {
       p.y = e.clientY;
       if (Math.hypot(e.clientX - p.startX, e.clientY - p.startY) > 8) p.moved = true;
       if (p.aim) {
-        if (p.moved) this.dragAim(e.clientX, e.clientY);
+        if (p.moved && this.isHumanTurn()) {
+          this.dragAim(e.clientX, e.clientY);
+          this.renderer.aimDrag = { x: e.clientX, y: e.clientY };
+          this.renderer.touchAim.used();
+        }
         return;
       }
       if (p.moved) {
@@ -819,6 +827,7 @@ export class Match {
       if (e.pointerType === 'mouse') this.mouseAction(e, false);
       const p = this.pointers.get(e.pointerId);
       this.pointers.delete(e.pointerId);
+      if (p?.aim) this.renderer.aimDrag = null;
       if (this.pointers.size < 2) this.pinchDist = 0;
       if (p && !p.moved && p.button === 0 && this.isHumanTurn()) this.pickTarget(e.clientX, e.clientY);
     };
@@ -871,13 +880,16 @@ export class Match {
     return true;
   }
 
-  /** Is this screen point on (or close to) the tardi whose turn it is? */
-  private nearActiveTardi(sx: number, sy: number): boolean {
+  /** Is this screen point on (or close to) the tardi whose turn it is, or its crosshair? Fingers get more room. */
+  private nearActiveTardi(sx: number, sy: number, finger: boolean): boolean {
     const s = this.state;
     const me = s.tardis.find((x) => x.id === s.turn.activeTardi);
     if (!me || !this.isHumanTurn() || s.turn.phase !== 'aim' || me.rope) return false;
     const w = this.renderer.screenToWorld(sx, sy);
-    return Math.hypot(w.x - me.x, w.y - me.y) * this.renderer.camera.zoom < 48;
+    const zoom = this.renderer.camera.zoom;
+    if (Math.hypot(w.x - me.x, w.y - me.y) * zoom < (finger ? 60 : 48)) return true;
+    const { dx, dy } = aimVector(me.facing, s.turn.aim);
+    return Math.hypot(w.x - me.x - dx * 46, w.y - me.y - dy * 46) * zoom < (finger ? 34 : 20);
   }
 
   /** Point the crosshair from the active tardi towards a screen point. */

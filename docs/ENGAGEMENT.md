@@ -62,8 +62,7 @@ journal, map and scheme swapping, remaining lessons (a few per release).
 
 ### On the public roadmap
 Posted as "coming" items in `src/news/news.ts` (ids start `2026-12-06-`):
-**Now:** See your shots (trails done, touch aiming to do). **Next:** Tardi
-School, Medals and rematches. **Later:** Player
+**Shipped:** See your shots. **Next:** Tardi School, Medals and rematches. **Later:** Player
 levels, Daily goals, Solo adventure. Move an item to `now` when work starts;
 the update that delivers it says `ships: '<id>'`.
 
@@ -100,7 +99,9 @@ trails. Guns and the Silk Rope fire no projectile, so they leave no trail.
 - Trail looks could later be a cosmetic or level reward. The plain trail and
   last-shot line are free for everyone.
 
-### Touch aiming
+### Touch aiming (have, 1.1.0, except pull back and let go)
+Built in `src/render/touchAim.ts` and `src/match.ts`.
+
 - A larger, visible drag handle on your tardigrade, with an arrow while dragging.
 - Fine-tune: dragging further from the tardigrade gives finer angle control.
 - Angle and last-used power shown by your finger, not hidden under it.

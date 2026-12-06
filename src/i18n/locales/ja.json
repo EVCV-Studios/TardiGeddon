@@ -536,6 +536,8 @@
  "Helicopter": "ヘリコプター",
  "Last shot": "前の一発",
  "Lines showing where shots fly, and your last shot kept faintly on your next turn to help you aim. The last shot is hidden in matches with no shot path guide.": "弾がどこを飛んだかを線で表示します。次の自分のターンには前の一発がうっすら残り、狙いの目安になります。弾道ガイドのない試合では、前の一発は表示されません。",
+ "{angle} · last power {power}%": "{angle} · 前回のパワー {power}%",
+ "👆 Drag to aim": "👆 ドラッグで狙う",
  "Shot trails": "弾道の軌跡",
  "Help prompts": "操作のヒント",
  "Here’s what we’re working on, and what might come next. A vote helps us decide what comes first, but it isn’t a promise.": "いま取り組んでいることと、このあとの予定です。投票は、何を先にするかを決める参考にしますが、約束ではありません。",
