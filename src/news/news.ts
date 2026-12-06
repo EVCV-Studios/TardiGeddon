@@ -46,6 +46,360 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-06-see-your-shots',
+    date: '2027-02-01',
+    kind: 'coming',
+    stage: 'next',
+    text: {
+      en: {
+        title: 'See your shots',
+        body: [
+          'Aiming should be easier to learn, especially on a phone.',
+          '- Trails that show where your shot flew.',
+          '- Your last shot stays on screen, so you can correct your aim.',
+          '- Easier aiming by touch.',
+        ],
+      },
+      es: {
+        title: 'Ve tus disparos',
+        body: [
+          'Aprender a apuntar debería ser más fácil, sobre todo en el móvil.',
+          '- Estelas que muestran por dónde voló tu disparo.',
+          '- Tu último disparo se queda en pantalla para que corrijas la puntería.',
+          '- Apuntar con el dedo, más fácil.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Veja seus tiros',
+        body: [
+          'Aprender a mirar deveria ser mais fácil, principalmente no celular.',
+          '- Rastros que mostram por onde o seu tiro voou.',
+          '- O seu último tiro fica na tela, para você corrigir a mira.',
+          '- Mirar com o toque, mais fácil.',
+        ],
+      },
+      de: {
+        title: 'Sieh deine Schüsse',
+        body: [
+          'Zielen soll leichter zu lernen sein, vor allem auf dem Handy.',
+          '- Flugspuren zeigen, wo dein Schuss entlanggeflogen ist.',
+          '- Dein letzter Schuss bleibt sichtbar, damit du nachzielen kannst.',
+          '- Leichteres Zielen per Touch.',
+        ],
+      },
+      fr: {
+        title: 'Voir ses tirs',
+        body: [
+          'Apprendre à viser devrait être plus facile, surtout sur téléphone.',
+          '- Des traînées qui montrent par où ton tir est passé.',
+          '- Ton dernier tir reste à l’écran pour corriger ta visée.',
+          '- Une visée tactile plus facile.',
+        ],
+      },
+      ja: {
+        title: '弾道が見える',
+        body: [
+          '特にスマホで、狙い方をもっと覚えやすくします。',
+          '- 撃った弾がどこを飛んだかわかる軌跡。',
+          '- 前の一発が画面に残るので、狙いを直せます。',
+          '- タッチ操作で狙いやすく。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-06-tardi-school',
+    date: '2027-03-01',
+    kind: 'coming',
+    stage: 'next',
+    text: {
+      en: {
+        title: 'Tardi School: more lessons',
+        body: [
+          'A showier tutorial, then short lessons for more of the weapons.',
+          '- A new first lesson with bigger moments.',
+          '- Short lessons, one weapon or two at a time.',
+          '- Clearer game styles, customising and tips.',
+        ],
+      },
+      es: {
+        title: 'Escuela Tardi: más lecciones',
+        body: [
+          'Un tutorial más espectacular y después lecciones cortas para más armas.',
+          '- Una primera lección nueva con grandes momentos.',
+          '- Lecciones cortas, de una o dos armas cada vez.',
+          '- Estilos de juego, personalización y consejos más claros.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Escola Tardi: mais lições',
+        body: [
+          'Um tutorial mais caprichado e depois lições curtas para mais armas.',
+          '- Uma nova primeira lição com grandes momentos.',
+          '- Lições curtas, com uma ou duas armas por vez.',
+          '- Estilos de jogo, personalização e dicas mais claros.',
+        ],
+      },
+      de: {
+        title: 'Tardi-Schule: mehr Lektionen',
+        body: [
+          'Ein spektakuläreres Tutorial und danach kurze Lektionen für mehr Waffen.',
+          '- Eine neue erste Lektion mit großen Momenten.',
+          '- Kurze Lektionen mit jeweils ein oder zwei Waffen.',
+          '- Verständlichere Spielstile, Anpassungen und Tipps.',
+        ],
+      },
+      fr: {
+        title: 'L’école des tardis : plus de leçons',
+        body: [
+          'Un tutoriel plus spectaculaire, puis de courtes leçons pour plus d’armes.',
+          '- Une nouvelle première leçon avec de grands moments.',
+          '- Des leçons courtes, une ou deux armes à la fois.',
+          '- Des styles de jeu, une personnalisation et des astuces plus clairs.',
+        ],
+      },
+      ja: {
+        title: 'クマムシ学校：レッスン追加',
+        body: [
+          'もっと見ごたえのあるチュートリアルと、いろいろな武器の短いレッスン。',
+          '- 見せ場の多い、新しい最初のレッスン。',
+          '- 一度に武器1～2個の短いレッスン。',
+          '- ゲームスタイルやカスタマイズ、ヒントをもっとわかりやすく。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-06-medals-rematches',
+    date: '2027-04-01',
+    kind: 'coming',
+    stage: 'next',
+    text: {
+      en: {
+        title: 'Medals and rematches',
+        body: [
+          'More to cheer about, and a quicker way into the next match.',
+          '- Medals for great (and terrible) shots.',
+          '- Quick rematches and best of three.',
+          '- Share your daily challenge result without spoiling it.',
+        ],
+      },
+      es: {
+        title: 'Medallas y revanchas',
+        body: [
+          'Más cosas que celebrar y una forma más rápida de empezar otra partida.',
+          '- Medallas para los grandes disparos (y los desastrosos).',
+          '- Revanchas rápidas y al mejor de tres.',
+          '- Comparte tu resultado del reto diario sin destripar nada.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Medalhas e revanches',
+        body: [
+          'Mais motivos para comemorar e um jeito mais rápido de começar a próxima partida.',
+          '- Medalhas para tiros incríveis (e terríveis).',
+          '- Revanches rápidas e melhor de três.',
+          '- Compartilhe o resultado do desafio diário sem dar spoiler.',
+        ],
+      },
+      de: {
+        title: 'Medaillen und Revanchen',
+        body: [
+          'Mehr zum Jubeln und schneller ins nächste Match.',
+          '- Medaillen für großartige (und furchtbare) Schüsse.',
+          '- Schnelle Revanchen und Best of Three.',
+          '- Teile dein Ergebnis der täglichen Herausforderung, ohne zu spoilern.',
+        ],
+      },
+      fr: {
+        title: 'Médailles et revanches',
+        body: [
+          'Plus de raisons de fêter ça, et la partie suivante plus vite.',
+          '- Des médailles pour les tirs géniaux (et les ratés).',
+          '- Revanches rapides et au meilleur des trois.',
+          '- Partage ton résultat du défi quotidien sans rien gâcher.',
+        ],
+      },
+      ja: {
+        title: 'メダルと再戦',
+        body: [
+          '盛り上がる場面を増やし、次の試合へすばやく。',
+          '- すごい一発（とひどい一発）にメダル。',
+          '- すぐに再戦、3本勝負も。',
+          '- デイリーチャレンジの結果をネタバレなしでシェア。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-06-player-levels',
+    date: '2027-06-01',
+    kind: 'coming',
+    stage: 'later',
+    text: {
+      en: {
+        title: 'Player levels',
+        body: [
+          'A level that grows as you play, with rewards along the way.',
+          '- Earned only by playing. It never drops or runs out.',
+          '- Levels never unlock weapons or give an edge.',
+        ],
+      },
+      es: {
+        title: 'Niveles de jugador',
+        body: [
+          'Un nivel que sube según juegas, con recompensas por el camino.',
+          '- Solo se gana jugando. Nunca baja ni caduca.',
+          '- Los niveles nunca desbloquean armas ni dan ventaja.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Níveis de jogador',
+        body: [
+          'Um nível que sobe conforme você joga, com recompensas pelo caminho.',
+          '- Só se ganha jogando. Nunca cai nem expira.',
+          '- Os níveis nunca desbloqueiam armas nem dão vantagem.',
+        ],
+      },
+      de: {
+        title: 'Spielerlevel',
+        body: [
+          'Ein Level, das beim Spielen wächst, mit Belohnungen auf dem Weg.',
+          '- Nur durch Spielen. Es sinkt nie und verfällt nie.',
+          '- Level schalten nie Waffen frei und geben keinen Vorteil.',
+        ],
+      },
+      fr: {
+        title: 'Niveaux de joueur',
+        body: [
+          'Un niveau qui monte en jouant, avec des récompenses en chemin.',
+          '- Il se gagne uniquement en jouant. Il ne baisse jamais et n’expire pas.',
+          '- Les niveaux ne débloquent jamais d’armes et ne donnent aucun avantage.',
+        ],
+      },
+      ja: {
+        title: 'プレイヤーレベル',
+        body: [
+          '遊ぶほど上がるレベル。途中でごほうびも。',
+          '- 遊んで上げるだけ。下がることも、期限もありません。',
+          '- レベルで武器が増えたり、有利になったりすることはありません。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-06-daily-goals',
+    date: '2027-08-01',
+    kind: 'coming',
+    stage: 'later',
+    text: {
+      en: {
+        title: 'Daily goals',
+        body: [
+          'A few small goals to play for, with no streaks to lose.',
+          '- Rewards for playing, added for you.',
+          '- Days off cost you nothing.',
+        ],
+      },
+      es: {
+        title: 'Objetivos diarios',
+        body: [
+          'Unos pocos objetivos pequeños, sin rachas que perder.',
+          '- Recompensas por jugar, que se añaden solas.',
+          '- Descansar unos días no te cuesta nada.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Metas diárias',
+        body: [
+          'Algumas metas pequenas para jogar, sem sequências a perder.',
+          '- Recompensas por jogar, adicionadas automaticamente.',
+          '- Tirar uns dias de folga não custa nada.',
+        ],
+      },
+      de: {
+        title: 'Tagesziele',
+        body: [
+          'Ein paar kleine Ziele, ohne Serien, die reißen können.',
+          '- Belohnungen fürs Spielen, automatisch gutgeschrieben.',
+          '- Pausentage kosten dich nichts.',
+        ],
+      },
+      fr: {
+        title: 'Objectifs du jour',
+        body: [
+          'Quelques petits objectifs, sans série à perdre.',
+          '- Des récompenses pour avoir joué, ajoutées automatiquement.',
+          '- Faire une pause ne te coûte rien.',
+        ],
+      },
+      ja: {
+        title: 'デイリー目標',
+        body: [
+          '小さな目標がいくつか。途切れて困る連続記録はありません。',
+          '- 遊んだごほうびは自動で追加。',
+          '- 休んでも何も失いません。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-06-solo-adventure',
+    date: '2027-12-01',
+    kind: 'coming',
+    stage: 'later',
+    text: {
+      en: {
+        title: 'Solo adventure',
+        body: [
+          'A single-player journey of battles against the computer.',
+          '- Battles and bosses to work through.',
+          '- Stars to earn on each one.',
+        ],
+      },
+      es: {
+        title: 'Aventura en solitario',
+        body: [
+          'Un viaje para un jugador con batallas contra la máquina.',
+          '- Batallas y jefes que superar.',
+          '- Estrellas que ganar en cada uno.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Aventura solo',
+        body: [
+          'Uma jornada para um jogador, com batalhas contra o computador.',
+          '- Batalhas e chefes para vencer.',
+          '- Estrelas para ganhar em cada um.',
+        ],
+      },
+      de: {
+        title: 'Solo-Abenteuer',
+        body: [
+          'Eine Einzelspieler-Reise voller Kämpfe gegen den Computer.',
+          '- Kämpfe und Bosse, die du meistern kannst.',
+          '- Sterne, die du dir jeweils verdienen kannst.',
+        ],
+      },
+      fr: {
+        title: 'Aventure solo',
+        body: [
+          'Un parcours en solo, fait de batailles contre l’ordinateur.',
+          '- Des batailles et des boss à enchaîner.',
+          '- Des étoiles à gagner à chaque fois.',
+        ],
+      },
+      ja: {
+        title: 'ひとり旅アドベンチャー',
+        body: [
+          'コンピュータとのバトルを進む、ひとり用の冒険。',
+          '- バトルとボスに挑戦。',
+          '- それぞれで星を獲得。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-03-rope-ghost-phone-portrait',
     date: '2026-12-03',
     kind: 'update',

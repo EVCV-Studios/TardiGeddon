@@ -72,6 +72,8 @@ Add the post **at the top** of `NEWS` in `src/news/news.ts` (the top one is
   its News post** (`CLAUDE.md`), and `ships` the roadmap item it delivers.
 - **Use the game's own names** for things (weapons, modes, packs), as the
   translations in `src/i18n/locales/` have them.
+- A "coming" post with a `stage` shows "On the roadmap" instead of its date
+  (apps built before 1.0.7 still show "Expected <date>", so keep dates cautious).
 - **Never promise dates you aren't sure of.** "Coming soon" is read as a
   promise.
 

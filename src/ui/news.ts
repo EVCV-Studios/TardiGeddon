@@ -36,7 +36,9 @@ function postCard(p: NewsPost): HTMLElement {
   c.dataset.kind = p.fixed ? 'fixed' : p.kind;
   const when =
     p.kind === 'coming'
-      ? t('Expected {date}', { date: day(p.date) })
+      ? p.stage
+        ? t('On the roadmap')
+        : t('Expected {date}', { date: day(p.date) })
       : p.kind === 'issue'
         ? p.fixed
           ? t('✅ Fixed {date}', { date: day(p.fixed) })

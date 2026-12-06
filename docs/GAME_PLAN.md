@@ -747,6 +747,9 @@ monetisation (cosmetics only, no ads, no power for sale).
 
 ### Next
 
+Upcoming player-facing work (feedback, levels, daily goals, solo adventure) is
+planned in `docs/ENGAGEMENT.md` and shown to players on the Roadmap.
+
 1. Owner: deploy the game server (docs/ONLINE.md) so online works on the site.
 2. Phase 2, part 2: accounts (Neon + Better Auth) and the web shop (Stripe): built, off until the legal pages are updated (docs/ACCOUNTS.md).
 3. Owner: register developer accounts (Apple, Google, Stripe) early.
