@@ -18,7 +18,7 @@ export function newsDay(date: string): string {
 }
 
 function when(p: NewsPost): string {
-  if (p.kind === 'coming') return `Expected ${newsDay(p.date)}`;
+  if (p.kind === 'coming') return p.stage ? 'On the roadmap' : `Expected ${newsDay(p.date)}`;
   if (p.kind === 'issue') return p.fixed ? `✅ Fixed ${newsDay(p.fixed)}` : `🔧 Being fixed · reported ${newsDay(p.date)}`;
   return newsDay(p.date);
 }

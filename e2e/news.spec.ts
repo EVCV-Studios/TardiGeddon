@@ -109,9 +109,9 @@ const ITEM = {
   stage: 'now',
   text: { en: t6('Bigger maps'), es: t6('Mapas más grandes'), 'pt-BR': t6('Mapas maiores'), de: t6('Größere Karten'), fr: t6('Cartes plus grandes'), ja: t6('もっと広いマップ') },
 } as const;
-/** Serve the website's list with the test item in it (the game fetches it as it starts). */
+/** Serve the website's list with the test item as its only roadmap item (the game fetches it as it starts). */
 async function roadmapNews(page: Page): Promise<void> {
-  await page.route('**/news.json', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ v: 1, posts: [...NEWS, ITEM] }) }));
+  await page.route('**/news.json', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ v: 1, posts: [...NEWS.filter((p) => p.kind !== 'coming'), ITEM] }) }));
 }
 const SERVER = 'http://localhost:8787';
 const CORS = { 'access-control-allow-origin': 'http://localhost:4173', 'access-control-allow-credentials': 'true', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS', vary: 'origin' };
