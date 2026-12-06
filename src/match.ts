@@ -10,7 +10,9 @@ import { TurnRecorder } from './stats/replay';
 import 'pixi.js/unsafe-eval';
 import { Application } from 'pixi.js';
 import { aimVector, cloneWorld, createWorld, tick, type TeamConfig } from './sim/world';
-import { Coach, TutorialDummy, dummyPlayer, practiceWorld, tutorialWorld } from './ui/tutorial';
+import { Coach, TutorialDummy, dummyPlayer, practiceWorld } from './ui/tutorial';
+import { lessonWorld } from './ui/lessonWorlds';
+import type { LessonId } from './ui/lessons';
 import { EMPTY_INPUT, TICK_RATE, type InputFrame, type SimEvent, type WorldState } from './sim/types';
 import { GameRenderer } from './render/renderer';
 import { WEATHER_NAMES } from './render/weather';
@@ -80,7 +82,7 @@ export function gameApp(): Promise<Application> {
   })());
 }
 
-export type MatchMode = { kind: 'local'; setup: MatchSetup } | { kind: 'tutorial' } | { kind: 'practice'; endless: boolean } | { kind: 'challenge'; challenge: ChallengeKind } | { kind: 'replay'; replay: MatchReplay } | { kind: 'online'; client: NetClient; ls: Lockstep };
+export type MatchMode = { kind: 'local'; setup: MatchSetup } | { kind: 'tutorial'; lesson: LessonId } | { kind: 'practice'; endless: boolean } | { kind: 'challenge'; challenge: ChallengeKind } | { kind: 'replay'; replay: MatchReplay } | { kind: 'online'; client: NetClient; ls: Lockstep };
 
 export class Match {
   private local: WorldState | null = null;
@@ -175,9 +177,9 @@ export class Match {
     } else if (mode.kind === 'tutorial') {
       const p = loadProfiles()[0];
       const you: TeamConfig = { name: p.name, color: p.color, ...wornLooks(p), names: matchNames(p, 0), cpu: false, charge: chargeStyle(controls()) };
-      this.local = createWorld(tutorialWorld(you));
+      this.local = lessonWorld(mode.lesson, you);
       this.cpu.set(1, new TutorialDummy());
-      this.coach = new Coach(touchMode, { onMenu, onAgain });
+      this.coach = new Coach(mode.lesson, touchMode, { onMenu, onAgain });
       this.usageMode = 'tutorial';
     } else if (mode.kind === 'challenge') {
       // Today's challenge: the same world for everyone; our team's looks are our own.

@@ -57,4 +57,13 @@ test('settings bind left-click to Fire, and the tutorial walks through the basic
   await page.mouse.up();
   await expect(coach).toContainText('Step 8 of', { timeout: 15_000 });
   expect(errors).toEqual([]);
+
+  // Having started it, the lobby button now opens the lesson list.
+  await page.goto('/');
+  await page.locator('.hub-tabs').getByRole('button', { name: /Lobby/ }).click();
+  await page.locator('.learn-btn').click();
+  await expect(page.locator('.school-choice [data-lesson]')).toHaveCount(4);
+  await page.locator('.school-choice [data-lesson=punch]').click();
+  await expect(coach).toContainText('Step 1 of 4', { timeout: 30_000 });
+  await expect(coach).toContainText('up to the dummy by the right-hand edge');
 });

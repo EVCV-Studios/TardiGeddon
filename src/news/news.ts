@@ -46,6 +46,67 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-06-tardi-school-lessons',
+    date: '2026-12-06',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'Tardi School',
+        body: [
+          'The tutorial is now Tardi School, with a bigger first lesson and three short ones.',
+          '- First lesson: blow a dummy into the sea, lob a grenade over a wall, two quick shotgun pops and a Raindrop Strike finale.',
+          '- New lessons: wind and the Homing Spore, Algae Cluster and fuses, and the Fire Punch.',
+          '- Open them any time; a new one is also pointed out each new day you play, and waits for you.',
+        ],
+      },
+      es: {
+        title: 'Escuela Tardi',
+        body: [
+          'El tutorial es ahora la Escuela Tardi, con una primera lección más espectacular y tres cortas.',
+          '- Primera lección: manda un muñeco al mar, lanza una granada por encima de un muro, dos escopetazos rápidos y un final con la Lluvia de gotas.',
+          '- Lecciones nuevas: el viento y la Espora Teledirigida, el Racimo de algas y las mechas, y el Puñetazo de Fuego.',
+          '- Ábrelas cuando quieras; además, cada nuevo día que juegues se te señala una, y te espera.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Escola Tardi',
+        body: [
+          'O tutorial agora é a Escola Tardi, com uma primeira lição maior e três curtas.',
+          '- Primeira lição: jogue um boneco no mar, lance uma granada por cima de um muro, dois tiros rápidos de espingarda e um final com a chuva de gotas.',
+          '- Lições novas: o vento e o Esporo Teleguiado, o cacho de algas e os pavios, e o Soco de Fogo.',
+          '- Abra quando quiser; e a cada novo dia de jogo uma é indicada, e fica esperando você.',
+        ],
+      },
+      de: {
+        title: 'Tardi-Schule',
+        body: [
+          'Das Tutorial ist jetzt die Tardi-Schule, mit einer größeren ersten Lektion und drei kurzen.',
+          '- Erste Lektion: eine Puppe ins Meer pusten, eine Granate über eine Mauer werfen, zwei schnelle Schrotschüsse und ein Regentropfen-Finale.',
+          '- Neue Lektionen: Wind und Zielsuch-Spore, Algen-Streubombe und Zünder, und die Feuerfaust.',
+          '- Öffne sie jederzeit; an jedem neuen Spieltag wird dir außerdem eine gezeigt, und sie wartet auf dich.',
+        ],
+      },
+      fr: {
+        title: 'L’école des tardis',
+        body: [
+          'Le tutoriel devient l’école des tardis, avec une première leçon plus spectaculaire et trois courtes.',
+          '- Première leçon : envoie un mannequin à la mer, lance une grenade par-dessus un mur, deux tirs de fusil rapides et un bouquet final sous les gouttes.',
+          '- Nouvelles leçons : le vent et la spore à tête chercheuse, la grappe d’algues et les mèches, et le poing de feu.',
+          '- Ouvre-les quand tu veux ; à chaque nouveau jour de jeu, une leçon t’est aussi signalée, et elle t’attend.',
+        ],
+      },
+      ja: {
+        title: 'クマムシ学校',
+        body: [
+          'チュートリアルが「クマムシ学校」になりました。見せ場の増えた最初のレッスンと、短いレッスンが3つあります。',
+          '- 最初のレッスン：的を海へ吹き飛ばし、壁越しに手榴弾を投げ、ショットガンで2体を撃ち、雨粒の一斉攻撃で締めくくります。',
+          '- 新レッスン：風と追尾胞子、藻のクラスターと信管、ファイアパンチ。',
+          '- いつでも受けられます。さらに、遊ぶ日が新しくなるたびに1つをお知らせし、受けるまで待っています。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-06-touch-aiming',
     date: '2026-12-06',
     kind: 'update',
@@ -222,59 +283,53 @@ export const NEWS: NewsPost[] = [
     id: '2026-12-06-tardi-school',
     date: '2027-03-01',
     kind: 'coming',
-    stage: 'next',
+    stage: 'now',
     text: {
       en: {
         title: 'Tardi School: more lessons',
         body: [
-          'A showier tutorial, then short lessons for more of the weapons.',
-          '- A new first lesson with bigger moments.',
-          '- Short lessons, one weapon or two at a time.',
+          'The new first lesson and three short ones are in. Still to come:',
+          '- Short lessons for more of the weapons.',
           '- Clearer game styles, customising and tips.',
         ],
       },
       es: {
         title: 'Escuela Tardi: más lecciones',
         body: [
-          'Un tutorial más espectacular y después lecciones cortas para más armas.',
-          '- Una primera lección nueva con grandes momentos.',
-          '- Lecciones cortas, de una o dos armas cada vez.',
+          'Ya están la nueva primera lección y tres cortas. Falta:',
+          '- Lecciones cortas para más armas.',
           '- Estilos de juego, personalización y consejos más claros.',
         ],
       },
       'pt-BR': {
         title: 'Escola Tardi: mais lições',
         body: [
-          'Um tutorial mais caprichado e depois lições curtas para mais armas.',
-          '- Uma nova primeira lição com grandes momentos.',
-          '- Lições curtas, com uma ou duas armas por vez.',
+          'A nova primeira lição e três curtas já chegaram. Ainda falta:',
+          '- Lições curtas para mais armas.',
           '- Estilos de jogo, personalização e dicas mais claros.',
         ],
       },
       de: {
         title: 'Tardi-Schule: mehr Lektionen',
         body: [
-          'Ein spektakuläreres Tutorial und danach kurze Lektionen für mehr Waffen.',
-          '- Eine neue erste Lektion mit großen Momenten.',
-          '- Kurze Lektionen mit jeweils ein oder zwei Waffen.',
+          'Die neue erste Lektion und drei kurze sind da. Noch offen:',
+          '- Kurze Lektionen für mehr Waffen.',
           '- Verständlichere Spielstile, Anpassungen und Tipps.',
         ],
       },
       fr: {
         title: 'L’école des tardis : plus de leçons',
         body: [
-          'Un tutoriel plus spectaculaire, puis de courtes leçons pour plus d’armes.',
-          '- Une nouvelle première leçon avec de grands moments.',
-          '- Des leçons courtes, une ou deux armes à la fois.',
+          'La nouvelle première leçon et trois courtes sont là. À venir :',
+          '- De courtes leçons pour plus d’armes.',
           '- Des styles de jeu, une personnalisation et des astuces plus clairs.',
         ],
       },
       ja: {
         title: 'クマムシ学校：レッスン追加',
         body: [
-          'もっと見ごたえのあるチュートリアルと、いろいろな武器の短いレッスン。',
-          '- 見せ場の多い、新しい最初のレッスン。',
-          '- 一度に武器1～2個の短いレッスン。',
+          '新しい最初のレッスンと短いレッスン3つを追加しました。今後の予定：',
+          '- ほかの武器の短いレッスン。',
           '- ゲームスタイルやカスタマイズ、ヒントをもっとわかりやすく。',
         ],
       },

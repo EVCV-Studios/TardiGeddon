@@ -2293,9 +2293,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .news-text { margin: 6px 0; font-size: 15px; line-height: 1.45; }
 .news-list { margin: 6px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.45; }
 .news-foot { text-align: center; }
-.news-btn, .nav-news { position: relative; }
-.news-dot { position: absolute; top: 3px; right: 3px; width: 12px; height: 12px; border-radius: 50%; background: #e04848; border: 2px solid var(--ink); }
+.news-btn, .nav-news, .learn-btn { position: relative; }
+.news-dot, .school-dot { position: absolute; top: 3px; right: 3px; width: 12px; height: 12px; border-radius: 50%; background: #e04848; border: 2px solid var(--ink); }
 .news-dot[hidden] { display: none; }
+/* Tardi School's list: four lessons, two across where there's room. */
+.editor.school-choice .practice-option em { font-style: normal; font-size: 12px; margin-left: 6px; padding: 1px 8px; border-radius: 99px; border: 2px solid var(--ink); vertical-align: middle; }
+.editor.school-choice .lesson-new { background: var(--accent); color: var(--on-accent); }
 /* Phones: the news scrolls inside the page, so the page still fits the screen. */
 /* The phone menu (data-phone-menu, set by ui/textSize.ts: this screen size, or text too big for the full menu). */
 :where(:root[data-phone-menu]) .menu.hub .page-news { height: 100%; max-width: none; overflow-y: auto; gap: 10px; }

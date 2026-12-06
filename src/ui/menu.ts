@@ -21,6 +21,7 @@ import { renderDashboard } from './dashboard';
 import { account, wearHat, wearSkin } from '../account/session';
 import type { HubTab } from './hub';
 import { tutorialSeen } from './learn';
+import { schoolToday } from './lessons';
 import { myMaps } from './myMaps';
 import { lang, t } from '../i18n/i18n';
 import { tk } from '../i18n/tk';
@@ -222,7 +223,7 @@ export function buildLobby(
           </div>
         </div>
         <div class="lobby-learn">
-          <button class="hud-btn learn-btn">🎓 ${t('Tutorial')}</button>
+          <button class="hud-btn learn-btn">🎓 ${t('Tardi School')}</button>
           <button class="hud-btn practice-btn">🎯 ${t('Practice')}</button>
           <button class="hud-btn challenge-btn">🏆 ${t('Daily challenge')}</button>
           <button class="hud-btn replays-btn">🎬 ${t('Replays')}</button>
@@ -523,12 +524,28 @@ export function buildLobby(
   refreshAccountBits();
 
   const learnBtn = root.querySelector<HTMLButtonElement>('.learn-btn')!;
-  learnBtn.onclick = onTutorial;
-  // Never tried the tutorial on this device: point it out.
-  if (!tutorialSeen()) {
-    learnBtn.textContent = `🎓 ${t('New? Learn to play')}`;
-    learnBtn.classList.add('learn-new');
-  }
+  // Never tried a lesson on this device: point it out. After that, a dot when
+  // there's a new lesson today (it goes once the list has been opened).
+  const showSchool = () => {
+    if (!tutorialSeen()) {
+      learnBtn.textContent = `🎓 ${t('New? Learn to play')}`;
+      learnBtn.classList.add('learn-new');
+      return;
+    }
+    const school = schoolToday();
+    learnBtn.querySelector('.school-dot')?.remove();
+    if (school.offer && !school.seen) {
+      const dot = document.createElement('span');
+      dot.className = 'school-dot';
+      dot.title = t('New today');
+      learnBtn.append(dot);
+    }
+  };
+  learnBtn.onclick = () => {
+    onTutorial();
+    showSchool();
+  };
+  showSchool();
   root.querySelector<HTMLButtonElement>('.controls-btn')!.onclick = () => go('settings');
   root.querySelector<HTMLButtonElement>('.practice-btn')!.onclick = onPractice;
   root.querySelector<HTMLButtonElement>('.challenge-btn')!.onclick = onChallenge;
