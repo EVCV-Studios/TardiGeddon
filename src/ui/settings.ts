@@ -16,7 +16,7 @@ import { canUse, shopItem } from '../shop/catalog';
 import type { HubContext } from './hub';
 import { LEGAL } from './account';
 import { setUsageSetting, usageAllowed, usageBlockedByBrowser } from '../usage/usage';
-import { accessSettings, saveAccessSettings, type AccessSettings, type DarkSetting } from './access';
+import { accessSettings, saveAccessSettings, type AccessSettings, type DarkSetting, type TrailSetting } from './access';
 import { TEAM_SYMBOLS } from '../render/palette';
 import { LANGS, isLang, lang, langSetting, setLangSetting, t } from '../i18n/i18n';
 import { tk } from '../i18n/tk';
@@ -312,7 +312,7 @@ function accessCard(ctx: HubContext): HTMLElement {
   card.dataset.section = 'access';
   card.append(el('h2', 'card-title', `👁️ ${t('Accessibility')}`));
   const a = accessSettings();
-  const toggle = (key: Exclude<keyof AccessSettings, 'dark'>, title: string, help: string) => {
+  const toggle = (key: Exclude<keyof AccessSettings, 'dark' | 'trails'>, title: string, help: string) => {
     const row = el('div', 'access-row');
     const b = el('button', 'seg-btn' + (a[key] ? ' on' : ''), a[key] ? t('On') : t('Off'));
     b.setAttribute('role', 'switch');
@@ -372,6 +372,29 @@ function accessCard(ctx: HubContext): HTMLElement {
     t('Short words at the bottom of the screen for what the sounds are saying (“💥 Boom”, “⚠️ Mine ticking”, “🔔 Next turn”), so nothing is missed with the sound off.'),
   );
   toggle('hints', t('Help prompts'), t('A line at the bottom of the screen in a match saying what to do next with the weapon in hand (“Tap the map where it should fall”).'));
+  // Shot trails: All, Last shot only, or Off.
+  const trailRow = el('div', 'access-row access-row-wide');
+  const trailLabel = el('div', 'access-text');
+  const trailName = el('b', '', t('Shot trails'));
+  trailName.id = 'access-trails';
+  trailLabel.append(
+    trailName,
+    el('span', 'account-note', t('Lines showing where shots fly, and your last shot kept faintly on your next turn to help you aim. The last shot is hidden in matches with no shot path guide.')),
+  );
+  const trailSeg = el('div', 'seg');
+  trailSeg.setAttribute('role', 'group');
+  trailSeg.setAttribute('aria-labelledby', trailName.id);
+  for (const [id, label] of [['on', t('All')], ['last', t('Last shot')], ['off', t('Off')]] as [TrailSetting, string][]) {
+    const b = el('button', 'seg-btn' + (a.trails === id ? ' on' : ''), label);
+    b.setAttribute('aria-pressed', String(a.trails === id));
+    b.onclick = () => {
+      saveAccessSettings({ ...accessSettings(), trails: id });
+      ctx.rerender();
+    };
+    trailSeg.append(b);
+  }
+  trailRow.append(trailLabel, trailSeg);
+  card.append(trailRow);
   toggle('calm', t('Calmer effects'), t('No lightning flashes or other sudden flashes, and less movement in the menus. On by itself if your device asks for reduced motion.'));
   card.append(el('p', 'account-note', t('Only changes what you see on this device, never the match. Kept on this device.')));
   return card;

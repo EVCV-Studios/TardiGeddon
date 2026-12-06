@@ -10,6 +10,8 @@ import { VIEW } from '../render/palette';
 import { deviceDisplay, onDeviceDisplayChange, type DeviceDisplay } from './device';
 
 export type DarkSetting = 'auto' | 'on' | 'off';
+/** Flight paths: every shot's and your last one's, only your last one's, or neither. */
+export type TrailSetting = 'on' | 'last' | 'off';
 
 export interface AccessSettings {
   /** A symbol beside every team's name (● ▲ ■ …), so teams never differ by colour alone. */
@@ -24,13 +26,15 @@ export interface AccessSettings {
   captions: boolean;
   /** Prompts in a match saying what to do next with the weapon in hand (ui/hud.ts). */
   hints: boolean;
+  /** Shot trails in a match (render/trails.ts). */
+  trails: TrailSetting;
 }
 
 const KEY = 'tardigeddon.access';
 
 /** What each setting is until the player changes it. */
 function defaults(d: DeviceDisplay): AccessSettings {
-  return { symbols: true, colourBlind: d.noColour, highContrast: d.contrast, dark: 'auto', calm: d.calm, captions: false, hints: true };
+  return { symbols: true, colourBlind: d.noColour, highContrast: d.contrast, dark: 'auto', calm: d.calm, captions: false, hints: true, trails: 'on' };
 }
 
 /** Only what the player changed (the rest follows the device). */
@@ -45,6 +49,7 @@ function load(): Partial<AccessSettings> {
       if (typeof raw[k] === 'boolean') saved[k] = raw[k];
     }
     if (raw.dark === 'auto' || raw.dark === 'on' || raw.dark === 'off') saved.dark = raw.dark;
+    if (raw.trails === 'on' || raw.trails === 'last' || raw.trails === 'off') saved.trails = raw.trails;
   } catch {
     /* storage blocked or junk: defaults */
   }

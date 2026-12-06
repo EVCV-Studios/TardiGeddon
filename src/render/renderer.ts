@@ -14,6 +14,8 @@ import { arenaTheme, type ArenaTheme } from './arenas';
 import { WeatherView } from './weather';
 import { GroundWeather } from './groundWeather';
 import { bounds, spring1, springTo, type Vec } from './cameraMotion';
+import { ShotTrails, type Trail } from './trails';
+import { accessSettings } from '../ui/access';
 import { t } from '../i18n/i18n';
 import { tk } from '../i18n/tk';
 
@@ -88,6 +90,11 @@ export class GameRenderer {
   private roots = new Graphics();
   private entities = new Container();
   private projectiles = new Graphics();
+  /** Flight paths: this turn's shots, and the last shot of whoever is aiming. */
+  private trailLayer = new Graphics();
+  private shots = new ShotTrails();
+  /** A person at this screen has the turn: show their team's last shot (set by the match). */
+  showLastShot = false;
   private overlay = new Graphics();
   private fx = new Graphics();
   private waterBack = new Graphics();
@@ -153,6 +160,7 @@ export class GameRenderer {
       this.ground.root,
       this.markers,
       this.course,
+      this.trailLayer,
       this.objectLayer,
       this.entities,
       this.projectiles,
@@ -201,6 +209,7 @@ export class GameRenderer {
 
   /** Record positions before a sim tick so frames can interpolate. */
   capturePrev(s: WorldState): void {
+    this.shots.record(s);
     for (const t of s.tardis) this.prev.set(t.id, { x: t.x, y: t.y });
     for (const p of s.projectiles) this.prev.set(p.id, { x: p.x, y: p.y });
     for (const o of s.objects) this.prev.set(o.id, { x: o.x, y: o.y });
@@ -232,6 +241,7 @@ export class GameRenderer {
   }
 
   handleEvents(events: SimEvent[]): void {
+    this.shots.events(events, this.state.waterY);
     for (const e of events) {
       switch (e.t) {
         case 'explosion':
@@ -664,6 +674,8 @@ export class GameRenderer {
       }
     }
 
+    this.drawTrails(s, alpha);
+
     // Projectiles, plus countdown numbers over grenades and armed mines
     const pg = this.projectiles;
     pg.clear();
@@ -868,6 +880,37 @@ export class GameRenderer {
   }
 
   /** The aim marker: a ring and cross hairs, or the style's heart / star, with an optional glow. */
+  /** Settings → Accessibility → Shot trails: all, only your last shot, or none. */
+  private drawTrails(s: WorldState, alpha: number): void {
+    const g = this.trailLayer;
+    g.clear();
+    const mode = accessSettings().trails;
+    if (mode === 'off') return;
+    if (mode === 'on') {
+      const flying = new Map(s.projectiles.map((p) => [p.id, p]));
+      for (const trail of this.shots.current) {
+        const p = flying.get(trail.id);
+        // A shot in the air reaches right up to where it's drawn; a landed one fades back.
+        const tip = p ? this.lerpPos(p.id, p.x, p.y, alpha) : trail.end;
+        drawTrail(g, trail, tip, p ? 1 : 0.75);
+      }
+    }
+    // The last shot helps aiming, so a match with no shot-path guide (Pro) leaves it out.
+    const turn = s.turn;
+    if (!this.showLastShot || s.scheme.aimGuide <= 0 || (turn.phase !== 'start' && turn.phase !== 'aim') || s.projectiles.length) return;
+    const color = shown(s.teams[turn.teamIdx].color);
+    // Kept readable when the view is zoomed right out.
+    const big = 1 / Math.min(1, this.camera.zoom);
+    for (const trail of this.shots.lastShot(turn.teamIdx)) {
+      const pts = trail.end ? [...trail.points, trail.end] : trail.points;
+      for (let i = 1; i < pts.length; i++) dots(g, pts[i - 1].x, pts[i - 1].y, pts[i].x, pts[i].y, 9, 1.8 * big, color, 0.7);
+      for (let i = 2; i < pts.length; i += 2) g.circle(pts[i].x, pts[i].y, 2.2 * big).fill({ color, alpha: 0.7 });
+      const end = pts[pts.length - 1];
+      drawCross(g, end.x, end.y, 7 * big, PALETTE.outline, 0.7);
+      drawCross(g, end.x, end.y, 5 * big, 0xffffff, 0.9);
+    }
+  }
+
   private drawMarker(ov: Graphics, x: number, y: number, r: number, color: number, style: AimStyle): void {
     if (style.glow !== undefined) ov.circle(x, y, r * 1.9).fill({ color: style.glow, alpha: 0.18 + 0.1 * Math.sin(this.time * 6) });
     if (style.shape) {
@@ -1729,6 +1772,23 @@ function dots(g: Graphics, x0: number, y0: number, x1: number, y1: number, gap: 
     g.circle(x0 + (x1 - x0) * f, y0 + (y1 - y0) * f, r);
   }
   if (n > 0) g.fill({ color, alpha });
+}
+
+/** A flight path: a pale yellow line with a dark edge, thinning and fading towards where it started. */
+function drawTrail(g: Graphics, trail: Trail, tip: { x: number; y: number } | null, strength: number): void {
+  const pts = tip ? [...trail.points, tip] : trail.points;
+  if (pts.length < 2) return;
+  const BANDS = 4;
+  const per = Math.ceil((pts.length - 1) / BANDS);
+  for (let from = 0, band = 0; from < pts.length - 1; from += per, band++) {
+    const to = Math.min(pts.length - 1, from + per);
+    const k = (band + 1) / BANDS;
+    for (const [width, color, a] of [[4.5 + 2.5 * k, PALETTE.outline, 0.55], [2 + 2 * k, 0xfff3b0, 1]] as const) {
+      g.moveTo(pts[from].x, pts[from].y);
+      for (let i = from + 1; i <= to; i++) g.lineTo(pts[i].x, pts[i].y);
+      g.stroke({ width, color, alpha: a * (0.45 + 0.55 * k) * strength, cap: 'round', join: 'round' });
+    }
+  }
 }
 
 function drawCross(g: Graphics, x: number, y: number, r: number, color: number, alpha: number): void {
