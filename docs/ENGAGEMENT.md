@@ -62,7 +62,7 @@ journal, map and scheme swapping, remaining lessons (a few per release).
 
 ### On the public roadmap
 Posted as "coming" items in `src/news/news.ts` (ids start `2026-12-06-`):
-**Shipped:** See your shots. **Next:** Tardi School, Medals and rematches. **Later:** Player
+**Shipped:** See your shots. **Now:** Tardi School. **Next:** Medals and rematches. **Later:** Player
 levels, Daily goals, Solo adventure. Move an item to `now` when work starts;
 the update that delivers it says `ships: '<id>'`.
 
@@ -166,6 +166,13 @@ One weapon or pair, about a minute each, on a purpose-built map.
 - A season weapon try-out never unlocks it, never mentions money, and shows its
   Slime price only if the player looks.
 - Each lesson is data (map, weapons, steps), so a new weapon ships with one.
+
+### Built so far
+The first lesson and lessons 1 to 3 (`src/ui/lessons.ts` the list and the
+daily offer, `lessonWorlds.ts` the maps, `tutorial.ts` the steps;
+`tests/tutorial.test.ts` plays each one through). It was built before
+1.1.0 was released, so it goes out in that version. Still to do: style cards and
+tips (section 5), lessons 4 onwards, and the Slime reward.
 
 ### Building it
 Start with the new first lesson and lessons 1 to 3. Needs sim tests that each

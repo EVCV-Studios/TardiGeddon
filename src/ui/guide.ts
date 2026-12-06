@@ -78,9 +78,9 @@ export function renderGuidePage(ctx: HubContext, onTutorial: () => void, onPract
   const root = el('div', 'page page-guide');
 
   const start = el('section', 'card guide-card guide-start');
-  start.append(el('h2', 'card-title', t('📖 Guide')), el('p', 'account-note', t('New here? The tutorial walks you through the controls. Practice gives you unlimited ammo and targets to hit: pop 10 of them, or keep going with endless targets.')));
+  start.append(el('h2', 'card-title', t('📖 Guide')), el('p', 'account-note', t('New here? Tardi School’s first lesson walks you through the controls, and short lessons teach more weapons. Practice gives you unlimited ammo and targets to hit: pop 10 of them, or keep going with endless targets.')));
   const row = el('div', 'guide-buttons');
-  const tut = el('button', 'big-btn', t('🎓 Tutorial'));
+  const tut = el('button', 'big-btn', t('🎓 Tardi School'));
   tut.onclick = onTutorial;
   const prac = el('button', 'big-btn secondary', t('🎯 Practice'));
   prac.onclick = onPractice;

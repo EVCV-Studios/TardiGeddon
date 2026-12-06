@@ -65,6 +65,7 @@ This policy explains what cookies and similar technologies are, and how TardiGed
 | `tardigeddon.menu` | Local storage | TardiGeddon (first party) | Your game style, custom rules, players and CPU skill | Strictly necessary | Until you change it or clear site data |
 | `tardigeddon.dragAim` | Local storage | TardiGeddon (first party) | That you have aimed by dragging, so the "Drag to aim" tip isn't shown again | Strictly necessary | Until you clear site data |
 | `tardigeddon.tutorial` | Local storage | TardiGeddon (first party) | That you have started the tutorial, so the menu stops suggesting it | Strictly necessary | Until you clear site data |
+| `tardigeddon.school` | Local storage | TardiGeddon (first party) | Which Tardi School lessons you have done, which new one is being pointed out and on what day | Strictly necessary | Until you clear site data |
 | `tardigeddon.controls` | Session storage | TardiGeddon (first party) | Your control settings (keys, mouse buttons and touch buttons) for this visit. If you are signed in, they are also kept on your account | Strictly necessary | Until you close the tab |
 | `tardigeddon.rejoin` | Session storage | TardiGeddon (first party) | Room code and rejoin token, so you can get back into an online match | Strictly necessary | Until you close the tab |
 | `tardigeddon.lang` | Local storage | TardiGeddon (first party) | The language you chose in Settings (only set if you pick one rather than your device's) | Strictly necessary | Until you change it or clear site data |
