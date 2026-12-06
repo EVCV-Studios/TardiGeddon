@@ -2712,3 +2712,27 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .news-signup-go { align-self: flex-start; }
 .news-signup-done { margin: 0; padding: 8px 12px; border: 3px solid var(--ink); border-radius: 14px; background: #ddf5cf; color: #2b1b24; font-weight: 800; }
 .news-signup-note:empty { display: none; }
+
+/* Today: goals and Moss stamps (ui/today.ts). Quiet: one line, opens in place. */
+.today-card { margin: 10px 0 0; }
+.today-details { border: 3px solid var(--ink); border-radius: 14px; background: #eaf7d6; color: #1f2d17; padding: 4px 10px; }
+.today-head { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; min-height: 32px; font-size: 16px; }
+.today-head::-webkit-details-marker { display: none; }
+.today-head b { font-family: var(--title); font-weight: 400; font-size: 18px; }
+.today-count { font-weight: 900; }
+.moss-stamps { display: inline-flex; gap: 4px; margin-left: auto; }
+.moss-stamps i { width: 12px; height: 12px; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); }
+.moss-stamps i.on { background: #5aa83a; }
+.today-list { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 4px; }
+.today-list li { display: flex; align-items: baseline; gap: 8px; font-size: 15px; font-weight: 800; }
+.today-list li.done { opacity: .7; }
+.today-list .tick { width: 1.2em; text-align: center; }
+.today-list .goal { flex: 1 1 auto; }
+.today-list small { font-size: 12px; font-weight: 800; }
+.today-foot { margin: 2px 0 4px; color: inherit; font-size: 12px; }
+.gameover-goals { display: flex; flex-direction: column; gap: 2px; padding: 6px 12px; border: 3px solid var(--ink); border-radius: 12px; background: #eaf7d6; color: #1f2d17; font-weight: 800; font-size: 14px; }
+.gameover-goals b { font-family: var(--title); font-weight: 400; font-size: 18px; }
+.gameover-goals small { font-size: 12px; }
+.dark .today-details, .dark .gameover-goals { background: #2c4a1f; color: #eaf7d6; }
+:where(:root[data-phone-menu]) .today-card { margin-top: 6px; }
+:where(:root[data-phone-menu]) .today-head { min-height: 28px; font-size: 14px; }

@@ -1803,5 +1803,21 @@
  "{n} / {total} XP": "{n} / {total} XP",
  "{n} XP to level {level}": "{n} XP pour le niveau {level}",
  "{slime} Slime for the levels so far. Spend it in the Shop.": "{slime} de Slime pour les niveaux atteints. Dépense-la dans la Boutique.",
- "⬆️ Level {n}!": "⬆️ Niveau {n} !"
+ "⬆️ Level {n}!": "⬆️ Niveau {n} !",
+ "Finish a match": "Terminer une partie",
+ "Finish 2 matches": "Terminer 2 parties",
+ "Win a match": "Gagner une partie",
+ "Pop 3 tardigrades": "Éliminer 3 tardigrades",
+ "Pop 6 tardigrades": "Éliminer 6 tardigrades",
+ "Play an online match": "Jouer une partie en ligne",
+ "Play today’s daily challenge": "Jouer le défi du jour",
+ "Moss stamps: {n} of {total} towards the next reward": "Tampons de mousse : {n} sur {total} avant la prochaine récompense",
+ "Today": "Aujourd’hui",
+ "+{n} Slime": "+{n} Slime",
+ "Carried over from an earlier day": "Reporté d’un jour précédent",
+ "Slime is added as you finish each goal. Every {total}th Moss stamp is {slime} Slime, and stamps never reset. Days off cost you nothing.": "Le Slime est ajouté dès que tu réussis chaque objectif. Un tampon de mousse sur {total} donne {slime} de Slime, et les tampons ne se perdent jamais. Faire une pause ne te coûte rien.",
+ "Sign in to collect the Slime and keep your stamps. Without an account this only counts on this device.": "Connecte-toi pour recevoir le Slime et garder tes tampons. Sans compte, ça ne compte que sur cet appareil.",
+ "Moss stamp {n}: {slime} Slime!": "Tampon de mousse {n} : {slime} de Slime !",
+ "Moss stamp: {n} more to the next reward": "Tampon de mousse : encore {n} avant la prochaine récompense",
+ "Sign in to collect the Slime and keep your stamps.": "Connecte-toi pour recevoir le Slime et garder tes tampons."
 }

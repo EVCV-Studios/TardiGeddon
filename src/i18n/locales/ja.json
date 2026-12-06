@@ -1803,5 +1803,21 @@
  "{n} / {total} XP": "{n} / {total} XP",
  "{n} XP to level {level}": "レベル{level}まであと{n} XP",
  "{slime} Slime for the levels so far. Spend it in the Shop.": "ここまでのレベルでスライム{slime}。ショップで使えます。",
- "⬆️ Level {n}!": "⬆️ レベル{n}！"
+ "⬆️ Level {n}!": "⬆️ レベル{n}！",
+ "Finish a match": "試合を1回終える",
+ "Finish 2 matches": "試合を2回終える",
+ "Win a match": "試合に1回勝つ",
+ "Pop 3 tardigrades": "クマムシを3匹やっつける",
+ "Pop 6 tardigrades": "クマムシを6匹やっつける",
+ "Play an online match": "オンライン対戦を1回する",
+ "Play today’s daily challenge": "今日のデイリーチャレンジをする",
+ "Moss stamps: {n} of {total} towards the next reward": "コケのスタンプ：次のごほうびまで{n}/{total}",
+ "Today": "今日",
+ "+{n} Slime": "+{n} スライム",
+ "Carried over from an earlier day": "前の日から持ち越し",
+ "Slime is added as you finish each goal. Every {total}th Moss stamp is {slime} Slime, and stamps never reset. Days off cost you nothing.": "目標を達成するたびにスライムが加わります。コケのスタンプは{total}個ごとにスライム{slime}で、スタンプは消えません。休んでも何も失いません。",
+ "Sign in to collect the Slime and keep your stamps. Without an account this only counts on this device.": "ログインすると、スライムを受け取りスタンプを残せます。アカウントなしでは、この端末だけの記録です。",
+ "Moss stamp {n}: {slime} Slime!": "コケのスタンプ{n}個目：スライム{slime}！",
+ "Moss stamp: {n} more to the next reward": "コケのスタンプ：次のごほうびまであと{n}個",
+ "Sign in to collect the Slime and keep your stamps.": "ログインすると、スライムを受け取りスタンプを残せます。"
 }

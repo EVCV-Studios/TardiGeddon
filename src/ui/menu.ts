@@ -22,6 +22,7 @@ import { renderDashboard } from './dashboard';
 import { account, wearHat, wearSkin } from '../account/session';
 import type { HubTab } from './hub';
 import { tutorialSeen } from './learn';
+import { mountToday } from './today';
 import { schoolToday } from './lessons';
 import { myMaps } from './myMaps';
 import { lang, t } from '../i18n/i18n';
@@ -170,6 +171,7 @@ export function buildLobby(
             <button class="big-btn secondary setup-btn phone-only">${t('Match setup')}</button>
           </div>
         </div>
+        <div class="today-card"></div>
         <div class="lobby-learn">
           <button class="hud-btn learn-btn">🎓 ${t('Tardi School')}</button>
           <button class="hud-btn practice-btn">🎯 ${t('Practice')}</button>
@@ -552,6 +554,7 @@ export function buildLobby(
     showSchool();
   };
   showSchool();
+  mountToday(root.querySelector<HTMLDivElement>('.today-card')!);
   root.querySelector<HTMLButtonElement>('.controls-btn')!.onclick = () => go('settings');
   root.querySelector<HTMLButtonElement>('.practice-btn')!.onclick = onPractice;
   root.querySelector<HTMLButtonElement>('.challenge-btn')!.onclick = onChallenge;

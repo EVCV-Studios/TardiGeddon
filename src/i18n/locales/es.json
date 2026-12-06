@@ -1803,5 +1803,21 @@
  "{n} / {total} XP": "{n} / {total} XP",
  "{n} XP to level {level}": "{n} XP para el nivel {level}",
  "{slime} Slime for the levels so far. Spend it in the Shop.": "{slime} de Baba por los niveles hasta ahora. Gástala en la Tienda.",
- "⬆️ Level {n}!": "⬆️ ¡Nivel {n}!"
+ "⬆️ Level {n}!": "⬆️ ¡Nivel {n}!",
+ "Finish a match": "Terminar una partida",
+ "Finish 2 matches": "Terminar 2 partidas",
+ "Win a match": "Ganar una partida",
+ "Pop 3 tardigrades": "Eliminar 3 tardígrados",
+ "Pop 6 tardigrades": "Eliminar 6 tardígrados",
+ "Play an online match": "Jugar una partida en línea",
+ "Play today’s daily challenge": "Jugar el desafío diario de hoy",
+ "Moss stamps: {n} of {total} towards the next reward": "Sellos de musgo: {n} de {total} para la próxima recompensa",
+ "Today": "Hoy",
+ "+{n} Slime": "+{n} de Baba",
+ "Carried over from an earlier day": "Pendiente de un día anterior",
+ "Slime is added as you finish each goal. Every {total}th Moss stamp is {slime} Slime, and stamps never reset. Days off cost you nothing.": "La Baba se añade al cumplir cada objetivo. Cada sello de musgo {total} da {slime} de Baba, y los sellos nunca se pierden. Descansar no te cuesta nada.",
+ "Sign in to collect the Slime and keep your stamps. Without an account this only counts on this device.": "Inicia sesión para recibir la Baba y conservar tus sellos. Sin cuenta, solo cuenta en este dispositivo.",
+ "Moss stamp {n}: {slime} Slime!": "¡Sello de musgo {n}: {slime} de Baba!",
+ "Moss stamp: {n} more to the next reward": "Sello de musgo: {n} más para la próxima recompensa",
+ "Sign in to collect the Slime and keep your stamps.": "Inicia sesión para recibir la Baba y conservar tus sellos."
 }

@@ -165,6 +165,7 @@ export class Hud {
   private gameOver = el('div', 'overlay hidden');
   /** What the match gave toward the player's level, for the results. */
   private progress: HTMLElement | null = null;
+  private goals: HTMLElement | null = null;
   /** Medals just earned. */
   private medals = el('div', 'medal-pops');
   private touch = el('div', 'touch-pad');
@@ -398,6 +399,7 @@ export class Hud {
     if (extra.stats && !s.race) box.append(statsTable(s, extra.stats));
     if (extra.medals?.length) box.append(medalList(s, extra.medals));
     if (this.progress) box.append(this.progress);
+    if (this.goals) box.append(this.goals);
     const tools = el('div', 'gameover-tools');
     if (extra.onBestOf3) {
       const three = el('button', 'hud-btn best-of-3', t('🏆 Best of 3'));
@@ -460,6 +462,15 @@ export class Hud {
     box.querySelector('.gameover-xp')?.remove();
     const anchor = box.querySelector('.gameover-tools') ?? box.querySelector('.gameover-go');
     box.insertBefore(this.progress, anchor);
+  }
+
+  /** What Today's goals and the Moss stamp gave (put in whether the results are up yet or not). */
+  showGoals(block: HTMLElement): void {
+    this.goals = block;
+    const box = this.gameOver.querySelector('.gameover-box');
+    if (!box) return;
+    box.querySelector('.gameover-goals')?.remove();
+    box.insertBefore(block, box.querySelector('.gameover-tools') ?? box.querySelector('.gameover-go'));
   }
 
   /** A medal just earned: a card under the clock, one at a time. */
