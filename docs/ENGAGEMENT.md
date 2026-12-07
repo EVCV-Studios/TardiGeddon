@@ -266,8 +266,8 @@ Small, positive, and never a penalty for missing them:
 - Moss stamps: one for each day a match is finished; every 7th pays 150 Slime. Never reset.
 - Pays Slime only (never coins), never sold. Signed out, goals count on the device with no payout.
 - Not built yet: the free daily swap, mastery, rotating mini game, weekend rule, friends board.
-- **Needs owner sign-off:** Terms 5.6, Privacy Policy and the store Data safety answers must
-  say the server now keeps per-day goal progress and a stamp count per account.
+- Legal pages updated and approved by the owner (Terms 5.6.5, Privacy, Cookie Policy, 1.4.1).
+  Old goal records are kept until the account is deleted.
 
 ### Stamps and mastery
 - **Moss stamps:** one stamp for each day you finish a match. Every 7th stamp

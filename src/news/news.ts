@@ -55,7 +55,7 @@ export const NEWS: NewsPost[] = [
         title: 'Today: daily goals and Moss stamps',
         body: [
           'A small Today card now sits in the lobby: three easy goals a day, the same for everyone.',
-          '- Finish a goal, get 20 Slime. Goals you miss carry over, so nothing is lost by staying away.',
+          '- Finish a goal, get 20 Slime. Signed in, unfinished goals stay open for a while (up to three from earlier days).',
           '- Finish a match on a day to collect a Moss stamp. Every 7th stamp pays 150 Slime. Stamps never reset.',
           '- Goals and stamps pay Slime only, never coins, and are never for sale. Sign in to keep them; without an account they just count on this device.',
         ],
@@ -64,7 +64,7 @@ export const NEWS: NewsPost[] = [
         title: 'Hoy: metas diarias y sellos de Musgo',
         body: [
           'Ahora hay una pequeña tarjeta Hoy en el salón: tres metas fáciles al día, iguales para todos.',
-          '- Cumple una meta y gana 20 de Baba. Las metas que no cumplas se acumulan, así que no pierdes nada por ausentarte.',
+          '- Cumple una meta y gana 20 de Baba. Con sesión iniciada, las metas sin cumplir siguen abiertas un tiempo (hasta tres de días anteriores).',
           '- Termina una partida en un día para conseguir un sello de Musgo. Cada 7.º sello da 150 de Baba. Los sellos nunca se reinician.',
           '- Las metas y los sellos dan solo Baba, nunca monedas, y no se venden. Inicia sesión para conservarlos; sin cuenta solo cuentan en este dispositivo.',
         ],
@@ -73,7 +73,7 @@ export const NEWS: NewsPost[] = [
         title: 'Hoje: metas diárias e selos de Musgo',
         body: [
           'Agora há um pequeno cartão Hoje no lobby: três metas fáceis por dia, iguais para todos.',
-          '- Cumpra uma meta e ganhe 20 de Gosma. As metas não cumpridas se acumulam, então você não perde nada por ficar longe.',
+          '- Cumpra uma meta e ganhe 20 de Gosma. Com a conta conectada, as metas não cumpridas ficam abertas por um tempo (até três de dias anteriores).',
           '- Termine uma partida em um dia para ganhar um selo de Musgo. Todo 7º selo dá 150 de Gosma. Os selos nunca são zerados.',
           '- Metas e selos dão só Gosma, nunca moedas, e não são vendidos. Entre na conta para guardá-los; sem conta, só contam neste dispositivo.',
         ],
@@ -82,7 +82,7 @@ export const NEWS: NewsPost[] = [
         title: 'Heute: Tagesziele und Moosstempel',
         body: [
           'In der Lobby gibt es jetzt eine kleine Heute-Karte: drei leichte Ziele pro Tag, für alle gleich.',
-          '- Erfülle ein Ziel und bekomme 20 Schleim. Verpasste Ziele bleiben offen, du verlierst also nichts, wenn du mal nicht spielst.',
+          '- Erfülle ein Ziel und bekomme 20 Schleim. Angemeldet bleiben unerfüllte Ziele eine Weile offen (bis zu drei von früheren Tagen).',
           '- Beende an einem Tag ein Match, um einen Moosstempel zu sammeln. Jeder 7. Stempel gibt 150 Schleim. Stempel werden nie zurückgesetzt.',
           '- Ziele und Stempel geben nur Schleim, nie Münzen, und sind nicht käuflich. Melde dich an, um sie zu behalten; ohne Konto zählen sie nur auf diesem Gerät.',
         ],
@@ -91,7 +91,7 @@ export const NEWS: NewsPost[] = [
         title: 'Aujourd’hui : objectifs du jour et tampons de mousse',
         body: [
           'Une petite carte Aujourd’hui apparaît dans le salon : trois objectifs faciles par jour, les mêmes pour tous.',
-          '- Atteins un objectif, gagne 20 de Slime. Les objectifs manqués restent ouverts : tu ne perds rien en t’absentant.',
+          '- Atteins un objectif, gagne 20 de Slime. Si tu es connecté, les objectifs non atteints restent ouverts un moment (jusqu’à trois des jours précédents).',
           '- Termine une partie un jour donné pour gagner un tampon de mousse. Chaque 7e tampon rapporte 150 de Slime. Les tampons ne sont jamais remis à zéro.',
           '- Objectifs et tampons ne donnent que de la Slime, jamais de pièces, et ne sont jamais en vente. Connecte-toi pour les garder ; sans compte, ils ne comptent que sur cet appareil.',
         ],
@@ -100,7 +100,7 @@ export const NEWS: NewsPost[] = [
         title: '今日：デイリー目標とコケのスタンプ',
         body: [
           'ロビーに小さな「今日」カードが登場。1日3つの簡単な目標で、全員同じ内容です。',
-          '- 目標を達成するとスライム20。達成できなかった目標は持ち越されるので、休んでも損はしません。',
+          '- 目標を達成するとスライム20。ログイン中は、未達成の目標がしばらく残ります（前の日の分は3つまで）。',
           '- その日に試合を1回終えるとコケのスタンプが1つ。7個目ごとにスライム150。スタンプはリセットされません。',
           '- 目標とスタンプで手に入るのはスライムだけで、コインは出ず、販売もしません。ログインすると記録が残り、未ログインではこの端末だけで数えます。',
         ],

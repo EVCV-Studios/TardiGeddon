@@ -2,7 +2,7 @@
 
 **Effective Date:** 3 November 2026
 **Last Modified:** 7 December 2026
-**Document Version:** v2.5
+**Document Version:** v2.6
 **Applies To:** https://tardigeddon.com, the TardiGeddon game (including https://tardigeddon.com/play), its online game server (server.tardigeddon.com), and any associated subdomains, applications, and services (together, the "Website" or "Services")
 
 ---
@@ -199,6 +199,8 @@ There is no way to exchange coins for Slime, so money can never buy a gameplay a
 5.6.3 Earning Slime by cheating, automated play, or exploiting bugs breaks these Terms (Section 4.1); we may remove Slime and items obtained that way.
 
 5.6.4 Player levels. While signed in, you also earn experience points (XP) for finishing and winning matches, popping tardigrades and playing the daily challenge (games against the computer count up to a daily limit). XP makes up your player level, from 1 to 50, which is shown on your Stats page and, in online games, next to your name. Your level never goes down, never expires and never unlocks a weapon or any advantage in play. Each level pays Slime, and levels 10, 20, 30, 40 and 50 also pay a few free coins (400 in all), each only once and only to an account with a confirmed email address. Free coins have no cash value, cannot be bought or sold, and are used only on cosmetic items like any other coins. Players who had played before levels began start at the level their past matches add up to. Section 5.6.3 applies to XP and levels too.
+
+5.6.5 Daily goals and Moss stamps. While signed in, you are given up to three small goals for a day on which you open or play the game. Finishing a goal pays Slime. Unfinished goals from earlier days stay open, up to three of them in addition to the day's goals; older ones no longer count. You also collect one Moss stamp for each day on which you finish a match against the computer, an online match or a daily challenge, and every seventh stamp pays extra Slime. Your stamp count is never reset. Days are counted in UTC. The goals and the amounts are shown in the game. Goals and stamps pay Slime only, never coins, cannot be bought, and no purchase is needed. Section 5.6.3 applies to them too, and we may change the goals and amounts (Section 5.5.2). If you are not signed in, the game counts them on your device only and pays nothing.
 
 ### 5.7 App Stores
 
