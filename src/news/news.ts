@@ -800,6 +800,454 @@ export const NEWS: NewsPost[] = [
     },
   },
   {
+    id: '2026-12-07-share-shot',
+    date: '2027-02-01',
+    kind: 'coming',
+    stage: 'next',
+    text: {
+      en: {
+        title: 'Share your best shot',
+        body: [
+          'Watch the best shot of your match again, and save it as a short clip to show friends.',
+          '- No names or personal details in the clip.',
+          '- Nothing to sign up for.',
+        ],
+      },
+      es: {
+        title: 'Comparte tu mejor disparo',
+        body: [
+          'Vuelve a ver el mejor disparo de tu partida y guárdalo como un clip corto para enseñárselo a tus amigos.',
+          '- Sin nombres ni datos personales en el clip.',
+          '- Sin tener que registrarte.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Compartilhe seu melhor tiro',
+        body: [
+          'Reveja o melhor tiro da sua partida e salve como um clipe curto para mostrar aos amigos.',
+          '- Sem nomes nem dados pessoais no clipe.',
+          '- Sem precisar se cadastrar.',
+        ],
+      },
+      de: {
+        title: 'Teile deinen besten Schuss',
+        body: [
+          'Sieh dir den besten Schuss deines Spiels noch einmal an und speichere ihn als kurzen Clip für deine Freunde.',
+          '- Keine Namen oder persönlichen Angaben im Clip.',
+          '- Keine Anmeldung nötig.',
+        ],
+      },
+      fr: {
+        title: 'Partage ton meilleur tir',
+        body: [
+          'Revois le meilleur tir de ta partie et enregistre-le en court clip pour le montrer à tes amis.',
+          '- Aucun nom ni donnée personnelle dans le clip.',
+          '- Pas besoin de créer un compte.',
+        ],
+      },
+      ja: {
+        title: 'ベストショットを共有',
+        body: [
+          '試合のベストショットをもう一度見て、短いクリップとして保存し、友だちに見せられます。',
+          '- クリップに名前や個人情報は入りません。',
+          '- 登録は不要です。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-07-weekend-rule',
+    date: '2027-03-15',
+    kind: 'coming',
+    stage: 'next',
+    text: {
+      en: {
+        title: 'Weekend rule',
+        body: [
+          'A silly rule for quick play every weekend, like low gravity or all bats.',
+          '- It comes back every week.',
+          '- Normal matches stay exactly as they are.',
+        ],
+      },
+      es: {
+        title: 'Regla del fin de semana',
+        body: [
+          'Una regla absurda para partidas rápidas cada fin de semana, como poca gravedad o todo murciélagos.',
+          '- Vuelve cada semana.',
+          '- Las partidas normales siguen igual.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Regra do fim de semana',
+        body: [
+          'Uma regra divertida para partidas rápidas todo fim de semana, como gravidade baixa ou só morcegos.',
+          '- Ela volta toda semana.',
+          '- As partidas normais continuam como são.',
+        ],
+      },
+      de: {
+        title: 'Wochenendregel',
+        body: [
+          'Jedes Wochenende eine alberne Regel für Schnellspiele, etwa wenig Schwerkraft oder nur Fledermäuse.',
+          '- Sie kommt jede Woche wieder.',
+          '- Normale Spiele bleiben wie sie sind.',
+        ],
+      },
+      fr: {
+        title: 'Règle du week-end',
+        body: [
+          'Chaque week-end, une règle folle pour les parties rapides, comme la faible gravité ou rien que des chauves-souris.',
+          '- Elle revient chaque semaine.',
+          '- Les parties normales ne changent pas.',
+        ],
+      },
+      ja: {
+        title: '週末ルール',
+        body: [
+          '毎週末、低重力やコウモリだけなど、おかしなルールのクイックプレイ。',
+          '- 毎週くり返します。',
+          '- ふだんの試合はそのままです。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-07-try-on',
+    date: '2027-04-01',
+    kind: 'coming',
+    stage: 'next',
+    text: {
+      en: {
+        title: 'Try on and wish list',
+        body: [
+          'Try any look on your own tardigrade before you decide, and pin the one you want most.',
+          '- No pop-ups, no pressure.',
+          '- Your wish shows how close you are.',
+        ],
+      },
+      es: {
+        title: 'Pruébatelo y lista de deseos',
+        body: [
+          'Prueba cualquier look en tu tardígrado antes de decidir y fija el que más quieras.',
+          '- Sin ventanas emergentes ni presión.',
+          '- Tu deseo muestra cuánto te falta.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Experimente e lista de desejos',
+        body: [
+          'Experimente qualquer visual no seu tardígrado antes de decidir e fixe o que você mais quer.',
+          '- Sem pop-ups e sem pressão.',
+          '- Seu desejo mostra quanto falta.',
+        ],
+      },
+      de: {
+        title: 'Anprobieren und Wunschliste',
+        body: [
+          'Probiere jedes Aussehen an deinem Bärtierchen aus, bevor du dich entscheidest, und merke dir deinen Favoriten.',
+          '- Keine Pop-ups, kein Druck.',
+          '- Dein Wunsch zeigt, wie nah du dran bist.',
+        ],
+      },
+      fr: {
+        title: 'Essayer et liste d’envies',
+        body: [
+          'Essaie n’importe quel look sur ton tardigrade avant de te décider, et épingle celui que tu veux le plus.',
+          '- Pas de fenêtres, pas de pression.',
+          '- Ton souhait montre où tu en es.',
+        ],
+      },
+      ja: {
+        title: '試着とほしいものリスト',
+        body: [
+          '決める前に、どんな見た目も自分のクマムシで試せます。いちばんほしいものを1つ固定できます。',
+          '- ポップアップも、急かしもありません。',
+          '- あとどれくらいかが見えます。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-07-journal',
+    date: '2027-06-01',
+    kind: 'coming',
+    stage: 'later',
+    text: {
+      en: {
+        title: 'Tardi journal',
+        body: [
+          'A book of every weapon, medal, hat and map you have found, with blank pages for what is left.',
+          '- Little hints for how to find each one.',
+          '- Collect at your own pace.',
+        ],
+      },
+      es: {
+        title: 'Diario tardi',
+        body: [
+          'Un libro con cada arma, medalla, sombrero y mapa que has encontrado, con páginas en blanco para lo que falta.',
+          '- Pequeñas pistas para encontrar cada uno.',
+          '- Colecciona a tu ritmo.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Diário tardi',
+        body: [
+          'Um livro com cada arma, medalha, chapéu e mapa que você encontrou, com páginas em branco para o que falta.',
+          '- Dicas para achar cada um.',
+          '- Colecione no seu ritmo.',
+        ],
+      },
+      de: {
+        title: 'Tardi-Tagebuch',
+        body: [
+          'Ein Buch mit jeder Waffe, Medaille, Mütze und Karte, die du gefunden hast, mit leeren Seiten für den Rest.',
+          '- Kleine Hinweise, wie du jedes findest.',
+          '- Sammle in deinem Tempo.',
+        ],
+      },
+      fr: {
+        title: 'Journal tardi',
+        body: [
+          'Un livre avec chaque arme, médaille, chapeau et carte que tu as trouvés, et des pages vides pour la suite.',
+          '- De petits indices pour trouver chacun.',
+          '- Collectionne à ton rythme.',
+        ],
+      },
+      ja: {
+        title: 'クマムシ日記',
+        body: [
+          '見つけた武器・メダル・帽子・マップを集めた本。まだのものは白紙のページです。',
+          '- 見つけ方のヒントつき。',
+          '- 自分のペースで集められます。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-07-friends-board',
+    date: '2027-09-01',
+    kind: 'coming',
+    stage: 'later',
+    text: {
+      en: {
+        title: 'Friends board',
+        body: [
+          'See how your friends did in the daily challenges, and your record against each of them.',
+          '- Only people you have added.',
+          '- Friendly, never shaming.',
+        ],
+      },
+      es: {
+        title: 'Tablón de amigos',
+        body: [
+          'Mira cómo les fue a tus amigos en los desafíos diarios y tu récord contra cada uno.',
+          '- Solo gente que has añadido.',
+          '- Amistoso, sin humillar.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Placar de amigos',
+        body: [
+          'Veja como seus amigos foram nos desafios diários e o seu histórico contra cada um.',
+          '- Só quem você adicionou.',
+          '- Amigável, sem constranger.',
+        ],
+      },
+      de: {
+        title: 'Freundestafel',
+        body: [
+          'Sieh, wie deine Freunde bei den Tagesaufgaben abgeschnitten haben, und deine Bilanz gegen jeden.',
+          '- Nur Leute, die du hinzugefügt hast.',
+          '- Freundlich, nie beschämend.',
+        ],
+      },
+      fr: {
+        title: 'Tableau des amis',
+        body: [
+          'Vois comment tes amis ont fait aux défis du jour, et ton bilan face à chacun.',
+          '- Seulement les amis que tu as ajoutés.',
+          '- Amical, jamais humiliant.',
+        ],
+      },
+      ja: {
+        title: 'フレンドボード',
+        body: [
+          'デイリーチャレンジの友だちの結果と、それぞれとの対戦成績が見られます。',
+          '- 追加した人だけ。',
+          '- なかよく、はじをかかせません。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-07-trick-shots',
+    date: '2027-10-01',
+    kind: 'coming',
+    stage: 'later',
+    text: {
+      en: {
+        title: 'Trick shot ladder',
+        body: [
+          'Puzzles where one clever shot clears the board, getting trickier as you climb.',
+          '- Short and quick to try again.',
+          '- Checked the same way as the daily challenges.',
+        ],
+      },
+      es: {
+        title: 'Escalera de tiros magistrales',
+        body: [
+          'Puzles en los que un disparo ingenioso despeja el tablero, cada vez más difíciles.',
+          '- Cortos y rápidos de repetir.',
+          '- Se comprueban igual que los desafíos diarios.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Escada de tiros especiais',
+        body: [
+          'Quebra-cabeças em que um tiro esperto limpa o cenário, cada vez mais difíceis.',
+          '- Curtos e rápidos de repetir.',
+          '- Conferidos como os desafios diários.',
+        ],
+      },
+      de: {
+        title: 'Trickschuss-Leiter',
+        body: [
+          'Rätsel, bei denen ein cleverer Schuss alles löst, immer kniffliger.',
+          '- Kurz und schnell noch einmal versucht.',
+          '- Geprüft wie die Tagesaufgaben.',
+        ],
+      },
+      fr: {
+        title: 'Échelle des tirs d’adresse',
+        body: [
+          'Des énigmes où un seul tir malin règle tout, de plus en plus difficiles.',
+          '- Courtes et faciles à recommencer.',
+          '- Vérifiées comme les défis du jour.',
+        ],
+      },
+      ja: {
+        title: 'トリックショット・ラダー',
+        body: [
+          'うまい一発で全部倒すパズル。上るほどむずかしくなります。',
+          '- 短くて、すぐやり直せます。',
+          '- デイリーチャレンジと同じ方法でチェックします。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-07-couch-tournament',
+    date: '2027-11-01',
+    kind: 'coming',
+    stage: 'later',
+    text: {
+      en: {
+        title: 'Couch tournament',
+        body: [
+          'A bracket for friends passing one device around, with a winner at the end.',
+          '- Two to eight players.',
+          '- No accounts needed.',
+        ],
+      },
+      es: {
+        title: 'Torneo en el sofá',
+        body: [
+          'Un cuadro de torneo para amigos que se pasan un dispositivo, con un ganador al final.',
+          '- De dos a ocho jugadores.',
+          '- Sin cuentas.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Torneio no sofá',
+        body: [
+          'Uma chave de torneio para amigos que passam um aparelho de mão em mão, com um vencedor no fim.',
+          '- De dois a oito jogadores.',
+          '- Sem contas.',
+        ],
+      },
+      de: {
+        title: 'Sofa-Turnier',
+        body: [
+          'Ein Turnierbaum für Freunde an einem Gerät, mit einem Sieger am Ende.',
+          '- Zwei bis acht Spieler.',
+          '- Keine Konten nötig.',
+        ],
+      },
+      fr: {
+        title: 'Tournoi sur le canapé',
+        body: [
+          'Un tableau de tournoi pour des amis qui se passent un appareil, avec un vainqueur à la fin.',
+          '- De deux à huit joueurs.',
+          '- Pas besoin de compte.',
+        ],
+      },
+      ja: {
+        title: 'ソファ・トーナメント',
+        body: [
+          '1台を回して遊ぶ友だち向けのトーナメント表。最後に優勝者が決まります。',
+          '- 2〜8人。',
+          '- アカウントは不要です。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-07-boss-co-op',
+    date: '2028-01-01',
+    kind: 'coming',
+    stage: 'later',
+    text: {
+      en: {
+        title: 'Co-op boss',
+        body: [
+          'Team up with friends against one giant boss.',
+          '- Win or lose together.',
+          '- Needs its own design first.',
+        ],
+      },
+      es: {
+        title: 'Jefe cooperativo',
+        body: [
+          'Únete a tus amigos contra un jefe gigante.',
+          '- Ganan o pierden juntos.',
+          '- Primero necesita su propio diseño.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Chefão cooperativo',
+        body: [
+          'Junte-se aos amigos contra um chefão gigante.',
+          '- Vocês vencem ou perdem juntos.',
+          '- Precisa primeiro de um design próprio.',
+        ],
+      },
+      de: {
+        title: 'Koop-Boss',
+        body: [
+          'Tu dich mit Freunden gegen einen riesigen Boss zusammen.',
+          '- Ihr gewinnt oder verliert gemeinsam.',
+          '- Braucht zuerst ein eigenes Design.',
+        ],
+      },
+      fr: {
+        title: 'Boss en coop',
+        body: [
+          'Allie-toi à tes amis contre un boss géant.',
+          '- Vous gagnez ou perdez ensemble.',
+          '- Demande d’abord sa propre conception.',
+        ],
+      },
+      ja: {
+        title: '協力ボス戦',
+        body: [
+          '友だちと力を合わせて、巨大ボスに挑みます。',
+          '- 勝つのも負けるのもみんな一緒。',
+          '- まず専用の設計が必要です。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-03-rope-ghost-phone-portrait',
     date: '2026-12-03',
     kind: 'update',
