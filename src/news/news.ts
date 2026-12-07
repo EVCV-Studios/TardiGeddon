@@ -46,6 +46,55 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-07-older-phones',
+    date: '2026-12-07',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'Fix for older phones',
+        body: [
+          '- Matches against the computer, lessons and challenges could fail on some older iPhones and Android phones. They now work.',
+          '- If a match still misbehaves on your phone, tell us in the Roadmap ideas box.',
+        ],
+      },
+      es: {
+        title: 'Arreglo para móviles antiguos',
+        body: [
+          '- Las partidas contra el ordenador, las lecciones y los desafíos podían fallar en algunos iPhone y móviles Android antiguos. Ya funcionan.',
+          '- Si una partida sigue fallando en tu móvil, cuéntanoslo en el buzón de ideas de la Hoja de ruta.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Correção para celulares antigos',
+        body: [
+          '- Partidas contra o computador, lições e desafios podiam falhar em alguns iPhones e celulares Android mais antigos. Agora funcionam.',
+          '- Se uma partida ainda der problema no seu celular, conte para nós na caixa de ideias do Roteiro.',
+        ],
+      },
+      de: {
+        title: 'Korrektur für ältere Handys',
+        body: [
+          '- Spiele gegen den Computer, Lektionen und Herausforderungen konnten auf manchen älteren iPhones und Android-Handys scheitern. Jetzt funktionieren sie.',
+          '- Wenn ein Spiel auf deinem Handy trotzdem Probleme macht, sag es uns im Ideenkasten der Roadmap.',
+        ],
+      },
+      fr: {
+        title: 'Correctif pour les anciens téléphones',
+        body: [
+          '- Les parties contre l’ordinateur, les leçons et les défis pouvaient échouer sur certains anciens iPhone et téléphones Android. Ils fonctionnent maintenant.',
+          '- Si une partie pose encore problème sur ton téléphone, dis-le-nous dans la boîte à idées de la Feuille de route.',
+        ],
+      },
+      ja: {
+        title: '古いスマホの不具合を修正',
+        body: [
+          '- 一部の古いiPhoneやAndroidで、コンピューター戦・レッスン・チャレンジが動かないことがありました。直りました。',
+          '- まだ不具合がある場合は、ロードマップのアイデア箱で教えてください。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-07-player-levels-update',
     date: '2026-12-07',
     kind: 'update',
