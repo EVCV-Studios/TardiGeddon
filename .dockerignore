@@ -1,6 +1,11 @@
-node_modules
-dist
-test-results
-playwright-report
-*.tmp.mjs
-.git
+# The server image needs only what the Dockerfile copies, so everything else
+# stays out of what "fly deploy" uploads. A new COPY in the Dockerfile needs a
+# matching "!" line here.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!src
+!server
+**/node_modules
+**/*.tmp.mjs
