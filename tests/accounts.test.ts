@@ -15,6 +15,7 @@ import type { CreatorReport, GiftSent, SalesReport } from '../src/account/sessio
 import { wearableTeam } from '../server/room';
 import { canWearHat, promoFor, PROMOS, prizeLook, SHOP_ITEMS } from '../src/shop/catalog';
 import { PRIZE_GRANT_MAX } from '../src/shop/prizeRules';
+import { GOAL_SLIME } from '../src/shop/goals';
 import { CHALLENGE_XP, CPU_XP_PER_DAY, LEVEL_SLIME, xpAt } from '../src/shop/levels';
 import { migrate, revokePurchase, unspentCoins } from '../server/store';
 import { earlyBirdRule, founderRule, grantEarlyBird, isEarlyBird, isFounder, signupNumber } from '../server/rewards';
@@ -480,7 +481,9 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     const { cookie, id } = await signUp('slime@example.com');
     // Online: 20 for playing, 30 for winning, 5 per pop (up to 8).
     await accounts.recordResults([{ userId: id, mode: 'online', won: true, popped: 3, damage: 0, selfDamage: 0, selfPopped: 0 }]);
-    expect((await me(cookie)).wallet.slime).toBe(65);
+    // (Today's goals pay on top, and which ones depends on the date.)
+    const goalSlime = async () => GOAL_SLIME * ((await accounts.db.query('SELECT 1 FROM player_goal WHERE user_id = $1 AND paid', [id])).rowCount ?? 0);
+    expect((await me(cookie)).wallet.slime).toBe(65 + (await goalSlime()));
     // CPU games pay less and stop at 200 a day.
     const r = (await (await post('/api/stats/match', { won: true, popped: 2 }, cookie)).json()) as { slime: number };
     expect(r.slime).toBe(29);
@@ -490,7 +493,7 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     const r2 = (await (await post('/api/stats/match', { won: true, popped: 2 }, cookie)).json()) as { slime: number };
     expect(r2.slime).toBe(10);
     // (200 XP reached on the way: level 2 pays its 50 Slime.)
-    expect((await me(cookie)).wallet.slime).toBe(65 + 29 + 10 + LEVEL_SLIME);
+    expect((await me(cookie)).wallet.slime).toBe(65 + 29 + 10 + LEVEL_SLIME + (await goalSlime()));
     // Spend it: 600 for the Pollen Pinball.
     expect((await post('/api/shop/unlock', { item: 'weapon:pinball' }, cookie)).status).toBe(402);
     await accounts.db.query('UPDATE wallet SET slime = 700 WHERE user_id = $1', [id]);

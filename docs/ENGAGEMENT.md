@@ -267,7 +267,7 @@ Small, positive, and never a penalty for missing them:
 - Pays Slime only (never coins), never sold. Signed out, goals count on the device with no payout.
 - Not built yet: the free daily swap, mastery, rotating mini game, weekend rule, friends board.
 - Legal pages updated and approved by the owner (Terms 5.6.5, Privacy, Cookie Policy, 1.4.1).
-  Old goal records are kept until the account is deleted.
+  Goal records are deleted after 30 days (`purgeGoals`); the stamp count stays.
 
 ### Stamps and mastery
 - **Moss stamps:** one stamp for each day you finish a match. Every 7th stamp
