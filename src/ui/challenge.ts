@@ -8,6 +8,7 @@ import { TICK_RATE } from '../sim/types';
 import { account, challengeBoard, submitChallenge, type BoardRow } from '../account/session';
 import { t } from '../i18n/i18n';
 import { tk } from '../i18n/tk';
+import { shareWords } from './shareWords';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -40,6 +41,15 @@ export function challengeBlurb(kind: ChallengeKind): string {
 export function resultText(kind: ChallengeKind, value: number, ticks: number): string {
   if (kind === 'rope') return value < 0 ? t('No finish') : t('{s}s', { s: (value / TICK_RATE).toFixed(2) });
   return t('{n} / {total} targets in {s}s', { n: value, total: TARGET_COUNT, s: (ticks / TICK_RATE).toFixed(1) });
+}
+
+/**
+ * A result to share that gives nothing away: how it went, not the map or the
+ * route. Targets show as a row of squares.
+ */
+export function challengeShareText(kind: ChallengeKind, day: string, result: { value: number; ticks: number }): string {
+  const row = kind === 'targets' ? `${'🟩'.repeat(Math.max(0, result.value))}${'⬜'.repeat(Math.max(0, TARGET_COUNT - result.value))}\n` : '';
+  return `TardiGeddon · ${challengeTitle(kind)} · ${day}\n${row}${resultText(kind, result.value, result.ticks)}\nhttps://tardigeddon.com/play/`;
 }
 
 /** A leaderboard list. */
@@ -111,6 +121,18 @@ export function showChallengeResult(
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-label', t('Challenge result'));
   box.append(el('h1', 'title-small', challengeTitle(kind)), el('p', 'challenge-result', resultText(kind, result.value, result.ticks)));
+  const share = el('button', 'hud-btn challenge-share', t('📤 Share'));
+  const shared = el('span', 'gameover-note');
+  shared.setAttribute('role', 'status');
+  share.onclick = async () => {
+    share.disabled = true;
+    const what = await shareWords(challengeShareText(kind, day, result));
+    share.disabled = false;
+    shared.textContent = what === 'copied' ? t('Message copied.') : '';
+  };
+  const tools = el('div', 'gameover-tools');
+  tools.append(share, shared);
+  box.append(tools);
   const status = el('p', 'account-note');
   status.setAttribute('role', 'status');
   const boardBox = el('div', 'gameover-stats');
@@ -126,7 +148,8 @@ export function showChallengeResult(
     status.textContent = t('Checking your run…');
     submitChallenge(kind, day, packed, charge).then(
       (r) => {
-        status.textContent = r.me ? t('You’re number {rank} today!', { rank: r.me.rank }) : t('Sent.');
+        const said = r.me ? t('You’re number {rank} today!', { rank: r.me.rank }) : t('Sent.');
+        status.textContent = r.xp ? `${said} ${t('+{n} XP', { n: r.xp })}` : said;
         void showBoard();
       },
       (e: Error) => {

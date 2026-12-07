@@ -1,50 +1,22 @@
-// The tutorial: a practice match against a target dummy that just skips its
-// turns, with a coach card that walks a new player through the controls one
-// step at a time. Each step is ticked off by watching the game (the tardi
-// moved, a 'jump' event happened...), so it works with any key bindings and
-// with touch. Started from the lobby or Settings (main.ts: Match, kind 'tutorial').
+// Tardi School's lessons: a coach card that walks the player through each one
+// a step at a time, on the lesson's own map (lessonWorlds.ts) against target
+// dummies that never fight back. Each step is ticked off by watching the game
+// (the tardi moved, a 'jump' event happened...), so it works with any key
+// bindings and with touch. Started from the lobby or the Guide (main.ts:
+// Match, kind 'tutorial').
 
-import { PRACTICE_TARGETS, markTutorialSeen } from './learn';
+import { PRACTICE_TARGETS } from './learn';
+import { LESSONS, markLessonDone, noteLessonStarted, type LessonId } from './lessons';
 export { PRACTICE_TARGETS, choosePractice, tutorialSeen } from './learn';
 import { EMPTY_INPUT, type InputFrame, type SimEvent, type WorldState } from '../sim/types';
 import { AIM_MAX, activeTardi, type TeamConfig, type WorldConfig } from '../sim/world';
-import { hopTo, walkTo } from '../ai/cpu';
+import { walkTo } from '../ai/cpu';
 import { WEAPONS } from '../sim/weapons';
 import { presetScheme } from '../sim/schemes';
 import { actionFor, bindingText, controls, type Action } from '../input/controls';
 import { t } from '../i18n/i18n';
 import { usage } from '../usage/usage';
 import type { USAGE_TUTORIAL } from '../usage/catalog';
-
-
-/** The practice match: you against one dummy, no wind, mines, crates or barrels, and plenty of time. */
-export function tutorialWorld(player: TeamConfig): WorldConfig {
-  const dummy: TeamConfig = { name: 'Target Dummy', color: 0x9aa4ad, cpu: true, names: ['Dummy'], hat: 'beanie', skin: 'classic', aim: 'classic', fx: 'classic' };
-  return {
-    seed: 20241,
-    // The lessons start on your turn: the dummy's wander comes after.
-    firstTeam: 0,
-    teams: [{ ...player, cpu: false, names: player.names?.slice(0, 1) }, dummy],
-    scheme: {
-      ...presetScheme('standard'),
-      turnTime: 300,
-      retreatTime: 3,
-      tardisPerTeam: 1,
-      mines: 0,
-      drums: 0,
-      crateChance: 0,
-      windMax: 0,
-      roundTime: 60,
-      supers: 0,
-      weapons: undefined,
-      // The lessons are written for this map: always the classic islands, and no weather.
-      mapStyle: 'islands',
-      weather: false,
-      // Popped or drowned? Back you come, and the lesson carries on.
-      respawn: true,
-    },
-  };
-}
 
 
 /**
@@ -92,18 +64,17 @@ export const dummyPlayer = {
   },
 };
 
-/** How far the tutorial's dummy strays from where it started (so the lessons still find it). */
-const DUMMY_ROAM = 110;
+/** How far a lesson's dummy shuffles from where it was put (so the shots still work). */
+const DUMMY_ROAM = 8;
 
 /**
- * The tutorial's dummy: on its turn it has a look round, takes a short walk
- * or a hop or two (never far from where it started, never into the water),
- * then ends its turn. It never fights back. Works out its moves like the CPU
- * does, on a copy of the world.
+ * The lessons' dummies: on its turn one has a look round and a little shuffle
+ * (never off its ledge, never into the water), then ends its turn. They never
+ * fight back. Works out its moves like the CPU does, on a copy of the world.
  */
 export class TutorialDummy {
   private turn = -1;
-  private home: number | null = null;
+  private homes = new Map<number, { x: number; y: number }>();
   private frames: InputFrame[] = [];
 
   next(s: WorldState): InputFrame {
@@ -112,29 +83,31 @@ export class TutorialDummy {
     if (!me) return { ...EMPTY_INPUT, cmd: { t: 'skip' } };
     if (this.turn !== s.turn.turnNumber) {
       this.turn = s.turn.turnNumber;
-      this.home ??= me.x;
-      this.frames = this.plan(s, this.home);
+      if (!this.homes.has(me.id)) this.homes.set(me.id, { x: me.x, y: me.y });
+      this.frames = this.plan(s, this.homes.get(me.id)!);
     }
     return this.frames.shift() ?? { ...EMPTY_INPUT, cmd: { t: 'skip' } };
   }
 
-  private plan(s: WorldState, home: number): InputFrame[] {
+  private plan(s: WorldState, home: { x: number; y: number }): InputFrame[] {
     const wait = (n: number) => Array.from({ length: n }, () => EMPTY_INPUT);
-    // A look round first: the crosshair up, then down a little.
+    // A look round: the crosshair up, then down a little.
     const me = activeTardi(s)!;
     const look: InputFrame[] = [
-      ...wait(25),
-      { ...EMPTY_INPUT, cmd: { t: 'aim', facing: me.facing, aim: Math.round(AIM_MAX * 0.6) } },
-      ...wait(20),
-      { ...EMPTY_INPUT, cmd: { t: 'aim', facing: me.facing, aim: 0 } },
       ...wait(15),
+      { ...EMPTY_INPUT, cmd: { t: 'aim', facing: me.facing, aim: Math.round(AIM_MAX * 0.6) } },
+      ...wait(15),
+      { ...EMPTY_INPUT, cmd: { t: 'aim', facing: me.facing, aim: 0 } },
+      ...wait(10),
     ];
-    const moves = [walkTo(s, -1, 40), walkTo(s, 1, 40), hopTo(s, -1, 1), hopTo(s, 1, 1), hopTo(s, -1, 2), hopTo(s, 1, 2)].filter(
-      (m) => m && Math.abs(activeTardi(m.end)!.x - home) < DUMMY_ROAM && m.hurt === 0,
-    );
+    const moves = [walkTo(s, -1, 5), walkTo(s, 1, 5)].filter((m) => {
+      if (!m || m.hurt !== 0) return false;
+      const end = activeTardi(m.end)!;
+      return Math.abs(end.x - home.x) <= DUMMY_ROAM && Math.abs(end.y - home.y) <= 4;
+    });
     const move = moves[Math.floor(Math.random() * moves.length)];
-    // (The look round doesn't move it, so the walk plays out as worked out.)
-    return [...look, ...(move?.frames ?? []), ...wait(40)];
+    // (The look round doesn't move it, so the shuffle plays out as worked out.)
+    return [...look, ...(move?.frames ?? []), ...wait(25)];
   }
 }
 
@@ -148,9 +121,9 @@ export interface CoachView {
 }
 
 interface Step {
-  /** Its name in the anonymous play statistics (USAGE_TUTORIAL, in the same order), to see where players stop. */
-  id: (typeof USAGE_TUTORIAL)[number];
-  /** Wind to blow during this step (the practice match has none otherwise). */
+  /** In the first lesson: its name in the anonymous play statistics (USAGE_TUTORIAL), to see where players stop. */
+  id?: (typeof USAGE_TUTORIAL)[number];
+  /** Wind to blow during this step (the lessons are calm otherwise). */
   wind?: number;
   /** What to do, for touch and for keyboard/mouse. */
   text: (touch: boolean) => string;
@@ -168,7 +141,17 @@ function dragButton(): string {
   return free === undefined ? t('a free mouse button') : [t('the left mouse button'), t('the middle mouse button'), t('the right mouse button')][free];
 }
 
-const STEPS: Step[] = [
+const named = (w: keyof typeof WEAPONS) => `${WEAPONS[w].icon} ${t(WEAPONS[w].name)}`;
+
+const pick = (w: keyof typeof WEAPONS) => (touch: boolean) =>
+  touch ? t('Open your weapons (bottom right) and pick the {weapon}.', { weapon: named(w) }) : t('Open your weapons ({key}) and pick the {weapon}.', { weapon: named(w), key: keys('weapons') });
+
+const picked = (w: string) => (v: CoachView) => v.state.turn.weapon === w && !v.panelOpen;
+
+/** Dummies (by their place in the lesson's list) that have been popped. */
+const popped = (...which: number[]) => (v: CoachView) => which.every((i) => !v.state.tardis.find((x) => x.id === v.state.teams[1].tardiIds[i])?.alive);
+
+const FIRST: Step[] = [
   {
     id: 'walk',
     text: (touch) => (touch ? t('Hold ◀ or ▶ to walk.') : t('Walk with {left} and {right}.', { left: keys('left'), right: keys('right') })),
@@ -212,54 +195,120 @@ const STEPS: Step[] = [
   },
   {
     id: 'hit',
-    text: () => t('Now hit the target dummy! Point at it, and try different amounts of power. There’s no wind in practice.'),
-    done: (_v, c) => c.hitDummy,
+    text: () => t('Big shot time! Turn round: there’s a dummy on the post out in the sea. Blow it into the water!'),
+    done: popped(0),
   },
-
+  {
+    id: 'bank',
+    text: (touch) =>
+      touch
+        ? t('A dummy is hiding behind the wall on the right. Pick the {weapon}: it bounces. Lob it high over the wall and let the fuse do the rest.', { weapon: named('grenade') })
+        : t('A dummy is hiding behind the wall on the right. Pick the {weapon} ({key}): it bounces. Lob it high over the wall and let the fuse do the rest.', { weapon: named('grenade'), key: keys('weapons') }),
+    done: popped(1),
+  },
+  {
+    id: 'double',
+    text: (touch) =>
+      touch
+        ? t('Two dummies on the ledges! Pick the {weapon}. It fires straight, twice: point, tap FIRE, point again, tap FIRE.', { weapon: named('shotgun') })
+        : t('Two dummies on the ledges! Pick the {weapon}. It fires straight, twice: point, press {key}, point again, press {key}.', { weapon: named('shotgun'), key: keys('fire') }),
+    done: popped(2, 3),
+  },
   {
     id: 'strike',
-    text: (touch) => {
-      const weapon = `${WEAPONS.airstrike.icon} ${t(WEAPONS.airstrike.name)}`;
-      return touch
-        ? t('Some weapons need a spot. Open your weapons, pick the {weapon}, tap the map above the dummy, then FIRE. There’s no aiming, so the ▲▼ buttons hide.', { weapon })
-        : t('Some weapons need a spot. Open your weapons, pick the {weapon}, click the map above the dummy, then press {key}. There’s no aiming, so the ▲▼ buttons hide.', { weapon, key: keys('fire') });
-    },
-    done: (_v, c) => c.seen.has('strike'),
-  },
-  {
-    id: 'wind',
-    wind: WIND_STEP,
-    text: () =>
-      t('The wind is blowing now! The bar at the top of the screen shows it: “WIND ▶▶” means it blows to the right, and more arrows mean stronger. It pushes shots and rain. Pick the {weapon} and fire once to watch it drift.', {
-        weapon: `${WEAPONS.bazooka.icon} ${t(WEAPONS.bazooka.name)}`,
-      }),
-    done: (_v, c) => c.firedThisStep,
+    text: (touch) =>
+      touch
+        ? t('The big finish: a whole row on the far right. Pick the {weapon}, tap the middle of the row, then FIRE.', { weapon: named('airstrike') })
+        : t('The big finish: a whole row on the far right. Pick the {weapon}, click the middle of the row, then press {key}.', { weapon: named('airstrike'), key: keys('fire') }),
+    done: popped(4, 5, 6),
   },
 ];
+
+const WIND: Step[] = [
+  {
+    wind: WIND_STEP,
+    text: () => t('The wind is blowing now! The bar at the top of the screen shows it: “WIND ▶▶” means it blows to the right, and more arrows mean stronger. It pushes shots and rain. Pick the {weapon} and fire once to watch it drift.', { weapon: named('bazooka') }),
+    done: (_v, c) => c.firedThisStep,
+  },
+  {
+    wind: WIND_STEP,
+    text: () => t('Now hit the dummy in the open. Aim a little against the wind, or use less power. Your last shot stays drawn, so you can correct it.'),
+    done: popped(0),
+  },
+  { wind: WIND_STEP, text: pick('homing'), done: picked('homing') },
+  {
+    wind: WIND_STEP,
+    text: (touch) =>
+      touch
+        ? t('The wind can’t push it. Tap the dummy behind the tall wall to mark it as the target.')
+        : t('The wind can’t push it. Click the dummy behind the tall wall to mark it as the target.'),
+    done: (v) => v.state.turn.target !== null,
+  },
+  { wind: WIND_STEP, text: () => t('Now fire high over the wall, and watch it steer itself in. Missed? Try again with a different angle or power.'), done: popped(1) },
+];
+
+const CLUSTER: Step[] = [
+  { text: pick('cluster'), done: picked('cluster') },
+  {
+    text: (touch) =>
+      touch
+        ? t('The fuse says how long until it bursts. Tap the ⏱ button to change it.')
+        : t('The fuse says how long until it bursts. Press {key} for 2 seconds (the number keys set it), or click the ⏱ button.', { key: keys('fuse2') }),
+    done: (v, c) => v.state.turn.fuseSeconds !== c.startFuse,
+  },
+  {
+    text: () => t('Lob it over the low wall into the huddle. It bursts into little bomblets: pop all three dummies. Long fuse, it rolls further; short fuse, it can burst in the air.'),
+    done: popped(0, 1, 2),
+  },
+];
+
+const PUNCH: Step[] = [
+  {
+    text: (touch) =>
+      touch ? t('Some weapons only work up close. Hold ▶ and walk right up to the dummy by the right-hand edge.') : t('Some weapons only work up close. Walk with {right} right up to the dummy by the right-hand edge.', { right: keys('right') }),
+    done: (v) => {
+      const me = v.state.tardis.find((x) => x.team === 0);
+      const dummy = v.state.tardis.find((x) => x.id === v.state.teams[1].tardiIds[0]);
+      return !!me && !!dummy && (!dummy.alive || Math.abs(dummy.x - me.x) < PUNCH_REACH);
+    },
+  },
+  { text: pick('firepunch'), done: (v) => picked('firepunch')(v) || popped(0)(v) },
+  {
+    text: (touch) => (touch ? t('Face the dummy and tap FIRE. Pow!') : t('Face the dummy and press {key}. Pow!', { key: keys('fire') })),
+    done: popped(0),
+  },
+  { text: () => t('One more, all the way over on the left. Walk there (jump if you like), and punch it off the edge.'), done: popped(1) },
+];
+
+/** Close enough for the walk step: a Fire Punch lands from here. */
+const PUNCH_REACH = 24;
+
+export const LESSON_STEPS: Record<LessonId, Step[]> = { first: FIRST, wind: WIND, cluster: CLUSTER, punch: PUNCH };
 
 export class Coach {
   readonly root = document.createElement('div');
   private step = 0;
+  private steps: Step[];
   private lastHtml = '';
   /** Things that happened (for steps that can be done ahead of time). */
   seen = new Set<string>();
   firedBazooka = false;
   /** A bazooka shot since the current step began. */
   firedThisStep = false;
-  hitDummy = false;
-  /** Until when to say "Oops" (the player's tardigrade was popped or drowned, and comes back). */
-  private oopsUntil = 0;
   startX = 0;
   startAim = 0;
   startZoom = 1;
+  startFuse = 0;
   private finished = false;
   private started = false;
 
   constructor(
+    private lesson: LessonId,
     private touch: boolean,
     private hooks: { onMenu: () => void; onAgain: () => void },
   ) {
-    markTutorialSeen();
+    this.steps = LESSON_STEPS[lesson];
+    noteLessonStarted(lesson);
     this.root.className = 'coach';
     this.root.setAttribute('role', 'status');
   }
@@ -267,43 +316,35 @@ export class Coach {
   /** Call every frame, with the frame's events. */
   update(v: CoachView): void {
     if (this.finished) return;
-    const dummy = v.state.tardis.find((x) => x.team === 1);
     for (const e of v.events) {
       const mine = (id: number) => v.state.tardis.find((x) => x.id === id)?.team === 0;
-      if ((e.t === 'death' || e.t === 'drown') && mine(e.id)) this.oopsUntil = performance.now() + 5000;
-      if (e.t === 'jump' && mine(e.id)) this.seen.add('jump'); // (the dummy hops about too)
+      if (e.t === 'jump' && mine(e.id)) this.seen.add('jump'); // (dummies can move too)
       else if (e.t === 'fire' && e.weapon === 'bazooka') this.firedBazooka = this.firedThisStep = true;
-      else if (e.t === 'fire' && e.weapon === 'airstrike') this.seen.add('strike');
-      else if (e.t === 'damage' && dummy && e.id === dummy.id) this.hitDummy = true;
     }
     if (!this.started) {
       this.started = true;
       this.begin(v);
     }
 
-    while (this.step < STEPS.length && STEPS[this.step].done(v, this)) {
+    while (this.step < this.steps.length && this.steps[this.step].done(v, this)) {
       this.step++;
       this.begin(v);
     }
     if (v.state.turn.phase === 'gameover') {
-      this.end(this.step >= STEPS.length || v.state.turn.winner === 0);
+      // All the dummies popped (the lesson's done, however it was done), or it ran out of time.
+      this.end(this.step >= this.steps.length || v.state.turn.winner === 0);
       return;
     }
-    if (this.step >= STEPS.length) {
+    if (this.step >= this.steps.length) {
       this.end(true);
       return;
     }
-    // The wind step: blow while the player's turn lasts (each turn starts calm here).
-    // Only this tutorial's local world is touched, never an online match.
-    const wind = STEPS[this.step].wind;
+    // Windy steps: blow while the player's turn lasts (each turn starts calm here).
+    // Only this lesson's local world is touched, never an online match.
+    const wind = this.steps[this.step].wind;
     if (wind !== undefined && v.humanTurn) v.state.wind = wind;
-    const text =
-      performance.now() < this.oopsUntil
-        ? t('Oops! That one got you. Don’t worry: in the tutorial you come straight back. Carry on from where you were.')
-        : v.humanTurn
-          ? STEPS[this.step].text(this.touch)
-          : t('The dummy’s turn: it wanders about a bit, but never fights back. Yours is next!');
-    this.show(`<div class="coach-step">${t('Step {n} of {total}', { n: this.step + 1, total: STEPS.length })}</div><p class="coach-text"></p>`, text);
+    const text = v.humanTurn ? this.steps[this.step].text(this.touch) : t('The dummies’ turn: they have a look round, but never fight back. Yours is next!');
+    this.show(`<div class="coach-step">${t('Step {n} of {total}', { n: this.step + 1, total: this.steps.length })}</div><p class="coach-text"></p>`, text);
   }
 
   /** Remember where things were when a step started. */
@@ -312,8 +353,10 @@ export class Coach {
     this.startX = me?.x ?? 0;
     this.startAim = v.state.turn.aim;
     this.startZoom = v.camera.zoom;
+    this.startFuse = v.state.turn.fuseSeconds;
     this.firedThisStep = false;
-    if (this.step < STEPS.length) usage('tutorial', { step: STEPS[this.step].id });
+    const id = this.steps[this.step]?.id;
+    if (id) usage('tutorial', { step: id });
   }
 
   private show(html: string, text: string): void {
@@ -326,17 +369,23 @@ export class Coach {
 
   private end(won: boolean): void {
     this.finished = true;
-    if (this.step >= STEPS.length) usage('tutorial', { step: 'done' });
+    if (won) {
+      markLessonDone(this.lesson);
+      if (this.lesson === 'first') usage('tutorial', { step: 'done' });
+    }
     this.root.className = 'coach coach-end';
     this.root.innerHTML = '';
+    const lesson = LESSONS.find((l) => l.id === this.lesson)!;
     const h = document.createElement('h2');
     h.className = 'coach-title';
-    h.textContent = won ? t('🎉 You’re ready!') : t('Practice over');
+    h.textContent = !won ? t('Practice over') : this.lesson === 'first' ? t('🎉 You’re ready!') : `${lesson.icon} ${t('Lesson done!')}`;
     const p = document.createElement('p');
     p.className = 'coach-text';
-    p.textContent = won
-      ? t('That’s the basics. In a real match each team takes turns, the wind changes every turn, and you have 45 seconds a turn. Careful: your own blasts can hurt your own team, and you (friendly fire: you can turn it off in Match setup → Customise). Try 🎯 Practice for unlimited ammo, read the 📖 Guide for online play, and change any control in ⚙️ Settings.')
-      : t('Have another go: the tutorial starts again from the beginning.');
+    p.textContent = !won
+      ? t('Have another go: the lesson starts again from the beginning.')
+      : this.lesson === 'first'
+        ? t('That’s the basics. In a real match each team takes turns, the wind changes every turn, and you have 45 seconds a turn. Careful: your own blasts can hurt your own team. There are more short lessons in 🎓 Tardi School, starting with the wind.')
+        : t('Nicely done. The other lessons are in 🎓 Tardi School whenever you like, and 🎯 Practice has every weapon with unlimited ammo.');
     const row = document.createElement('div');
     row.className = 'coach-buttons';
     const menu = document.createElement('button');

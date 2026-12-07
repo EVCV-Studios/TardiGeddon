@@ -13,7 +13,7 @@ quick play goes (waits, rooms, rematches). The owner sees them on the
 |---|---|
 | Every event and every value it may carry | `src/usage/catalog.ts` |
 | The game's side (counting, sending, the off switch) | `src/usage/usage.ts` |
-| Where it counts | `src/usage/usage.ts` (opened, time on screen, errors), `src/main.ts` (loading times, Stripe's return), `src/ui/hub.ts` and the pickers (pages), `src/match.ts` (matches, shots, WebGL lost, desyncs), `src/audio/mixer.ts` (sound failing), `src/ui/tutorial.ts` (steps), `src/ui/menu.ts`, `looks.ts`, `hub.ts`, `shop.ts` (Get coins) |
+| Where it counts | `src/usage/usage.ts` (opened, time on screen, errors), `src/main.ts` (loading times, Stripe's return), `src/ui/hub.ts` and the pickers (pages), `src/match.ts` (matches, shots, WebGL lost, desyncs), `src/audio/mixer.ts` (sound failing), `src/ui/tutorial.ts` (steps), `src/ui/lessons.ts` (lessons), `src/ui/menu.ts`, `looks.ts`, `hub.ts`, `shop.ts` (Get coins) |
 | What the server counts itself | `server/main.ts` with `server/matchmaker.ts` and `server/room.ts`: quick-play waits and how they end, rooms made and joined, matches and rematches |
 | Poster QR codes and posted links (`tardigeddon.com/go/<name>`, names in `USAGE_LINKS`) | `server/links.ts`: counted by the server (not when the browser sends GPC or DNT, not bots), then phones go to their app store tagged with the name (Play: `referrer=utm_source=<name>`; App Store: `ct=<name>`, plus `pt=` once `APP_STORE_PROVIDER_TOKEN` in `src/apps.ts` is filled in), everything else to the website. The game can't send these counts itself. `site/public/_redirects` forwards `/go/*` to the server. Posters: `store/posters/` |
 | The server's side (checking, daily totals, deleting) | `server/usage.ts`, `POST /api/usage` in `server/accounts.ts` |
@@ -108,7 +108,8 @@ confirm this before launch.
 | `visit`, `seconds` | how long the game stayed on screen (bucket), and the seconds | game |
 | `page` | a menu page opened | game |
 | `match`, `result`, `playtime`, `weapon` | matches by mode and CPU level, how they end, time in them, shots per weapon | game |
-| `tutorial` | each tutorial step reached (`walk` … `wind`), and `done` | game |
+| `tutorial` | each step reached in the first lesson (`walk` … `strike`), and `done` | game |
+| `lesson` | a later Tardi School lesson (wind, cluster, punch) started or finished | game |
 | `coinstap` | which Get coins button: lobby banner, picture chip, menu tile, wallet chip, World picker card, Shop tab, a Shop item or bundle short of coins | game |
 | `coinspack` | the coin pack chosen (its checkout opened) | game |
 | `checkout` | the store (stripe, play, appstore) and the step: start, cancel, fail, pending, done. Stripe's done/cancel are counted when Stripe sends the player back | game |

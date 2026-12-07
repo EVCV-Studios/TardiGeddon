@@ -82,8 +82,9 @@ export function HowToPlay() {
             download and no account needed.
           </li>
           <li>
-            <strong>New here?</strong> Press 🎓 <em>New? Learn to play</em> in the lobby: a short tutorial walks you
-            through moving, aiming and firing. 🎯 <em>Practice</em> gives you targets to hit with unlimited ammo.
+            <strong>New here?</strong> Press 🎓 <em>New? Learn to play</em> in the lobby: a short first lesson walks you
+            through moving, aiming and firing, and 🎓 <em>Tardi School</em> has more short lessons. 🎯 <em>Practice</em> gives
+            you targets to hit with unlimited ammo.
           </li>
           <li>
             <strong>Press Play</strong> for a match against the computer, or <em>Play online</em> to play people. Change

@@ -47,7 +47,7 @@ describe('anonymous statistics: only what the catalogue allows', () => {
     for (const [e, spec] of Object.entries(USAGE_EVENTS)) {
       expect(e).toMatch(/^[a-z]+$/);
       for (const [k, values] of Object.entries(spec)) {
-        expect(['platform', 'device', 'lang', 'length', 'page', 'mode', 'skill', 'outcome', 'weapon', 'kind', 'where', 'step', 'from', 'pack', 'store', 'what', 'time', 'wait', 'end', 'action', 'to']).toContain(k);
+        expect(['platform', 'device', 'lang', 'length', 'page', 'mode', 'skill', 'outcome', 'weapon', 'kind', 'where', 'step', 'from', 'pack', 'store', 'what', 'time', 'wait', 'end', 'action', 'to', 'lesson']).toContain(k);
         expect(values === 'weapon' || Array.isArray(values)).toBe(true);
       }
     }

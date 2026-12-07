@@ -1,3 +1,4 @@
+import { carryOn } from './stats/series';
 import '@fontsource/luckiest-guy';
 import '@fontsource/nunito/600.css';
 import '@fontsource/nunito/800.css';
@@ -11,7 +12,8 @@ import { setUsagePlace, startUsage, usage, usageLoad } from './usage/usage';
 import { confirmEmail, finishStorePurchases, listenForAppSignIn, refreshAccount, saveInvite, confirmNews, unsubscribeNews } from './account/session';
 import { showHub, type Hub } from './ui/hub';
 import type { Match, MatchMode } from './match';
-import { choosePractice } from './ui/learn';
+import { choosePractice, tutorialSeen } from './ui/learn';
+import { chooseLesson, isLessonId, type LessonId } from './ui/lessons';
 import type { ChallengeKind } from './challenge/meta';
 import { chooseChallenge } from './ui/challenge';
 import { openReplays } from './ui/replays';
@@ -76,7 +78,7 @@ async function boot(): Promise<void> {
     current = null;
     onlineScreen = null;
     setUsagePlace('menu');
-    hub = showHub(ui, (setup) => start(setup), () => online(), () => tutorial(), () => choosePractice(ui, practice), () => chooseChallenge(ui, challenge), () => openReplays(ui, watch), () => void mapEditor());
+    hub = showHub(ui, (setup) => start(setup), () => online(), () => school(), () => choosePractice(ui, practice), () => chooseChallenge(ui, challenge), () => openReplays(ui, watch), () => void mapEditor());
   };
   /** Start a match, loading the game (renderer and all) the first time. */
   const play = async (mode: MatchMode, onMenu: () => void, onAgain: () => void): Promise<Match | null> => {
@@ -96,8 +98,11 @@ async function boot(): Promise<void> {
     usageLoad('match', pressed);
     return current;
   };
-  const start = (setup: MatchSetup) => void play({ kind: 'local', setup }, menu, () => start({ ...setup, seed: (Math.random() * 1e9) | 0 }));
-  const tutorial = () => void play({ kind: 'tutorial' }, menu, tutorial);
+  // A rematch: the same teams and rules on a new map; a best of three keeps its score until it's won.
+  const start = (setup: MatchSetup) => void play({ kind: 'local', setup }, menu, () => start({ ...setup, series: carryOn(setup.series), seed: (Math.random() * 1e9) | 0 }));
+  const lesson = (id: LessonId) => void play({ kind: 'tutorial', lesson: id }, menu, () => lesson(id));
+  // Never tried it: straight into the first lesson. After that, the lesson list.
+  const school = () => (tutorialSeen() ? chooseLesson(ui, lesson) : lesson('first'));
   const challenge = (kind: ChallengeKind) => void play({ kind: 'challenge', challenge: kind }, menu, () => challenge(kind));
   const watch = (replay: MatchReplay) => void play({ kind: 'replay', replay }, menu, () => watch(replay));
   const mapEditor = async () => {
@@ -170,7 +175,8 @@ async function boot(): Promise<void> {
     savePendingFriend(friend);
     if (!isNativeApp()) history.replaceState(null, '', location.pathname);
   }
-  if (auto === 'tutorial') tutorial();
+  const wanted = params.get('lesson');
+  if (auto === 'tutorial') lesson(isLessonId(wanted) ? wanted : 'first');
   else if (auto === 'practice') practice(params.get('endless') !== null);
   else if (auto === 'targets' || auto === 'rope') challenge(auto);
   else if (auto === 'replay') {

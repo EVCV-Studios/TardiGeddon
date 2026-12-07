@@ -2,7 +2,7 @@
 
 import { Application, Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 import type { SimEvent, Tardi, WorldState } from '../sim/types';
-import { aimVector, activeTardi, girderFits, predictPath, ropeTrace, TARDI_R } from '../sim/world';
+import { AIM_MAX, aimVector, activeTardi, girderFits, predictPath, ropeTrace, TARDI_R } from '../sim/world';
 import { isSolid } from '../sim/terrain/terrain';
 import { WEAPONS } from '../sim/weapons';
 import { TerrainView } from './terrainView';
@@ -14,6 +14,9 @@ import { arenaTheme, type ArenaTheme } from './arenas';
 import { WeatherView } from './weather';
 import { GroundWeather } from './groundWeather';
 import { bounds, spring1, springTo, type Vec } from './cameraMotion';
+import { ShotTrails, type Trail } from './trails';
+import { DRAG_CANCEL_PX, TouchAimView } from './touchAim';
+import { accessSettings } from '../ui/access';
 import { t } from '../i18n/i18n';
 import { tk } from '../i18n/tk';
 
@@ -88,6 +91,16 @@ export class GameRenderer {
   private roots = new Graphics();
   private entities = new Container();
   private projectiles = new Graphics();
+  /** Flight paths: this turn's shots, and the last shot of whoever is aiming. */
+  private trailLayer = new Graphics();
+  private shots = new ShotTrails();
+  /** A person at this screen has the turn: show their team's last shot and aiming help (set by the match). */
+  showLastShot = false;
+  readonly touchAim = new TouchAimView();
+  /** This is a touch screen (set by the match). */
+  touchScreen = false;
+  /** Where on the screen a finger or pointer is dragging to aim (set by the match). */
+  aimDrag: { x: number; y: number; fire: boolean; cancel: boolean } | null = null;
   private overlay = new Graphics();
   private fx = new Graphics();
   private waterBack = new Graphics();
@@ -153,6 +166,7 @@ export class GameRenderer {
       this.ground.root,
       this.markers,
       this.course,
+      this.trailLayer,
       this.objectLayer,
       this.entities,
       this.projectiles,
@@ -160,6 +174,8 @@ export class GameRenderer {
       this.overlay,
       this.weather.world,
       this.waterFront,
+      // Above the water, so the aiming tip is never hidden under it.
+      this.touchAim.root,
       this.floatLayer,
     );
     app.stage.addChild(this.world, this.weather.front);
@@ -201,6 +217,7 @@ export class GameRenderer {
 
   /** Record positions before a sim tick so frames can interpolate. */
   capturePrev(s: WorldState): void {
+    this.shots.record(s);
     for (const t of s.tardis) this.prev.set(t.id, { x: t.x, y: t.y });
     for (const p of s.projectiles) this.prev.set(p.id, { x: p.x, y: p.y });
     for (const o of s.objects) this.prev.set(o.id, { x: o.x, y: o.y });
@@ -232,6 +249,7 @@ export class GameRenderer {
   }
 
   handleEvents(events: SimEvent[]): void {
+    this.shots.events(events, this.state.waterY);
     for (const e of events) {
       switch (e.t) {
         case 'explosion':
@@ -664,6 +682,9 @@ export class GameRenderer {
       }
     }
 
+    this.drawTrails(s, alpha);
+    this.drawAimHelp(s, alpha);
+
     // Projectiles, plus countdown numbers over grenades and armed mines
     const pg = this.projectiles;
     pg.clear();
@@ -838,6 +859,14 @@ export class GameRenderer {
             ap.x + dx * len + nx * w, ap.y + dy * len + ny * w,
             ap.x + dx * len - nx * w, ap.y + dy * len - ny * w,
           ]).stroke({ width: 1.5, color: PALETTE.outline });
+          const before = this.showLastShot && s.scheme.aimGuide > 0 ? this.shots.lastPower(s.turn.teamIdx) : null;
+          if (before !== null) {
+            // A tick across the bar where the last throw let go.
+            const l = 14 + (before / 1000) * 60;
+            const half = 14;
+            ov.moveTo(ap.x + dx * l + nx * half, ap.y + dy * l + ny * half).lineTo(ap.x + dx * l - nx * half, ap.y + dy * l - ny * half).stroke({ width: 5, color: PALETTE.outline, cap: 'round' });
+            ov.moveTo(ap.x + dx * l + nx * half, ap.y + dy * l + ny * half).lineTo(ap.x + dx * l - nx * half, ap.y + dy * l - ny * half).stroke({ width: 2.5, color: 0xffffff, cap: 'round' });
+          }
           if (style.tail && Math.random() < dt * 40) {
             // Comet: sparks streaming back off the tip.
             this.particles.push({
@@ -868,6 +897,70 @@ export class GameRenderer {
   }
 
   /** The aim marker: a ring and cross hairs, or the style's heart / star, with an optional glow. */
+  /** Settings → Accessibility → Shot trails: all, only your last shot, or none. */
+  private drawTrails(s: WorldState, alpha: number): void {
+    const g = this.trailLayer;
+    g.clear();
+    const mode = accessSettings().trails;
+    if (mode === 'off') return;
+    if (mode === 'on') {
+      const flying = new Map(s.projectiles.map((p) => [p.id, p]));
+      for (const trail of this.shots.current) {
+        const p = flying.get(trail.id);
+        // A shot in the air reaches right up to where it's drawn; a landed one fades back.
+        const tip = p ? this.lerpPos(p.id, p.x, p.y, alpha) : trail.end;
+        drawTrail(g, trail, tip, p ? 1 : 0.75, shown(s.teams[trail.team]?.color ?? 0xffffff), this.shots.current.length <= 8);
+      }
+    }
+    // The last shot helps aiming, so a match with no shot-path guide (Pro) leaves it out.
+    const turn = s.turn;
+    if (!this.showLastShot || s.scheme.aimGuide <= 0 || (turn.phase !== 'start' && turn.phase !== 'aim') || s.projectiles.length) return;
+    const color = shown(s.teams[turn.teamIdx].color);
+    // Kept readable when the view is zoomed right out.
+    const big = 1 / Math.min(1, this.camera.zoom);
+    for (const trail of this.shots.lastShot(turn.teamIdx)) {
+      const pts = trail.end ? [...trail.points, trail.end] : trail.points;
+      for (let i = 1; i < pts.length; i++) dots(g, pts[i - 1].x, pts[i - 1].y, pts[i].x, pts[i].y, 9, 1.8 * big, color, 0.7);
+      for (let i = 2; i < pts.length; i += 2) g.circle(pts[i].x, pts[i].y, 2.2 * big).fill({ color, alpha: 0.7 });
+      const end = pts[pts.length - 1];
+      drawCross(g, end.x, end.y, 7 * big, PALETTE.outline, 0.7);
+      drawCross(g, end.x, end.y, 5 * big, 0xffffff, 0.9);
+    }
+  }
+
+  private drawAimHelp(s: WorldState, alpha: number): void {
+    const me = activeTardi(s);
+    const def = WEAPONS[s.turn.weapon];
+    const aims = def && (def.kind === 'charge' || def.kind === 'hitscan' || def.kind === 'rope' || !!this.aimDrag);
+    if (!this.showLastShot || !me || !aims || me.rope || s.turn.phase !== 'aim' || s.projectiles.length) {
+      this.touchAim.hide();
+      return;
+    }
+    const at = this.lerpPos(me.id, me.x, me.y, alpha);
+    const { dx, dy } = aimVector(me.facing, s.turn.aim);
+    const style = aimStyle(s.teams[me.team].aim);
+    this.touchAim.draw({
+      x: at.x,
+      y: at.y,
+      cx: at.x + dx * 46,
+      cy: at.y + dy * 46,
+      degrees: Math.round((s.turn.aim * 90) / AIM_MAX),
+      lastPower: def.kind === 'charge' && s.scheme.aimGuide > 0 ? this.shots.lastPower(s.turn.teamIdx) : null,
+      drag: this.aimDrag && this.screenToWorld(this.aimDrag.x, this.aimDrag.y),
+      touch: this.touchScreen,
+      charging: s.turn.charging,
+      zoom: this.camera.zoom,
+      time: this.time,
+      color: style.marker === 'team' ? shown(s.teams[me.team].color) : style.marker === 'rainbow' ? rainbowAt(this.time * 0.5) : style.marker,
+      laser: style.laser,
+      marker: (g, x, y, r) => this.drawMarker(g, x, y, r, style.marker === 'team' ? shown(s.teams[me.team].color) : style.marker === 'rainbow' ? rainbowAt(this.time * 0.5) : style.marker, style),
+      fire: !!this.aimDrag?.fire,
+      power: s.turn.charging ? s.turn.power : 0,
+      cancel: !!this.aimDrag?.cancel,
+      cancelPx: DRAG_CANCEL_PX,
+    });
+  }
+
   private drawMarker(ov: Graphics, x: number, y: number, r: number, color: number, style: AimStyle): void {
     if (style.glow !== undefined) ov.circle(x, y, r * 1.9).fill({ color: style.glow, alpha: 0.18 + 0.1 * Math.sin(this.time * 6) });
     if (style.shape) {
@@ -1729,6 +1822,27 @@ function dots(g: Graphics, x0: number, y0: number, x1: number, y1: number, gap: 
     g.circle(x0 + (x1 - x0) * f, y0 + (y1 - y0) * f, r);
   }
   if (n > 0) g.fill({ color, alpha });
+}
+
+/** A flight path: a pale yellow line with a dark edge, thinning and fading towards where it started. */
+/**
+ * A shot's trail, in the game's own look: a string of round dabs in the
+ * firing team's colour, each with the ink outline and a small white highlight,
+ * growing towards the shot. At most MAX_BEADS a trail, so a cluster stays cheap.
+ */
+const MAX_BEADS = 28;
+function drawTrail(g: Graphics, trail: Trail, tip: { x: number; y: number } | null, strength: number, color: number, detail: boolean): void {
+  const pts = tip ? [...trail.points, tip] : trail.points;
+  if (pts.length < 2) return;
+  const stride = Math.max(1, Math.ceil(pts.length / MAX_BEADS));
+  const last = pts.length - 1;
+  for (let i = last % stride; i <= last; i += stride) {
+    const k = i / last;
+    const r = 2 + 3 * k;
+    const a = (0.3 + 0.7 * k) * strength;
+    g.circle(pts[i].x, pts[i].y, r).fill({ color, alpha: a }).stroke({ width: 1.3, color: PALETTE.outline, alpha: a * 0.9 });
+    if (detail && r > 3) g.circle(pts[i].x - r * 0.3, pts[i].y - r * 0.3, r * 0.28).fill({ color: 0xffffff, alpha: a * 0.9 });
+  }
 }
 
 function drawCross(g: Graphics, x: number, y: number, r: number, color: number, alpha: number): void {

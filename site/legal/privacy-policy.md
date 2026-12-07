@@ -1,8 +1,8 @@
 # Privacy Policy
 
 **Effective Date:** 3 November 2026
-**Last Modified:** 1 December 2026
-**Document Version:** v2.17
+**Last Modified:** 7 December 2026
+**Document Version:** v2.18
 **Applies To:** https://tardigeddon.com, the TardiGeddon game (including https://tardigeddon.com/play), its online game server (server.tardigeddon.com), and any associated subdomains, applications, and services (together, the "Website" or "Services")
 
 ---
@@ -49,7 +49,7 @@ This Privacy Policy explains what information TardiGeddon uses, why, and the rig
 
 ### 2.0 Information Stored Only on Your Device
 
-2.0.1 The game saves the following in your browser's local storage on your own device, so that it remembers your choices: your team names, team colours, hats, and tardigrade names; the arena theme you chose; your chosen game style and custom rules; how many players you set up and whether each is a human or the computer; the computer's skill level; whether you have started the tutorial; your language and text size, sound settings, match music and sound pack; the players you have blocked in online play (the id our server gave them and the team name you saw); replays of the last few matches you played; the maps you saved in the map editor; and, if you have signed in, a list of the shop items your account owns, so they stay unlocked when you play offline.
+2.0.1 The game saves the following in your browser's local storage on your own device, so that it remembers your choices: your team names, team colours, hats, and tardigrade names; the arena theme you chose; your chosen game style and custom rules; how many players you set up and whether each is a human or the computer; the computer's skill level; whether you have started the tutorial and which Tardi School lessons you have done or been offered; which lobby tips you have been shown; your language and text size, sound settings, match music and sound pack; the players you have blocked in online play (the id our server gave them and the team name you saw); replays of the last few matches you played; the maps you saved in the map editor; and, if you have signed in, a list of the shop items your account owns, so they stay unlocked when you play offline.
 
 2.0.2 When you join an online room, the game also keeps the room code and a random rejoin token in your browser's session storage, so you can get back into your match if your connection drops. If you change your controls on the Settings page (which keys, mouse buttons and touch buttons do what), the game keeps them there too. This is deleted when you close the tab.
 
@@ -88,6 +88,7 @@ This Privacy Policy explains what information TardiGeddon uses, why, and the rig
 - contest prizes given to your account (Terms of Service, Section 5.14): which looks, and when, and whether your account has the 🏆 Launch Winner badge. If it has, other players in online games see the 🏆 badge beside your team;
 - if you send or claim gifts: for each gift, the item, its price in coins, the preset message chosen, when it was bought, claimed or taken back, the account that bought it and the account that claimed it, and the last four characters of its code. We keep the full code only in scrambled ("hashed") form, so it cannot be read back from our records;
 - your coin and Slime balances, and how much Slime you have earned from games against the computer today (for the daily limit);
+- your experience points (XP) and player level, which levels have paid their rewards, and how much XP you have earned from games against the computer today (for the daily limit). In online games, other players see your level beside your name;
 - your control settings, if you change them on the Settings page while signed in (which keys, mouse buttons and touch buttons do what), so they follow you to any device;
 - your game stats while signed in: online games and one-player games against the computer played and won, win streaks, how many tardigrades you have popped, the damage you have dealt, and your own goals (damage to, and pops of, your own team), and your quick-play rating (a number that goes up and down with your quick-play results, used to match you with players of a similar level). They are shown to you, not to other players.
 - your friends, if you add any while signed in: your friend code, the players you've asked or accepted, and when. Only players who have both accepted each other are friends. Your friends can see your player name, whether you're on the online screen, and the code of a private room you're in so they can join it; they can send you an invite to their room. There is no chat. You can remove a friend or cancel a request at any time, and deleting your account removes your friends list.
@@ -129,7 +130,7 @@ This Privacy Policy explains what information TardiGeddon uses, why, and the rig
 - which menu pages are opened;
 - which kinds of match are started, how long they last and how they end (won, lost, a draw, finished, or left early), with the computer player's skill level;
 - how many shots are fired with each weapon;
-- which steps of the "Learn to play" tutorial are reached;
+- which steps of the first "Learn to play" lesson are reached, and which later Tardi School lessons are started and finished;
 - buying coins: which "Get coins" button is tapped, which coin pack is chosen, and whether paying was started, cancelled, failed, is waiting on the store, or was completed, with the store used (Stripe, Google Play or the App Store). Never the price paid, your payment details or your account;
 - how long the game takes to load, from opening it to the menu and from pressing Play to the match starting, in bands (such as "1–2 seconds"), with the kind of device;
 - problems: that something went wrong, of which kind (a script error, the graphics or sound failing, or an online match falling out of step) and where (the menus, or the kind of match). Never the error's message or other details, which could contain names, and at most ten per visit.

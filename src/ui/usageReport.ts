@@ -3,7 +3,7 @@
 // apart. English only, like the rest of the Sales page.
 
 import { usageReport } from '../account/session';
-import { USAGE_COIN_TAPS, USAGE_DEVICES, USAGE_LENGTHS, USAGE_LINKS, USAGE_LINK_TO, USAGE_LOADS, USAGE_PLACES, USAGE_TUTORIAL, USAGE_WAITS, type UsageReport } from '../usage/catalog';
+import { USAGE_COIN_TAPS, USAGE_DEVICES, USAGE_LENGTHS, USAGE_LESSONS, USAGE_LINKS, USAGE_LINK_TO, USAGE_LOADS, USAGE_PLACES, USAGE_TUTORIAL, USAGE_WAITS, type UsageReport } from '../usage/catalog';
 import { COIN_PACKS, packTotal } from '../shop/catalog';
 import { formatNumber } from '../shop/catalog';
 import { CPU_SKILLS } from '../ai/skills';
@@ -67,7 +67,8 @@ const LANG_NAMES: Record<string, string> = { en: 'English', es: 'Spanish', 'pt-B
 
 const ERROR_NAMES: Record<string, string> = { error: 'Script error', promise: 'Unhandled promise', webgl: 'Graphics lost (WebGL)', audio: 'Sound failed', desync: 'Online out of step' };
 const PLACE_NAMES: Record<string, string> = { menu: 'Menus', ...MODE_NAMES, replay: 'Watching a replay', watch: 'Watching online' };
-const STEP_NAMES: Record<string, string> = { walk: '1 Walk', jump: '2 Jump', aim: '3 Aim', look: '4 Look around', weapons: '5 Open weapons', pick: '6 Pick the bazooka', fire: '7 Fire', hit: '8 Hit the dummy', strike: '9 Airstrike', wind: '10 Wind', done: '✓ Finished' };
+const LESSON_NAMES: Record<string, string> = { wind: 'Wind and homing', cluster: 'Clusters and fuses', punch: 'Up close' };
+const STEP_NAMES: Record<string, string> = { walk: '1 Walk', jump: '2 Jump', aim: '3 Aim', look: '4 Look around', weapons: '5 Open weapons', pick: '6 Pick the bazooka', fire: '7 Fire', hit: '8 Dummy in the sea', bank: '9 Grenade over the wall', double: '10 Shotgun pair', strike: '11 Airstrike', wind: 'Wind (before 1.2.0)', done: '✓ Finished' };
 const TAP_NAMES: Record<string, string> = { banner: 'Lobby banner', hero: 'Lobby picture chip', nav: 'Lobby menu tile', wallet: 'Wallet chip (top bar)', looks: 'World picker card', tab: 'Shop tab', item: 'Shop item (short of coins)', bundle: 'Shop bundle (short of coins)' };
 const STORE_NAMES: Record<string, string> = { stripe: 'Stripe', play: 'Google Play', appstore: 'App Store' };
 const END_NAMES: Record<string, string> = { matched: 'Matched', cpu: 'Chose the CPU', gaveup: 'Gave up', error: 'Error (server full)', disconnected: 'Disconnected' };
@@ -163,6 +164,12 @@ export function usageCards(ctx: HubContext, state: UsageState, days: number): HT
   // The tutorial: how many reach each step, as a share of those who start it.
   const steps = split('tutorial', 'step');
   const began = steps.get('walk') ?? 0;
+  const lessons = USAGE_LESSONS.map((id) => {
+    const at = split('lesson', 'step', (d) => d.get('lesson') === id);
+    const started = at.get('start') ?? 0;
+    const done = at.get('done') ?? 0;
+    return { label: LESSON_NAMES[id], value: started, text: `${formatNumber(started)} started · ${percent(done, started)} finished` };
+  });
 
   // Get coins, from the first tap to paying.
   const taps = sum('coinstap');
@@ -236,6 +243,8 @@ export function usageCards(ctx: HubContext, state: UsageState, days: number): HT
       'Learn to play: how far players get',
       bars(USAGE_TUTORIAL.map((k) => ({ label: STEP_NAMES[k] ?? k, value: steps.get(k) ?? 0, text: `${formatNumber(steps.get(k) ?? 0)} · ${percent(steps.get(k) ?? 0, began)}` })), 'Nobody has started the tutorial yet.', true),
       el('p', 'account-note', 'Each step as a share of players who began. A big drop between two steps is where new players give up.'),
+      el('h3', 'usage-sub', 'Tardi School: later lessons'),
+      bars(lessons, 'No later lessons started yet.'),
     ),
     card(
       '🪙 Get coins: from tap to paid',

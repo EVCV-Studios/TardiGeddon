@@ -9,6 +9,8 @@ import { EGGS } from '../eggs';
 import { foundEggs } from './eggs';
 import { WEAPONS } from '../sim/weapons';
 import { DEFAULT_SCHEME } from '../sim/types';
+import { SCHEME_PRESETS } from '../sim/schemes';
+import { styleIcon } from './styleCards';
 import type { HubContext } from './hub';
 import { t } from '../i18n/i18n';
 
@@ -74,13 +76,33 @@ export function onlineGuide(): HTMLElement {
   );
 }
 
-export function renderGuidePage(ctx: HubContext, onTutorial: () => void, onPractice: () => void): HTMLElement {
+/** Every game style, with its picture and blurb, and a match in it against the computer. */
+function waysToPlay(onTry: (style: string) => void): HTMLElement {
+  const c = el('section', 'card guide-card');
+  c.dataset.section = 'ways';
+  const grid = el('div', 'ways');
+  for (const p of SCHEME_PRESETS) {
+    const way = el('div', 'way');
+    way.dataset.style = p.id;
+    const head = el('div', 'way-head');
+    head.append(styleIcon(p.id), el('span', '', t(p.name)));
+    const go = el('button', 'hud-btn', t('Try it'));
+    go.setAttribute('aria-label', `${t('Try it')}: ${t(p.name)}`);
+    go.onclick = () => onTry(p.id);
+    way.append(head, el('p', '', t(p.blurb)), go);
+    grid.append(way);
+  }
+  c.append(el('h2', 'card-title', t('🕹️ Ways to play')), el('p', 'account-note', t('Pick a game style in Match setup, or try one here against the computer. Customise changes any rule.')), grid);
+  return c;
+}
+
+export function renderGuidePage(ctx: HubContext, onTutorial: () => void, onPractice: () => void, onTry: (style: string) => void): HTMLElement {
   const root = el('div', 'page page-guide');
 
   const start = el('section', 'card guide-card guide-start');
-  start.append(el('h2', 'card-title', t('📖 Guide')), el('p', 'account-note', t('New here? The tutorial walks you through the controls. Practice gives you unlimited ammo and targets to hit: pop 10 of them, or keep going with endless targets.')));
+  start.append(el('h2', 'card-title', t('📖 Guide')), el('p', 'account-note', t('New here? Tardi School’s first lesson walks you through the controls, and short lessons teach more weapons. Practice gives you unlimited ammo and targets to hit: pop 10 of them, or keep going with endless targets.')));
   const row = el('div', 'guide-buttons');
-  const tut = el('button', 'big-btn', t('🎓 Tutorial'));
+  const tut = el('button', 'big-btn', t('🎓 Tardi School'));
   tut.onclick = onTutorial;
   const prac = el('button', 'big-btn secondary', t('🎯 Practice'));
   prac.onclick = onPractice;
@@ -91,6 +113,7 @@ export function renderGuidePage(ctx: HubContext, onTutorial: () => void, onPract
 
   root.append(
     start,
+    waysToPlay(onTry),
     card('basics', t('🎮 The basics'), [
       t('**Take turns:** each team plays one tardigrade per turn. Walk, jump, aim and fire before the timer runs out.'),
       t('**Last team standing wins.** A tardigrade pops when its health reaches 0, or if it falls in the water or off the map.'),

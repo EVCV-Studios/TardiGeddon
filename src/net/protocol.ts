@@ -39,6 +39,8 @@ export interface LobbySlot {
   pid?: string;
   /** A creator's ⭐, a contest's Launch Winner (🏆), the Founder (🌱) or the Early bird (🐣) badge. Set by the server from the account, never by a client. */
   badge?: 'founder' | 'earlybird' | 'creator' | 'winner' | 'supporter' | 'patron';
+  /** Their player level (2 and up, shown as a small number by the name). Set by the server from the account, never by a client. */
+  level?: number;
 }
 
 /** A frame on the wire: 0 for "nothing pressed", else [held, pressed, cmd?]. */

@@ -47,6 +47,8 @@ export interface Member {
   owned?: string[];
   /** Quick-play rating (signed in), for matching players of a similar level. */
   rating?: number;
+  /** Their player level (src/shop/levels.ts), a small number others see by their name. */
+  level?: number;
   /** The creator (⭐), Launch Winner (🏆), supporter (💛 💖), Founder (🌱) or Early bird (🐣) badge others see by their name. */
   badge?: 'founder' | 'earlybird' | 'creator' | 'winner' | 'supporter' | 'patron';
   /**
@@ -93,6 +95,7 @@ interface Slot {
   userId?: string;
   unlocked?: string[];
   owned?: string[];
+  level?: number;
   badge?: 'founder' | 'earlybird' | 'creator' | 'winner' | 'supporter' | 'patron';
   token: string;
   queue: InputFrame[];
@@ -289,6 +292,7 @@ export class Room {
     slot.unlocked = member.unlocked;
     slot.owned = member.owned;
     slot.badge = member.badge;
+    slot.level = member.level;
     if (this.slots.length === 1 || !this.slots[this.host]?.member) this.host = this.slots.length - 1;
     this.emptySince = 0;
     // (Whoever made a private room is in it first: they made it, they didn't join it.)
@@ -531,7 +535,7 @@ export class Room {
   }
 
   private lobbySlots(): LobbySlot[] {
-    return this.slots.map((s, i) => ({ team: s.team, cpu: s.cpu, host: i === this.host, connected: s.cpu || s.member !== null, ...(s.pid ? { pid: s.pid } : {}), ...(s.badge ? { badge: s.badge } : {}) }));
+    return this.slots.map((s, i) => ({ team: s.team, cpu: s.cpu, host: i === this.host, connected: s.cpu || s.member !== null, ...(s.pid ? { pid: s.pid } : {}), ...(s.badge ? { badge: s.badge } : {}), ...(s.level && s.level > 1 ? { level: s.level } : {}) }));
   }
 
   private broadcastRoom(): void {

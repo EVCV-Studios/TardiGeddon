@@ -22,6 +22,8 @@ import { acceptableDay, board, checkRun, migrateChallenges, saveRun } from './ch
 import { givePrize, migratePrizes, prizeBadge, prizeItems, prizeNews, prizeNote, recentPrizes, winnerBadge } from './prizes';
 import { withEveryone } from '../src/shop/prizeRules';
 import { creatorCodeOf, creatorReports, migrateCreators, normaliseCreatorCode, recordCreatorPayout, saveCreator } from './creators';
+import { earnChallengeXp, earnXp, levelNews, levelOf, levelStatus, migrateLevels } from './levels';
+import { migrateGoals, recordGoals, todayStatus } from './goals';
 import { earlyBirdRule, enterInvite, founderRule, grantEarlyBird, grantFounder, inviteNews, inviteStatus, isCreator, isEarlyBird, isFounder, migrateRewards, packBadge, peekInvite, settleInvite } from './rewards';
 import { challengeDay, isChallengeKind } from '../src/challenge/daily';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
@@ -315,6 +317,8 @@ export async function createAccounts(
   await migrateFriends(db);
   await migrateCreators(db);
   await migrateRewards(db);
+  await migrateLevels(db);
+  await migrateGoals(db);
   await migratePrizes(db);
   await migrateNewsletter(db);
   // Once: accounts subscribed by the old rule confirm by email like everyone else (needs email to send).
@@ -637,11 +641,14 @@ export async function createAccounts(
       selfDamage: count(body.selfDamage, 20_000),
       selfPopped: count(body.selfPopped, 40),
     };
+    // (XP first: it counts a first match once, not again as part of the earlier ones.)
+    const xp = await earnXp(db, result);
     await recordResults(db, [result]);
     const slime = await earnSlime(db, result);
+    const goals = await recordGoals(db, user.id, { mode: 'cpu', won: result.won, popped: result.popped });
     // That may have been the invited player's last match before their reward.
     await settleInvite(db, user.id);
-    json(res, 200, { ok: true, slime });
+    json(res, 200, { ok: true, slime, xp, goals });
   }
 
   /** A new player says which friend invited them (by the friend's code). */
@@ -931,7 +938,11 @@ export async function createAccounts(
     if (!result || !result.done) return json(res, 400, { error: tk('That run didn’t finish.') });
     const best = await saveRun(db, user.id, body.kind, body.day, result);
     const b = await board(db, body.kind, body.day, user.id);
-    json(res, 200, { result, best, me: b.me });
+    // Today's run pays its XP, once a day (an older day's doesn't).
+    const xp = body.day === challengeDay() ? await earnChallengeXp(db, user.id) : 0;
+    // Today's run counts towards the day's goals (and its stamp); an older day's doesn't.
+    const goals = body.day === challengeDay() ? await recordGoals(db, user.id, { mode: 'challenge', won: false, popped: 0 }) : null;
+    json(res, 200, { result, best, me: b.me, xp, ...(goals ? { goals } : {}) });
   }
 
   async function unlock(req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -1447,6 +1458,13 @@ export async function createAccounts(
             // An invite whose new player has just confirmed their email.
             if (await settleInvite(db, user.id)) me.wallet = await walletOf(db, user.id);
             me.invite = { code: await friendCode(db, user.id), ...(await inviteStatus(db, user.id, user.createdAt)) };
+            // Their level, and the levels reached since they last looked (told once, for a pop-up).
+            me.level = await levelStatus(db, user.id);
+            me.today = await todayStatus(db, user.id);
+            const reached = await levelNews(db, user.id);
+            if (reached) me.levelNews = reached;
+            // (Levels pay Slime and coins as they're settled: show the wallet as it is now.)
+            me.wallet = await walletOf(db, user.id);
             // Invite rewards that came in since they last looked (told once), for a "you got coins" pop-up.
             const news = await inviteNews(db, user.id);
             if (news) {
@@ -1572,14 +1590,14 @@ export async function createAccounts(
     /** Email the owner if Japan's unspent coins reached a new alert level (also runs hourly). */
     checkJapan,
     /** Who these request headers (cookie) or online-play ticket belong to, and what they own; nobody if signed out. */
-    async playerFor(headers: IncomingHttpHeaders, ticket?: string | null): Promise<{ userId?: string; owned: string[]; rating?: number; badge?: 'founder' | 'earlybird' | 'creator' | 'winner' | 'supporter' | 'patron' }> {
+    async playerFor(headers: IncomingHttpHeaders, ticket?: string | null): Promise<{ userId?: string; owned: string[]; rating?: number; level?: number; badge?: 'founder' | 'earlybird' | 'creator' | 'winner' | 'supporter' | 'patron' }> {
       // The sign-in cookie (website, Android app), else a ticket (iOS app).
       const userId = (await userFrom(headers))?.id ?? takeTicket(ticket);
       if (!userId) return { owned: withEveryone([]) };
       const r = (await ratingsOf(db, [userId])).get(userId)!;
       // A creator's ⭐ comes first; then 🏆 (a contest's Launch Winner); then 💖 or 💛 (supporter packs); then 🌱 or 🐣.
       const badge = (await isCreator(db, userId)) ? 'creator' : (await winnerBadge(db, userId)) ? 'winner' : ((await supporterBadge(db, userId)) ?? (await packBadge(db, userId)));
-      return { userId, owned: withEveryone(await ownedItems(db, userId)), rating: r.rating, ...(badge ? { badge } : {}) };
+      return { userId, owned: withEveryone(await ownedItems(db, userId)), rating: r.rating, level: await levelOf(db, userId), ...(badge ? { badge } : {}) };
     },
     /** The game server says who's online and passes on invites. */
     setPresence(p: Presence): void {
@@ -1587,8 +1605,12 @@ export async function createAccounts(
     },
     /** Add a finished online match to the players' stats. */
     async recordResults(results: MatchResult[]): Promise<void> {
+      // (XP first: it counts a first match once, not again as part of the earlier ones.)
+      for (const r of results) await earnXp(db, { ...r, xp: r.slime });
       await recordResults(db, results);
       for (const r of results) await earnSlime(db, r);
+      // (An online room with only one account in it pays like a CPU game, so it isn't an online match for goals.)
+      for (const r of results) await recordGoals(db, r.userId, { mode: r.mode === 'online' && r.slime !== 'cpu' ? 'online' : 'cpu', won: r.won, popped: r.popped });
       for (const r of results) await settleInvite(db, r.userId);
       if (results.length >= 2 && results.every((r) => r.ranked)) await rateMatch(db, results);
     },

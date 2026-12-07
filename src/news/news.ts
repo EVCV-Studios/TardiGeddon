@@ -46,10 +46,545 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-07-today-card',
+    date: '2026-12-07',
+    kind: 'update',
+    ships: '2026-12-06-daily-goals',
+    text: {
+      en: {
+        title: 'Today: daily goals and Moss stamps',
+        body: [
+          'A small Today card now sits in the lobby: three easy goals a day, the same for everyone.',
+          '- Finish a goal, get 20 Slime. Goals you miss carry over, so nothing is lost by staying away.',
+          '- Finish a match on a day to collect a Moss stamp. Every 7th stamp pays 150 Slime. Stamps never reset.',
+          '- Goals and stamps pay Slime only, never coins, and are never for sale. Sign in to keep them; without an account they just count on this device.',
+        ],
+      },
+      es: {
+        title: 'Hoy: metas diarias y sellos de Musgo',
+        body: [
+          'Ahora hay una pequeña tarjeta Hoy en el salón: tres metas fáciles al día, iguales para todos.',
+          '- Cumple una meta y gana 20 de Baba. Las metas que no cumplas se acumulan, así que no pierdes nada por ausentarte.',
+          '- Termina una partida en un día para conseguir un sello de Musgo. Cada 7.º sello da 150 de Baba. Los sellos nunca se reinician.',
+          '- Las metas y los sellos dan solo Baba, nunca monedas, y no se venden. Inicia sesión para conservarlos; sin cuenta solo cuentan en este dispositivo.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Hoje: metas diárias e selos de Musgo',
+        body: [
+          'Agora há um pequeno cartão Hoje no lobby: três metas fáceis por dia, iguais para todos.',
+          '- Cumpra uma meta e ganhe 20 de Gosma. As metas não cumpridas se acumulam, então você não perde nada por ficar longe.',
+          '- Termine uma partida em um dia para ganhar um selo de Musgo. Todo 7º selo dá 150 de Gosma. Os selos nunca são zerados.',
+          '- Metas e selos dão só Gosma, nunca moedas, e não são vendidos. Entre na conta para guardá-los; sem conta, só contam neste dispositivo.',
+        ],
+      },
+      de: {
+        title: 'Heute: Tagesziele und Moosstempel',
+        body: [
+          'In der Lobby gibt es jetzt eine kleine Heute-Karte: drei leichte Ziele pro Tag, für alle gleich.',
+          '- Erfülle ein Ziel und bekomme 20 Schleim. Verpasste Ziele bleiben offen, du verlierst also nichts, wenn du mal nicht spielst.',
+          '- Beende an einem Tag ein Match, um einen Moosstempel zu sammeln. Jeder 7. Stempel gibt 150 Schleim. Stempel werden nie zurückgesetzt.',
+          '- Ziele und Stempel geben nur Schleim, nie Münzen, und sind nicht käuflich. Melde dich an, um sie zu behalten; ohne Konto zählen sie nur auf diesem Gerät.',
+        ],
+      },
+      fr: {
+        title: 'Aujourd’hui : objectifs du jour et tampons de mousse',
+        body: [
+          'Une petite carte Aujourd’hui apparaît dans le salon : trois objectifs faciles par jour, les mêmes pour tous.',
+          '- Atteins un objectif, gagne 20 de Slime. Les objectifs manqués restent ouverts : tu ne perds rien en t’absentant.',
+          '- Termine une partie un jour donné pour gagner un tampon de mousse. Chaque 7e tampon rapporte 150 de Slime. Les tampons ne sont jamais remis à zéro.',
+          '- Objectifs et tampons ne donnent que de la Slime, jamais de pièces, et ne sont jamais en vente. Connecte-toi pour les garder ; sans compte, ils ne comptent que sur cet appareil.',
+        ],
+      },
+      ja: {
+        title: '今日：デイリー目標とコケのスタンプ',
+        body: [
+          'ロビーに小さな「今日」カードが登場。1日3つの簡単な目標で、全員同じ内容です。',
+          '- 目標を達成するとスライム20。達成できなかった目標は持ち越されるので、休んでも損はしません。',
+          '- その日に試合を1回終えるとコケのスタンプが1つ。7個目ごとにスライム150。スタンプはリセットされません。',
+          '- 目標とスタンプで手に入るのはスライムだけで、コインは出ず、販売もしません。ログインすると記録が残り、未ログインではこの端末だけで数えます。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-07-drag-and-fire',
+    date: '2026-12-07',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'Drag to aim and throw, and trails that match the game',
+        body: [
+          '- New choice: Aim and fire. Drag out from your tardigrade, how far sets the power, and let go to throw. Let go close to your tardigrade to cancel.',
+          '- Dragging now works with your aim look: the finger marker, line and colours match your crosshair.',
+          '- Shot trails are now chunky dabs in your team colour, drawn like the rest of the game.',
+          '- Pick Off, Aim or Aim and fire in Settings, under Game controls, or with the ? button in a match.',
+        ],
+      },
+      es: {
+        title: 'Arrastra para apuntar y lanzar, y estelas a juego con el juego',
+        body: [
+          '- Nueva opción: Apuntar y disparar. Arrastra desde tu tardígrado, la distancia fija la potencia, y suelta para lanzar. Suelta cerca de tu tardígrado para cancelar.',
+          '- Arrastrar ahora usa tu estilo de mira: el marcador del dedo, la línea y los colores coinciden con tu mira.',
+          '- Las estelas ahora son manchas gruesas del color de tu equipo, dibujadas como el resto del juego.',
+          '- Elige Desactivado, Apuntar o Apuntar y disparar en Ajustes, en Controles del juego, o con el botón ? en una partida.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Arraste para mirar e lançar, e rastros com o visual do jogo',
+        body: [
+          '- Nova opção: Mirar e atirar. Arraste a partir do seu tardígrado, a distância define a força, e solte para lançar. Solte perto do seu tardígrado para cancelar.',
+          '- Arrastar agora usa o seu estilo de mira: o marcador do dedo, a linha e as cores combinam com a sua mira.',
+          '- Os rastros agora são manchinhas grossas na cor do seu time, desenhadas como o resto do jogo.',
+          '- Escolha Desligado, Mirar ou Mirar e atirar em Configurações, em Controles do jogo, ou no botão ? durante a partida.',
+        ],
+      },
+      de: {
+        title: 'Ziehen zum Zielen und Werfen, und Spuren im Stil des Spiels',
+        body: [
+          '- Neue Wahl: Zielen und feuern. Zieh von deinem Bärtierchen weg, die Länge bestimmt die Kraft, und lass zum Werfen los. Nah am Bärtierchen loslassen bricht ab.',
+          '- Das Ziehen nutzt jetzt deinen Ziel-Look: Fingermarkierung, Linie und Farben passen zu deinem Fadenkreuz.',
+          '- Flugspuren sind jetzt dicke Tupfer in deiner Teamfarbe, gezeichnet wie der Rest des Spiels.',
+          '- Wähle Aus, Zielen oder Zielen und feuern in den Einstellungen unter Spielsteuerung oder mit der ?-Taste im Spiel.',
+        ],
+      },
+      fr: {
+        title: 'Glisse pour viser et lancer, et des traînées dans le style du jeu',
+        body: [
+          '- Nouveau choix : Viser et tirer. Glisse en t’éloignant de ton tardigrade, la distance règle la puissance, et relâche pour lancer. Relâche près de ton tardigrade pour annuler.',
+          '- Le glissement reprend ton style de visée : le repère du doigt, la ligne et les couleurs vont avec ton viseur.',
+          '- Les traînées sont maintenant des taches bien rondes à la couleur de ton équipe, dessinées comme le reste du jeu.',
+          '- Choisis Désactivé, Viser ou Viser et tirer dans les Réglages, sous Commandes de jeu, ou avec le bouton ? en match.',
+        ],
+      },
+      ja: {
+        title: 'ドラッグで狙って投げる、ゲームらしい軌跡',
+        body: [
+          '- 新しい選択肢「狙って撃つ」。クマムシから外へドラッグし、長さがパワーになり、離すと投げます。クマムシの近くで離すとキャンセルです。',
+          '- ドラッグが照準の見た目に合うようになりました。指のマーク、線、色が照準と同じです。',
+          '- 軌跡はチームの色の太いしずくになり、ほかの絵と同じタッチで描かれます。',
+          '- 設定の「ゲーム操作」か、試合中の？ボタンで、オフ・狙う・狙って撃つを選べます。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-07-older-phones',
+    date: '2026-12-07',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'Fix for older phones',
+        body: [
+          '- Matches against the computer, lessons and challenges could fail on some older iPhones and Android phones. They now work.',
+          '- If a match still misbehaves on your phone, tell us in the Roadmap ideas box.',
+        ],
+      },
+      es: {
+        title: 'Arreglo para móviles antiguos',
+        body: [
+          '- Las partidas contra el ordenador, las lecciones y los desafíos podían fallar en algunos iPhone y móviles Android antiguos. Ya funcionan.',
+          '- Si una partida sigue fallando en tu móvil, cuéntanoslo en el buzón de ideas de la Hoja de ruta.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Correção para celulares antigos',
+        body: [
+          '- Partidas contra o computador, lições e desafios podiam falhar em alguns iPhones e celulares Android mais antigos. Agora funcionam.',
+          '- Se uma partida ainda der problema no seu celular, conte para nós na caixa de ideias do Roteiro.',
+        ],
+      },
+      de: {
+        title: 'Korrektur für ältere Handys',
+        body: [
+          '- Spiele gegen den Computer, Lektionen und Herausforderungen konnten auf manchen älteren iPhones und Android-Handys scheitern. Jetzt funktionieren sie.',
+          '- Wenn ein Spiel auf deinem Handy trotzdem Probleme macht, sag es uns im Ideenkasten der Roadmap.',
+        ],
+      },
+      fr: {
+        title: 'Correctif pour les anciens téléphones',
+        body: [
+          '- Les parties contre l’ordinateur, les leçons et les défis pouvaient échouer sur certains anciens iPhone et téléphones Android. Ils fonctionnent maintenant.',
+          '- Si une partie pose encore problème sur ton téléphone, dis-le-nous dans la boîte à idées de la Feuille de route.',
+        ],
+      },
+      ja: {
+        title: '古いスマホの不具合を修正',
+        body: [
+          '- 一部の古いiPhoneやAndroidで、コンピューター戦・レッスン・チャレンジが動かないことがありました。直りました。',
+          '- まだ不具合がある場合は、ロードマップのアイデア箱で教えてください。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-07-player-levels-update',
+    date: '2026-12-07',
+    kind: 'update',
+    ships: '2026-12-06-player-levels',
+    text: {
+      en: {
+        title: 'Player levels',
+        body: [
+          'Play, level up. Your level shows on your Stats page and by your name in online lobbies.',
+          '- XP for finishing matches, winning, popping tardigrades and your daily challenge.',
+          '- Every level pays Slime, and levels 10, 20, 30, 40 and 50 pay free coins too (with a confirmed email).',
+          '- Levels never go down, never run out and never unlock anything you can’t earn another way. Matches you have already played count.',
+        ],
+      },
+      es: {
+        title: 'Niveles de jugador',
+        body: [
+          'Juega y sube de nivel. Tu nivel aparece en tu página de Estadísticas y junto a tu nombre en los salones en línea.',
+          '- XP por terminar partidas, ganar, reventar tardígrados y el desafío diario.',
+          '- Cada nivel da Baba, y los niveles 10, 20, 30, 40 y 50 también dan monedas gratis (con el correo confirmado).',
+          '- Los niveles nunca bajan, nunca caducan y nunca desbloquean nada que no puedas conseguir de otra forma. Cuentan las partidas que ya jugaste.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Níveis de jogador',
+        body: [
+          'Jogue e suba de nível. Seu nível aparece na página de Estatísticas e ao lado do seu nome nos lobbies online.',
+          '- XP por terminar partidas, vencer, estourar tardígrados e o desafio diário.',
+          '- Cada nível dá Gosma, e os níveis 10, 20, 30, 40 e 50 também dão moedas grátis (com o e-mail confirmado).',
+          '- Os níveis nunca diminuem, nunca expiram e nunca liberam nada que você não possa ganhar de outro jeito. As partidas que você já jogou contam.',
+        ],
+      },
+      de: {
+        title: 'Spielerlevel',
+        body: [
+          'Spielen und aufsteigen. Dein Level steht auf deiner Statistikseite und neben deinem Namen in Online-Lobbys.',
+          '- XP fürs Beenden von Matches, Siege, geplatzte Tardigraden und die tägliche Challenge.',
+          '- Jedes Level gibt Schleim, und die Level 10, 20, 30, 40 und 50 geben zusätzlich Gratis-Münzen (mit bestätigter E-Mail).',
+          '- Level sinken nie, laufen nie ab und schalten nichts frei, was du nicht auch anders verdienen kannst. Bereits gespielte Matches zählen.',
+        ],
+      },
+      fr: {
+        title: 'Niveaux de joueur',
+        body: [
+          'Joue, monte de niveau. Ton niveau s’affiche sur ta page Statistiques et près de ton nom dans les salons en ligne.',
+          '- De l’XP pour finir des parties, gagner, éclater des tardigrades et le défi du jour.',
+          '- Chaque niveau donne de la Slime, et les niveaux 10, 20, 30, 40 et 50 donnent aussi des pièces gratuites (avec un e-mail confirmé).',
+          '- Les niveaux ne baissent jamais, n’expirent jamais et ne débloquent rien qu’on ne puisse gagner autrement. Les parties déjà jouées comptent.',
+        ],
+      },
+      ja: {
+        title: 'プレイヤーレベル',
+        body: [
+          '遊んでレベルアップ。レベルは統計ページとオンラインロビーの名前の横に表示されます。',
+          '- 試合の完走、勝利、クマムシ撃破、デイリーチャレンジでXPが貯まります。',
+          '- レベルごとにスライムがもらえ、レベル10・20・30・40・50では無料コインも（メール確認済みの場合）。',
+          '- レベルは下がらず、期限もなく、ほかの方法で手に入らないものを解放することもありません。これまでに遊んだ試合も反映されます。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-06-medals-rematch-update',
+    date: '2026-12-06',
+    kind: 'update',
+    ships: '2026-12-06-medals-rematches',
+    text: {
+      en: {
+        title: 'Medals, rematches and best of three',
+        body: [
+          '- Medals for great (and terrible) shots: Long shot, Double pop, Big hit, Into the drink and Own goal.',
+          '- Rematch with the same teams and rules, or press Best of 3: first to two wins takes the series.',
+          '- Online, the host can start a rematch straight from the results.',
+          '- Share your daily challenge result without giving the map away.',
+        ],
+      },
+      es: {
+        title: 'Medallas, revanchas y al mejor de tres',
+        body: [
+          '- Medallas para los grandes disparos (y los desastrosos): Tiro lejano, Doble estallido, Golpetazo, Al agua y Gol en propia.',
+          '- Revancha con los mismos equipos y reglas, o pulsa Al mejor de 3: gana la serie quien llegue a dos victorias.',
+          '- En línea, el anfitrión puede empezar la revancha desde los resultados.',
+          '- Comparte tu resultado del reto diario sin desvelar el mapa.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Medalhas, revanches e melhor de três',
+        body: [
+          '- Medalhas para tiros incríveis (e terríveis): Tiro de longe, Estouro duplo, Pancada, Direto pra água e Gol contra.',
+          '- Revanche com os mesmos times e regras, ou toque em Melhor de 3: quem fizer duas vitórias leva a série.',
+          '- Online, o anfitrião pode começar a revanche direto dos resultados.',
+          '- Compartilhe o resultado do desafio diário sem entregar o mapa.',
+        ],
+      },
+      de: {
+        title: 'Medaillen, Revanchen und Best of 3',
+        body: [
+          '- Medaillen für großartige (und furchtbare) Schüsse: Weitschuss, Doppelplatzer, Volltreffer, Ab ins Wasser und Eigentor.',
+          '- Revanche mit denselben Teams und Regeln, oder tippe auf Best of 3: Wer zuerst zweimal gewinnt, holt die Serie.',
+          '- Online kann der Host die Revanche direkt aus den Ergebnissen starten.',
+          '- Teile dein Ergebnis der täglichen Herausforderung, ohne die Karte zu verraten.',
+        ],
+      },
+      fr: {
+        title: 'Médailles, revanches et au meilleur des trois',
+        body: [
+          '- Des médailles pour les tirs géniaux (et les ratés) : Tir lointain, Doublé, Gros coup, À la flotte et But contre son camp.',
+          '- Revanche avec les mêmes équipes et règles, ou choisis Au meilleur des 3 : le premier à deux victoires remporte la série.',
+          '- En ligne, l’hôte peut lancer la revanche depuis les résultats.',
+          '- Partage ton résultat du défi quotidien sans dévoiler la carte.',
+        ],
+      },
+      ja: {
+        title: 'メダル、再戦、3本勝負',
+        body: [
+          '- すごい一発（とひどい一発）にメダル：ロングショット、ダブルポップ、大ダメージ、ドボン、オウンゴール。',
+          '- 同じチームとルールで再戦。「3本勝負」を押せば、先に2勝したチームがシリーズを制します。',
+          '- オンラインでは、ホストが結果画面からすぐに再戦を始められます。',
+          '- マップを明かさずにデイリーチャレンジの結果をシェアできます。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-06-clearer-styles',
+    date: '2026-12-06',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'Game styles you can see, and clearer rules',
+        body: [
+          '- Match setup now shows each game style as a picture card.',
+          '- Customise is grouped into Teams, Rules, Weapons and hazards, and Map, shows what you changed, and has a Reset.',
+          '- The Guide has Ways to play, with a Try it button for every style.',
+          '- A ? by your weapon opens the firing controls in a match.',
+          '- After a match the lobby may show a Did you know? tip. Switch them off in Settings → Accessibility.',
+        ],
+      },
+      es: {
+        title: 'Estilos de juego a la vista y reglas más claras',
+        body: [
+          '- Configurar partida muestra cada estilo de juego como una tarjeta con imagen.',
+          '- Personalizar se agrupa en Equipos, Reglas, Armas y peligros y Mapa, muestra lo que cambiaste y tiene un botón para restablecer.',
+          '- La Guía incluye Formas de jugar, con un botón Probar para cada estilo.',
+          '- Un ? junto a tu arma abre los controles de disparo en la partida.',
+          '- Después de una partida, el vestíbulo puede mostrar un «¿Sabías que…?». Puedes desactivarlos en Ajustes → Accesibilidad.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Estilos de jogo à vista e regras mais claras',
+        body: [
+          '- Configurar partida agora mostra cada estilo de jogo como um cartão com figura.',
+          '- Personalizar é dividido em Times, Regras, Armas e perigos e Mapa, mostra o que você mudou e tem um botão de redefinir.',
+          '- O Guia ganhou Jeitos de jogar, com um botão Experimentar em cada estilo.',
+          '- Um ? ao lado da arma abre os controles de tiro na partida.',
+          '- Depois de uma partida, o saguão pode mostrar um “Você sabia?”. Desligue em Configurações → Acessibilidade.',
+        ],
+      },
+      de: {
+        title: 'Spielstile zum Ansehen und klarere Regeln',
+        body: [
+          '- Das Spiel-Setup zeigt jeden Spielstil als Bildkarte.',
+          '- „Anpassen“ ist in Teams, Regeln, Waffen und Gefahren sowie Karte gegliedert, zeigt deine Änderungen und hat ein Zurücksetzen.',
+          '- Die Anleitung hat „Spielweisen“, mit einem Ausprobieren-Knopf für jeden Stil.',
+          '- Ein ? neben deiner Waffe öffnet im Spiel die Feuersteuerung.',
+          '- Nach einem Spiel zeigt die Lobby vielleicht ein „Wusstest du schon?“. Abschalten unter Einstellungen → Barrierefreiheit.',
+        ],
+      },
+      fr: {
+        title: 'Des styles de jeu visibles et des règles plus claires',
+        body: [
+          '- Les réglages de la partie montrent chaque style de jeu sous forme de carte illustrée.',
+          '- Personnaliser est rangé en Équipes, Règles, Armes et dangers et Carte, indique ce que tu as modifié et permet de réinitialiser.',
+          '- Le Guide propose Façons de jouer, avec un bouton Essayer pour chaque style.',
+          '- Un ? près de ton arme ouvre les commandes de tir pendant la partie.',
+          '- Après une partie, le salon peut afficher un « Le savais-tu ? ». Désactive-les dans Réglages → Accessibilité.',
+        ],
+      },
+      ja: {
+        title: 'ゲームスタイルが見やすく、ルールもわかりやすく',
+        body: [
+          '- 試合設定で、ゲームスタイルを絵のカードで選べるようになりました。',
+          '- カスタマイズは「チーム」「ルール」「武器と障害物」「マップ」に分かれ、変更点の表示とリセットもできます。',
+          '- ガイドに「遊び方いろいろ」を追加。どのスタイルも「試す」ボタンで遊べます。',
+          '- 試合中は武器の横の「?」で発射の操作を切り替えられます。',
+          '- 試合のあと、ロビーに「知ってた？」のヒントが出ることがあります。設定 → アクセシビリティでオフにできます。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-06-tardi-school-lessons',
+    date: '2026-12-06',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'Tardi School',
+        body: [
+          'The tutorial is now Tardi School, with a bigger first lesson and three short ones.',
+          '- First lesson: blow a dummy into the sea, lob a grenade over a wall, two quick shotgun pops and a Raindrop Strike finale.',
+          '- New lessons: wind and the Homing Spore, Algae Cluster and fuses, and the Fire Punch.',
+          '- Open them any time; a new one is also pointed out each new day you play, and waits for you.',
+        ],
+      },
+      es: {
+        title: 'Escuela Tardi',
+        body: [
+          'El tutorial es ahora la Escuela Tardi, con una primera lección más espectacular y tres cortas.',
+          '- Primera lección: manda un muñeco al mar, lanza una granada por encima de un muro, dos escopetazos rápidos y un final con la Lluvia de gotas.',
+          '- Lecciones nuevas: el viento y la Espora Teledirigida, el Racimo de algas y las mechas, y el Puñetazo de Fuego.',
+          '- Ábrelas cuando quieras; además, cada nuevo día que juegues se te señala una, y te espera.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Escola Tardi',
+        body: [
+          'O tutorial agora é a Escola Tardi, com uma primeira lição maior e três curtas.',
+          '- Primeira lição: jogue um boneco no mar, lance uma granada por cima de um muro, dois tiros rápidos de espingarda e um final com a chuva de gotas.',
+          '- Lições novas: o vento e o Esporo Teleguiado, o cacho de algas e os pavios, e o Soco de Fogo.',
+          '- Abra quando quiser; e a cada novo dia de jogo uma é indicada, e fica esperando você.',
+        ],
+      },
+      de: {
+        title: 'Tardi-Schule',
+        body: [
+          'Das Tutorial ist jetzt die Tardi-Schule, mit einer größeren ersten Lektion und drei kurzen.',
+          '- Erste Lektion: eine Puppe ins Meer pusten, eine Granate über eine Mauer werfen, zwei schnelle Schrotschüsse und ein Regentropfen-Finale.',
+          '- Neue Lektionen: Wind und Zielsuch-Spore, Algen-Streubombe und Zünder, und die Feuerfaust.',
+          '- Öffne sie jederzeit; an jedem neuen Spieltag wird dir außerdem eine gezeigt, und sie wartet auf dich.',
+        ],
+      },
+      fr: {
+        title: 'L’école des tardis',
+        body: [
+          'Le tutoriel devient l’école des tardis, avec une première leçon plus spectaculaire et trois courtes.',
+          '- Première leçon : envoie un mannequin à la mer, lance une grenade par-dessus un mur, deux tirs de fusil rapides et un bouquet final sous les gouttes.',
+          '- Nouvelles leçons : le vent et la spore à tête chercheuse, la grappe d’algues et les mèches, et le poing de feu.',
+          '- Ouvre-les quand tu veux ; à chaque nouveau jour de jeu, une leçon t’est aussi signalée, et elle t’attend.',
+        ],
+      },
+      ja: {
+        title: 'クマムシ学校',
+        body: [
+          'チュートリアルが「クマムシ学校」になりました。見せ場の増えた最初のレッスンと、短いレッスンが3つあります。',
+          '- 最初のレッスン：的を海へ吹き飛ばし、壁越しに手榴弾を投げ、ショットガンで2体を撃ち、雨粒の一斉攻撃で締めくくります。',
+          '- 新レッスン：風と追尾胞子、藻のクラスターと信管、ファイアパンチ。',
+          '- いつでも受けられます。さらに、遊ぶ日が新しくなるたびに1つをお知らせし、受けるまで待っています。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-06-touch-aiming',
+    date: '2026-12-06',
+    kind: 'update',
+    ships: '2026-12-06-see-your-shots',
+    text: {
+      en: {
+        title: 'Easier aiming by touch',
+        body: [
+          '- On touch screens a ring shows where to drag from, and you can drag the crosshair too.',
+          '- While you drag, the angle and your last power show above your finger.',
+          '- A mark on the power bar shows where you let go last time.',
+        ],
+      },
+      es: {
+        title: 'Apuntar con el dedo, más fácil',
+        body: [
+          '- En pantallas táctiles, un anillo muestra desde dónde arrastrar, y también puedes arrastrar la mira.',
+          '- Mientras arrastras, el ángulo y tu última potencia aparecen encima del dedo.',
+          '- Una marca en la barra de potencia muestra dónde soltaste la última vez.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Mirar com o toque, mais fácil',
+        body: [
+          '- Em telas de toque, um anel mostra de onde arrastar, e você também pode arrastar a mira.',
+          '- Enquanto você arrasta, o ângulo e a sua última força aparecem acima do dedo.',
+          '- Uma marca na barra de força mostra onde você soltou da última vez.',
+        ],
+      },
+      de: {
+        title: 'Leichteres Zielen per Touch',
+        body: [
+          '- Auf Touchscreens zeigt ein Ring, von wo du ziehen kannst, und auch das Fadenkreuz lässt sich ziehen.',
+          '- Beim Ziehen stehen Winkel und letzte Kraft über deinem Finger.',
+          '- Eine Markierung am Kraftbalken zeigt, wo du zuletzt losgelassen hast.',
+        ],
+      },
+      fr: {
+        title: 'Une visée tactile plus facile',
+        body: [
+          '- Sur écran tactile, un anneau montre d’où glisser, et tu peux aussi faire glisser le réticule.',
+          '- Pendant que tu glisses, l’angle et ta dernière puissance s’affichent au-dessus du doigt.',
+          '- Un repère sur la barre de puissance montre où tu as lâché la dernière fois.',
+        ],
+      },
+      ja: {
+        title: 'タッチで狙いやすく',
+        body: [
+          '- タッチ画面では、ドラッグを始める場所をリングで表示。照準もドラッグできます。',
+          '- ドラッグ中は、角度と前回のパワーが指の上に表示されます。',
+          '- パワーバーの印で、前回どこで指を離したかがわかります。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-06-shot-trails',
+    date: '2026-12-06',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'Shot trails',
+        body: [
+          '- Every shot now leaves a trail, so you can see where it flew.',
+          '- Your last shot stays faintly on your next turn, with a cross where it landed.',
+          '- Choose All, Last shot or Off in Settings, under Accessibility.',
+        ],
+      },
+      es: {
+        title: 'Estelas de disparo',
+        body: [
+          '- Ahora cada disparo deja una estela para que veas por dónde voló.',
+          '- Tu último disparo se queda tenue en tu siguiente turno, con una cruz donde cayó.',
+          '- Elige Todo, Último disparo o No en Ajustes, en Accesibilidad.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Rastros dos tiros',
+        body: [
+          '- Agora cada tiro deixa um rastro, para você ver por onde ele voou.',
+          '- O seu último tiro fica fraquinho no seu próximo turno, com um X onde caiu.',
+          '- Escolha Tudo, Último tiro ou Desligado em Configurações, em Acessibilidade.',
+        ],
+      },
+      de: {
+        title: 'Flugspuren',
+        body: [
+          '- Jeder Schuss hinterlässt jetzt eine Spur, damit du siehst, wo er entlanggeflogen ist.',
+          '- Dein letzter Schuss bleibt im nächsten Zug schwach sichtbar, mit einem Kreuz am Einschlag.',
+          '- Wähle Alle, Letzter Schuss oder Aus in den Einstellungen unter Barrierefreiheit.',
+        ],
+      },
+      fr: {
+        title: 'Traînées des tirs',
+        body: [
+          '- Chaque tir laisse maintenant une traînée, pour voir par où il est passé.',
+          '- Ton dernier tir reste en filigrane à ton tour suivant, avec une croix au point de chute.',
+          '- Choisis Tout, Dernier tir ou Non dans les Paramètres, sous Accessibilité.',
+        ],
+      },
+      ja: {
+        title: '弾道の軌跡',
+        body: [
+          '- すべての弾が軌跡を残すようになり、どこを飛んだかがわかります。',
+          '- 次の自分のターンには前の一発がうっすら残り、着弾点に×印がつきます。',
+          '- 設定のアクセシビリティで「すべて」「前の一発」「オフ」を選べます。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-06-see-your-shots',
     date: '2027-02-01',
     kind: 'coming',
-    stage: 'next',
+    stage: 'now',
     text: {
       en: {
         title: 'See your shots',
@@ -111,60 +646,48 @@ export const NEWS: NewsPost[] = [
     id: '2026-12-06-tardi-school',
     date: '2027-03-01',
     kind: 'coming',
-    stage: 'next',
+    stage: 'now',
     text: {
       en: {
         title: 'Tardi School: more lessons',
         body: [
-          'A showier tutorial, then short lessons for more of the weapons.',
-          '- A new first lesson with bigger moments.',
-          '- Short lessons, one weapon or two at a time.',
-          '- Clearer game styles, customising and tips.',
+          'The new first lesson and three short ones are in. Still to come:',
+          '- Short lessons for more of the weapons.',
         ],
       },
       es: {
         title: 'Escuela Tardi: más lecciones',
         body: [
-          'Un tutorial más espectacular y después lecciones cortas para más armas.',
-          '- Una primera lección nueva con grandes momentos.',
-          '- Lecciones cortas, de una o dos armas cada vez.',
-          '- Estilos de juego, personalización y consejos más claros.',
+          'Ya están la nueva primera lección y tres cortas. Falta:',
+          '- Lecciones cortas para más armas.',
         ],
       },
       'pt-BR': {
         title: 'Escola Tardi: mais lições',
         body: [
-          'Um tutorial mais caprichado e depois lições curtas para mais armas.',
-          '- Uma nova primeira lição com grandes momentos.',
-          '- Lições curtas, com uma ou duas armas por vez.',
-          '- Estilos de jogo, personalização e dicas mais claros.',
+          'A nova primeira lição e três curtas já chegaram. Ainda falta:',
+          '- Lições curtas para mais armas.',
         ],
       },
       de: {
         title: 'Tardi-Schule: mehr Lektionen',
         body: [
-          'Ein spektakuläreres Tutorial und danach kurze Lektionen für mehr Waffen.',
-          '- Eine neue erste Lektion mit großen Momenten.',
-          '- Kurze Lektionen mit jeweils ein oder zwei Waffen.',
-          '- Verständlichere Spielstile, Anpassungen und Tipps.',
+          'Die neue erste Lektion und drei kurze sind da. Noch offen:',
+          '- Kurze Lektionen für mehr Waffen.',
         ],
       },
       fr: {
         title: 'L’école des tardis : plus de leçons',
         body: [
-          'Un tutoriel plus spectaculaire, puis de courtes leçons pour plus d’armes.',
-          '- Une nouvelle première leçon avec de grands moments.',
-          '- Des leçons courtes, une ou deux armes à la fois.',
-          '- Des styles de jeu, une personnalisation et des astuces plus clairs.',
+          'La nouvelle première leçon et trois courtes sont là. À venir :',
+          '- De courtes leçons pour plus d’armes.',
         ],
       },
       ja: {
         title: 'クマムシ学校：レッスン追加',
         body: [
-          'もっと見ごたえのあるチュートリアルと、いろいろな武器の短いレッスン。',
-          '- 見せ場の多い、新しい最初のレッスン。',
-          '- 一度に武器1～2個の短いレッスン。',
-          '- ゲームスタイルやカスタマイズ、ヒントをもっとわかりやすく。',
+          '新しい最初のレッスンと短いレッスン3つを追加しました。今後の予定：',
+          '- ほかの武器の短いレッスン。',
         ],
       },
     },
@@ -395,6 +918,454 @@ export const NEWS: NewsPost[] = [
           'コンピュータとのバトルを進む、ひとり用の冒険。',
           '- バトルとボスに挑戦。',
           '- それぞれで星を獲得。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-07-share-shot',
+    date: '2027-02-01',
+    kind: 'coming',
+    stage: 'next',
+    text: {
+      en: {
+        title: 'Share your best shot',
+        body: [
+          'Watch the best shot of your match again, and save it as a short clip to show friends.',
+          '- No names or personal details in the clip.',
+          '- Nothing to sign up for.',
+        ],
+      },
+      es: {
+        title: 'Comparte tu mejor disparo',
+        body: [
+          'Vuelve a ver el mejor disparo de tu partida y guárdalo como un clip corto para enseñárselo a tus amigos.',
+          '- Sin nombres ni datos personales en el clip.',
+          '- Sin tener que registrarte.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Compartilhe seu melhor tiro',
+        body: [
+          'Reveja o melhor tiro da sua partida e salve como um clipe curto para mostrar aos amigos.',
+          '- Sem nomes nem dados pessoais no clipe.',
+          '- Sem precisar se cadastrar.',
+        ],
+      },
+      de: {
+        title: 'Teile deinen besten Schuss',
+        body: [
+          'Sieh dir den besten Schuss deines Spiels noch einmal an und speichere ihn als kurzen Clip für deine Freunde.',
+          '- Keine Namen oder persönlichen Angaben im Clip.',
+          '- Keine Anmeldung nötig.',
+        ],
+      },
+      fr: {
+        title: 'Partage ton meilleur tir',
+        body: [
+          'Revois le meilleur tir de ta partie et enregistre-le en court clip pour le montrer à tes amis.',
+          '- Aucun nom ni donnée personnelle dans le clip.',
+          '- Pas besoin de créer un compte.',
+        ],
+      },
+      ja: {
+        title: 'ベストショットを共有',
+        body: [
+          '試合のベストショットをもう一度見て、短いクリップとして保存し、友だちに見せられます。',
+          '- クリップに名前や個人情報は入りません。',
+          '- 登録は不要です。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-07-weekend-rule',
+    date: '2027-03-15',
+    kind: 'coming',
+    stage: 'next',
+    text: {
+      en: {
+        title: 'Weekend rule',
+        body: [
+          'A silly rule for quick play every weekend, like low gravity or all bats.',
+          '- It comes back every week.',
+          '- Normal matches stay exactly as they are.',
+        ],
+      },
+      es: {
+        title: 'Regla del fin de semana',
+        body: [
+          'Una regla absurda para partidas rápidas cada fin de semana, como poca gravedad o todo murciélagos.',
+          '- Vuelve cada semana.',
+          '- Las partidas normales siguen igual.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Regra do fim de semana',
+        body: [
+          'Uma regra divertida para partidas rápidas todo fim de semana, como gravidade baixa ou só morcegos.',
+          '- Ela volta toda semana.',
+          '- As partidas normais continuam como são.',
+        ],
+      },
+      de: {
+        title: 'Wochenendregel',
+        body: [
+          'Jedes Wochenende eine alberne Regel für Schnellspiele, etwa wenig Schwerkraft oder nur Fledermäuse.',
+          '- Sie kommt jede Woche wieder.',
+          '- Normale Spiele bleiben wie sie sind.',
+        ],
+      },
+      fr: {
+        title: 'Règle du week-end',
+        body: [
+          'Chaque week-end, une règle folle pour les parties rapides, comme la faible gravité ou rien que des chauves-souris.',
+          '- Elle revient chaque semaine.',
+          '- Les parties normales ne changent pas.',
+        ],
+      },
+      ja: {
+        title: '週末ルール',
+        body: [
+          '毎週末、低重力やコウモリだけなど、おかしなルールのクイックプレイ。',
+          '- 毎週くり返します。',
+          '- ふだんの試合はそのままです。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-07-try-on',
+    date: '2027-04-01',
+    kind: 'coming',
+    stage: 'next',
+    text: {
+      en: {
+        title: 'Try on and wish list',
+        body: [
+          'Try any look on your own tardigrade before you decide, and pin the one you want most.',
+          '- No pop-ups, no pressure.',
+          '- Your wish shows how close you are.',
+        ],
+      },
+      es: {
+        title: 'Pruébatelo y lista de deseos',
+        body: [
+          'Prueba cualquier look en tu tardígrado antes de decidir y fija el que más quieras.',
+          '- Sin ventanas emergentes ni presión.',
+          '- Tu deseo muestra cuánto te falta.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Experimente e lista de desejos',
+        body: [
+          'Experimente qualquer visual no seu tardígrado antes de decidir e fixe o que você mais quer.',
+          '- Sem pop-ups e sem pressão.',
+          '- Seu desejo mostra quanto falta.',
+        ],
+      },
+      de: {
+        title: 'Anprobieren und Wunschliste',
+        body: [
+          'Probiere jedes Aussehen an deinem Bärtierchen aus, bevor du dich entscheidest, und merke dir deinen Favoriten.',
+          '- Keine Pop-ups, kein Druck.',
+          '- Dein Wunsch zeigt, wie nah du dran bist.',
+        ],
+      },
+      fr: {
+        title: 'Essayer et liste d’envies',
+        body: [
+          'Essaie n’importe quel look sur ton tardigrade avant de te décider, et épingle celui que tu veux le plus.',
+          '- Pas de fenêtres, pas de pression.',
+          '- Ton souhait montre où tu en es.',
+        ],
+      },
+      ja: {
+        title: '試着とほしいものリスト',
+        body: [
+          '決める前に、どんな見た目も自分のクマムシで試せます。いちばんほしいものを1つ固定できます。',
+          '- ポップアップも、急かしもありません。',
+          '- あとどれくらいかが見えます。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-07-journal',
+    date: '2027-06-01',
+    kind: 'coming',
+    stage: 'later',
+    text: {
+      en: {
+        title: 'Tardi journal',
+        body: [
+          'A book of every weapon, medal, hat and map you have found, with blank pages for what is left.',
+          '- Little hints for how to find each one.',
+          '- Collect at your own pace.',
+        ],
+      },
+      es: {
+        title: 'Diario tardi',
+        body: [
+          'Un libro con cada arma, medalla, sombrero y mapa que has encontrado, con páginas en blanco para lo que falta.',
+          '- Pequeñas pistas para encontrar cada uno.',
+          '- Colecciona a tu ritmo.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Diário tardi',
+        body: [
+          'Um livro com cada arma, medalha, chapéu e mapa que você encontrou, com páginas em branco para o que falta.',
+          '- Dicas para achar cada um.',
+          '- Colecione no seu ritmo.',
+        ],
+      },
+      de: {
+        title: 'Tardi-Tagebuch',
+        body: [
+          'Ein Buch mit jeder Waffe, Medaille, Mütze und Karte, die du gefunden hast, mit leeren Seiten für den Rest.',
+          '- Kleine Hinweise, wie du jedes findest.',
+          '- Sammle in deinem Tempo.',
+        ],
+      },
+      fr: {
+        title: 'Journal tardi',
+        body: [
+          'Un livre avec chaque arme, médaille, chapeau et carte que tu as trouvés, et des pages vides pour la suite.',
+          '- De petits indices pour trouver chacun.',
+          '- Collectionne à ton rythme.',
+        ],
+      },
+      ja: {
+        title: 'クマムシ日記',
+        body: [
+          '見つけた武器・メダル・帽子・マップを集めた本。まだのものは白紙のページです。',
+          '- 見つけ方のヒントつき。',
+          '- 自分のペースで集められます。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-07-friends-board',
+    date: '2027-09-01',
+    kind: 'coming',
+    stage: 'later',
+    text: {
+      en: {
+        title: 'Friends board',
+        body: [
+          'See how your friends did in the daily challenges, and your record against each of them.',
+          '- Only people you have added.',
+          '- Friendly, never shaming.',
+        ],
+      },
+      es: {
+        title: 'Tablón de amigos',
+        body: [
+          'Mira cómo les fue a tus amigos en los desafíos diarios y tu récord contra cada uno.',
+          '- Solo gente que has añadido.',
+          '- Amistoso, sin humillar.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Placar de amigos',
+        body: [
+          'Veja como seus amigos foram nos desafios diários e o seu histórico contra cada um.',
+          '- Só quem você adicionou.',
+          '- Amigável, sem constranger.',
+        ],
+      },
+      de: {
+        title: 'Freundestafel',
+        body: [
+          'Sieh, wie deine Freunde bei den Tagesaufgaben abgeschnitten haben, und deine Bilanz gegen jeden.',
+          '- Nur Leute, die du hinzugefügt hast.',
+          '- Freundlich, nie beschämend.',
+        ],
+      },
+      fr: {
+        title: 'Tableau des amis',
+        body: [
+          'Vois comment tes amis ont fait aux défis du jour, et ton bilan face à chacun.',
+          '- Seulement les amis que tu as ajoutés.',
+          '- Amical, jamais humiliant.',
+        ],
+      },
+      ja: {
+        title: 'フレンドボード',
+        body: [
+          'デイリーチャレンジの友だちの結果と、それぞれとの対戦成績が見られます。',
+          '- 追加した人だけ。',
+          '- なかよく、はじをかかせません。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-07-trick-shots',
+    date: '2027-10-01',
+    kind: 'coming',
+    stage: 'later',
+    text: {
+      en: {
+        title: 'Trick shot ladder',
+        body: [
+          'Puzzles where one clever shot clears the board, getting trickier as you climb.',
+          '- Short and quick to try again.',
+          '- Checked the same way as the daily challenges.',
+        ],
+      },
+      es: {
+        title: 'Escalera de tiros magistrales',
+        body: [
+          'Puzles en los que un disparo ingenioso despeja el tablero, cada vez más difíciles.',
+          '- Cortos y rápidos de repetir.',
+          '- Se comprueban igual que los desafíos diarios.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Escada de tiros especiais',
+        body: [
+          'Quebra-cabeças em que um tiro esperto limpa o cenário, cada vez mais difíceis.',
+          '- Curtos e rápidos de repetir.',
+          '- Conferidos como os desafios diários.',
+        ],
+      },
+      de: {
+        title: 'Trickschuss-Leiter',
+        body: [
+          'Rätsel, bei denen ein cleverer Schuss alles löst, immer kniffliger.',
+          '- Kurz und schnell noch einmal versucht.',
+          '- Geprüft wie die Tagesaufgaben.',
+        ],
+      },
+      fr: {
+        title: 'Échelle des tirs d’adresse',
+        body: [
+          'Des énigmes où un seul tir malin règle tout, de plus en plus difficiles.',
+          '- Courtes et faciles à recommencer.',
+          '- Vérifiées comme les défis du jour.',
+        ],
+      },
+      ja: {
+        title: 'トリックショット・ラダー',
+        body: [
+          'うまい一発で全部倒すパズル。上るほどむずかしくなります。',
+          '- 短くて、すぐやり直せます。',
+          '- デイリーチャレンジと同じ方法でチェックします。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-07-couch-tournament',
+    date: '2027-11-01',
+    kind: 'coming',
+    stage: 'later',
+    text: {
+      en: {
+        title: 'Couch tournament',
+        body: [
+          'A bracket for friends passing one device around, with a winner at the end.',
+          '- Two to eight players.',
+          '- No accounts needed.',
+        ],
+      },
+      es: {
+        title: 'Torneo en el sofá',
+        body: [
+          'Un cuadro de torneo para amigos que se pasan un dispositivo, con un ganador al final.',
+          '- De dos a ocho jugadores.',
+          '- Sin cuentas.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Torneio no sofá',
+        body: [
+          'Uma chave de torneio para amigos que passam um aparelho de mão em mão, com um vencedor no fim.',
+          '- De dois a oito jogadores.',
+          '- Sem contas.',
+        ],
+      },
+      de: {
+        title: 'Sofa-Turnier',
+        body: [
+          'Ein Turnierbaum für Freunde an einem Gerät, mit einem Sieger am Ende.',
+          '- Zwei bis acht Spieler.',
+          '- Keine Konten nötig.',
+        ],
+      },
+      fr: {
+        title: 'Tournoi sur le canapé',
+        body: [
+          'Un tableau de tournoi pour des amis qui se passent un appareil, avec un vainqueur à la fin.',
+          '- De deux à huit joueurs.',
+          '- Pas besoin de compte.',
+        ],
+      },
+      ja: {
+        title: 'ソファ・トーナメント',
+        body: [
+          '1台を回して遊ぶ友だち向けのトーナメント表。最後に優勝者が決まります。',
+          '- 2〜8人。',
+          '- アカウントは不要です。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-07-boss-co-op',
+    date: '2028-01-01',
+    kind: 'coming',
+    stage: 'later',
+    text: {
+      en: {
+        title: 'Co-op boss',
+        body: [
+          'Team up with friends against one giant boss.',
+          '- Win or lose together.',
+          '- Needs its own design first.',
+        ],
+      },
+      es: {
+        title: 'Jefe cooperativo',
+        body: [
+          'Únete a tus amigos contra un jefe gigante.',
+          '- Ganan o pierden juntos.',
+          '- Primero necesita su propio diseño.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Chefão cooperativo',
+        body: [
+          'Junte-se aos amigos contra um chefão gigante.',
+          '- Vocês vencem ou perdem juntos.',
+          '- Precisa primeiro de um design próprio.',
+        ],
+      },
+      de: {
+        title: 'Koop-Boss',
+        body: [
+          'Tu dich mit Freunden gegen einen riesigen Boss zusammen.',
+          '- Ihr gewinnt oder verliert gemeinsam.',
+          '- Braucht zuerst ein eigenes Design.',
+        ],
+      },
+      fr: {
+        title: 'Boss en coop',
+        body: [
+          'Allie-toi à tes amis contre un boss géant.',
+          '- Vous gagnez ou perdez ensemble.',
+          '- Demande d’abord sa propre conception.',
+        ],
+      },
+      ja: {
+        title: '協力ボス戦',
+        body: [
+          '友だちと力を合わせて、巨大ボスに挑みます。',
+          '- 勝つのも負けるのもみんな一緒。',
+          '- まず専用の設計が必要です。',
         ],
       },
     },

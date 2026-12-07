@@ -1,7 +1,12 @@
 // In-game HUD (DOM overlay): turn timer, wind, team health, weapon panel,
 // banners and touch controls.
 
+import { fireSwitches } from './fireSwitches';
+import { saveControls } from '../account/session';
 import type { TeamTally } from '../stats/tally';
+import { MEDALS, MEDAL_IDS, type Medal, type MedalId } from '../stats/medals';
+import { SERIES_WINS, champion } from '../stats/series';
+import { progressBlock, type LevelShown } from './levels';
 import { emblemSvg } from '../render/emblems';
 import { hiddenTeamsKey, teamLabel } from '../net/blocked';
 import { BTN_DOWN, BTN_FIRE, BTN_LEFT, BTN_RIGHT, BTN_UP, PRESS_JUMP, TICK_RATE, type WorldState } from '../sim/types';
@@ -35,6 +40,41 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   if (cls) e.className = cls;
   if (text !== undefined) e.textContent = text;
   return e;
+}
+
+/** The best of three so far: each team's games, and who has taken it. */
+function seriesScore(s: WorldState, wins: readonly number[]): HTMLElement {
+  const box = el('div', 'series');
+  const champ = champion(wins);
+  box.append(el('p', 'series-title', champ >= 0 ? t('{team} takes the series!', { team: teamLabel(s.teams[champ]) }) : t('Best of 3: first to {n} wins', { n: SERIES_WINS })));
+  const row = el('ul', 'series-teams');
+  for (const tm of s.teams) {
+    const li = el('li', champ === tm.id ? 'champion' : '');
+    li.style.setProperty('--team', hex(shown(tm.color)));
+    li.append(el('span', '', `${teamSymbol(tm.color)}${teamLabel(tm)}`), el('b', '', `${wins[tm.id] ?? 0}`));
+    row.append(li);
+  }
+  box.append(row);
+  return box;
+}
+
+/** The match's medals, by team, each with how many times. */
+function medalList(s: WorldState, medals: readonly Medal[]): HTMLElement {
+  const list = el('ul', 'gameover-medals');
+  list.setAttribute('aria-label', t('Medals'));
+  for (const tm of s.teams) {
+    for (const id of MEDAL_IDS) {
+      const n = medals.filter((m) => m.team === tm.id && m.id === id).length;
+      if (!n) continue;
+      const li = el('li', '', `${MEDALS[id].icon} ${t(MEDALS[id].name)}${n > 1 ? ` ×${n}` : ''}`);
+      li.style.setProperty('--team', hex(shown(tm.color)));
+      li.title = teamLabel(tm);
+      li.append(el('span', 'sr-only', ` (${teamLabel(tm)})`));
+      li.prepend(el('span', 'medal-team', teamSymbol(tm.color)));
+      list.append(li);
+    }
+  }
+  return list;
 }
 
 /** Everyone's numbers, winner first. */
@@ -115,11 +155,19 @@ export class Hud {
   private fuseBtn = el('button', 'hud-btn hud-fuse');
   private panel = el('div', 'weapon-panel hidden');
   private info = el('p', 'weapon-info');
+  /** "?" by the weapon button: how Fire works, switchable without leaving the match. */
+  private helpBtn = el('button', 'hud-btn hud-help');
+  private help = el('div', 'weapon-panel aim-help hidden');
   /** The weapon in hand (for the panel's line when nothing is pointed at). */
   private inHand = 'bazooka';
   /** A weapon just picked from the panel: its line shows as the hint until `until`. */
   private picked: { id: string; at: number; until: number } | null = null;
   private gameOver = el('div', 'overlay hidden');
+  /** What the match gave toward the player's level, for the results. */
+  private progress: HTMLElement | null = null;
+  private goals: HTMLElement | null = null;
+  /** Medals just earned. */
+  private medals = el('div', 'medal-pops');
   private touch = el('div', 'touch-pad');
   /** The ▲▼ aim buttons: hidden for weapons that don't aim (strikes, drops...). */
   private aimPad: HTMLElement | null = null;
@@ -160,14 +208,43 @@ export class Hud {
     };
     const bottom = el('div', 'hud-bottom');
     const tools = el('div', 'hud-tools');
-    tools.append(this.fuseBtn, this.weaponBtn);
+    this.helpBtn.textContent = '?';
+    this.helpBtn.title = t('Aiming and firing');
+    this.helpBtn.setAttribute('aria-label', t('Aiming and firing'));
+    this.helpBtn.onclick = () => this.toggleHelp();
+    tools.append(this.helpBtn, this.fuseBtn, this.weaponBtn);
     const clock = el('div', 'hud-clock');
     clock.append(this.timer, this.round);
     bottom.append(clock, this.teams, tools);
 
     this.buildPanel();
-    this.root.append(top, this.banner, this.hint, bottom, this.panel, this.gameOver);
+    this.root.append(top, this.banner, this.hint, this.medals, bottom, this.panel, this.help, this.gameOver);
     if (touchMode) this.buildTouch();
+  }
+
+  /** Opens the aiming and firing choices by themselves, once, with a line saying what's new. */
+  showDragIntro(): void {
+    this.toggleHelp(true, true);
+  }
+
+  private toggleHelp(open = this.help.classList.contains('hidden'), intro = false): void {
+    this.help.classList.toggle('hidden', !open);
+    if (!open) return;
+    this.togglePanel(false);
+    const draw = (changed = false) => {
+      const title = el('h2', '', `🎮 ${t('Aiming and firing')}`);
+      const lead = intro ? el('p', 'account-note', t('New: you can drag from your tardigrade to aim, and even throw by letting go. Pick how you like it. You can change this any time with the ? button.')) : null;
+      const close = el('button', 'hud-btn', t('Done'));
+      close.onclick = () => this.toggleHelp(false);
+      const note = el('p', 'account-note', t('Drag, tap to fire and the power bar switches are also in Settings → Game controls. The power bar switches start with your next match.'));
+      this.help.replaceChildren(title, ...(lead ? [lead] : []), ...fireSwitches((next) => {
+        // (Signed in, they're saved to the account; if that fails they still last for this visit.)
+        void saveControls(next).catch(() => {});
+        draw(true);
+      }), note, close);
+      if (changed) this.help.querySelector('button')?.focus();
+    };
+    draw();
   }
 
   private buildPanel(): void {
@@ -234,6 +311,8 @@ export class Hud {
   }
 
   togglePanel(show?: boolean): void {
+    // (One pop-up at a time.)
+    if (show !== false) this.help.classList.add('hidden');
     const open = show ?? this.panel.classList.contains('hidden');
     if (open && !this.humanTurn) return;
     if (open) this.showInfo(null);
@@ -301,7 +380,18 @@ export class Hud {
     onAgain: () => void,
     onMenu: () => void,
     labels: readonly [string, string] = [t('Play again'), t('Main menu')],
-    extra: { stats?: readonly TeamTally[]; onReplay?: () => void; onShare?: () => Promise<string>; reviewUrl?: string } = {},
+    extra: {
+      stats?: readonly TeamTally[];
+      medals?: readonly Medal[];
+      /** Best of three: games won per team, and the offer to turn this match into one. */
+      series?: readonly number[];
+      onBestOf3?: () => void;
+      /** Online, for the host: start the next match now. */
+      onRematch?: () => void;
+      onReplay?: () => void;
+      onShare?: () => Promise<string>;
+      reviewUrl?: string;
+    } = {},
   ): void {
     const w = s.turn.winner;
     this.gameOver.innerHTML = '';
@@ -311,8 +401,17 @@ export class Hud {
     const title = el('h1', 'title-small', w >= 0 ? t('{team} wins!', { team: `${teamSymbol(s.teams[w].color)}${teamLabel(s.teams[w])}` }) : t('Draw!'));
     if (w >= 0) title.style.color = hex(shown(s.teams[w].color));
     box.append(title);
+    if (extra.series) box.append(seriesScore(s, extra.series));
     if (extra.stats && !s.race) box.append(statsTable(s, extra.stats));
+    if (extra.medals?.length) box.append(medalList(s, extra.medals));
+    if (this.progress) box.append(this.progress);
+    if (this.goals) box.append(this.goals);
     const tools = el('div', 'gameover-tools');
+    if (extra.onBestOf3) {
+      const three = el('button', 'hud-btn best-of-3', t('🏆 Best of 3'));
+      three.onclick = extra.onBestOf3;
+      tools.append(three);
+    }
     if (extra.onReplay) {
       const replay = el('button', 'hud-btn', t('🎬 Winning shot'));
       replay.onclick = extra.onReplay;
@@ -344,10 +443,57 @@ export class Hud {
     menu.onclick = onMenu;
     const go = el('div', 'gameover-go');
     go.append(again, menu);
+    let first = again;
+    if (extra.onRematch) {
+      const rematch = el('button', 'big-btn rematch', t('Rematch'));
+      rematch.onclick = () => {
+        rematch.disabled = true;
+        extra.onRematch!();
+      };
+      again.classList.add('secondary');
+      go.prepend(rematch);
+      first = rematch;
+    }
     box.append(go);
     this.gameOver.append(box);
     this.gameOver.classList.remove('hidden');
-    again.focus();
+    first.focus();
+  }
+
+  /** The XP bar on the results (put in whether they're up yet or not: it can arrive after). */
+  showProgress(gain: number, now: LevelShown, before?: LevelShown): void {
+    this.progress = progressBlock(gain, now, before);
+    const box = this.gameOver.querySelector('.gameover-box');
+    if (!box) return;
+    box.querySelector('.gameover-xp')?.remove();
+    const anchor = box.querySelector('.gameover-tools') ?? box.querySelector('.gameover-go');
+    box.insertBefore(this.progress, anchor);
+  }
+
+  /** What Today's goals and the Moss stamp gave (put in whether the results are up yet or not). */
+  showGoals(block: HTMLElement): void {
+    this.goals = block;
+    const box = this.gameOver.querySelector('.gameover-box');
+    if (!box) return;
+    box.querySelector('.gameover-goals')?.remove();
+    box.insertBefore(block, box.querySelector('.gameover-tools') ?? box.querySelector('.gameover-go'));
+  }
+
+  /** A medal just earned: a card under the clock, one at a time. */
+  showMedal(id: MedalId, team: WorldState['teams'][number]): void {
+    const card = el('div', 'medal-pop');
+    card.setAttribute('role', 'status');
+    card.dataset.medal = id;
+    card.style.setProperty('--team', hex(shown(team.color)));
+    const words = el('span', 'medal-words');
+    words.append(el('b', '', t(MEDALS[id].name)), el('small', '', `${teamSymbol(team.color)}${teamLabel(team)}`));
+    const icon = el('span', 'medal-icon', MEDALS[id].icon);
+    icon.setAttribute('aria-hidden', 'true');
+    card.append(icon, words);
+    this.medals.append(card);
+    // At most three on screen; each goes by itself.
+    while (this.medals.childElementCount > 3) this.medals.firstElementChild!.remove();
+    setTimeout(() => card.remove(), 3500);
   }
 
   /** Hide the end-of-match box (while the winning shot plays again). */
@@ -459,6 +605,8 @@ export class Hud {
     this.aimPad?.classList.toggle('aim-off', !usesUpDown(def, !!me?.rope));
     this.weaponBtn.innerHTML = `<span class="wi">${def.icon}</span> ${t(def.name)}${ammoLeft > 0 ? ` ×${ammoLeft}` : ''}`;
     this.weaponBtn.disabled = !humanTurn || turn.phase !== 'aim';
+    this.helpBtn.disabled = !humanTurn || turn.phase !== 'aim';
+    if (this.helpBtn.disabled) this.help.classList.add('hidden');
     this.fuseBtn.style.display = def.projectile?.playerFuse ? '' : 'none';
     this.fuseBtn.textContent = `⏱ ${t('{s}s', { s: turn.fuseSeconds })}`;
     this.fuseBtn.dataset.fuse = String(turn.fuseSeconds);
@@ -501,8 +649,9 @@ export class Hud {
       else if (def.shower) hint = t('Fire to bring the slides crashing down!');
       else if (def.kind === 'melee') hint = t('Walk right up to them, then Fire to punch');
       else if (def.kind === 'hitscan') hint = tap ? t('Drag from your tardigrade to aim, then Fire') : t('Aim with ↑/↓, then Fire');
+      else if (def.kind === 'charge' && controls().dragAim === 'fire' && !turn.charging) hint = t('Drag out from your tardigrade, then let go to throw');
       else if (def.kind === 'charge') {
-        if (turn.charging) hint = tapFire ? t('Tap Fire again to throw') : t('Let go of Fire to throw');
+        if (turn.charging) hint = controls().dragAim === 'fire' && !tapFire ? t('Let go to throw, or drag back to your tardigrade to cancel') : tapFire ? t('Tap Fire again to throw') : t('Let go of Fire to throw');
         else if (tap) hint = tapFire ? t('Drag from your tardigrade to aim, then tap Fire to power up') : t('Drag from your tardigrade to aim, then hold Fire to power up');
         else hint = tapFire ? t('Aim with ↑/↓, then tap Fire to power up') : t('Aim with ↑/↓, then hold Fire to power up');
       }

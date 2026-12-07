@@ -22,8 +22,10 @@ export const USAGE_DEVICES = ['phone', 'tablet', 'desktop'] as const;
 export const USAGE_ERRORS = ['error', 'promise', 'webgl', 'audio', 'desync'] as const;
 /** Where the game was: the menus, or a match by its mode (watching a replay, or an online match as a spectator). */
 export const USAGE_PLACES = ['menu', ...USAGE_MODES, 'replay', 'watch'] as const;
-/** The tutorial's steps, in order (src/ui/tutorial.ts), then finishing it. */
-export const USAGE_TUTORIAL = ['walk', 'jump', 'aim', 'look', 'weapons', 'pick', 'fire', 'hit', 'strike', 'wind', 'done'] as const;
+/** The first lesson's steps, in order (src/ui/tutorial.ts), then finishing it. ('wind' was in it until 1.2.0: older apps still send it.) */
+export const USAGE_TUTORIAL = ['walk', 'jump', 'aim', 'look', 'weapons', 'pick', 'fire', 'hit', 'bank', 'double', 'strike', 'wind', 'done'] as const;
+/** Tardi School's later lessons (src/ui/lessons.ts). */
+export const USAGE_LESSONS = ['wind', 'cluster', 'punch'] as const;
 /** Where a "Get coins" button was tapped. */
 export const USAGE_COIN_TAPS = ['banner', 'hero', 'nav', 'wallet', 'looks', 'tab', 'item', 'bundle'] as const;
 /** Where coins are paid for. */
@@ -54,7 +56,7 @@ export const USAGE_EVENTS = {
   /** Seconds the game was on screen (the count is the seconds). */
   seconds: {},
   /** A menu page opened. */
-  page: { page: ['lobby', 'stats', 'shop', 'account', 'settings', 'sales', 'guide', 'looks', 'team', 'practice', 'online', 'news'] },
+  page: { page: ['lobby', 'stats', 'shop', 'account', 'settings', 'sales', 'guide', 'looks', 'team', 'practice', 'online', 'news', 'school'] },
   /** A match started. */
   match: { mode: USAGE_MODES, skill: USAGE_SKILLS },
   /** A match ended: how it went for the player, or left before the end. */
@@ -67,6 +69,8 @@ export const USAGE_EVENTS = {
   error: { kind: USAGE_ERRORS, where: USAGE_PLACES },
   /** A tutorial step reached (or the tutorial finished). */
   tutorial: { step: USAGE_TUTORIAL },
+  /** A Tardi School lesson started or finished. */
+  lesson: { lesson: USAGE_LESSONS, step: ['start', 'done'] },
   /** A "Get coins" button tapped. */
   coinstap: { from: USAGE_COIN_TAPS },
   /** A coin pack chosen (its checkout opened). */

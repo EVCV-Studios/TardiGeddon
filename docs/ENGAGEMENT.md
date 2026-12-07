@@ -44,7 +44,7 @@ Version numbers are suggestions; sizes are rough guesses.
 | 1.1.0 **See your shots** | Weapon trails, last-shot line, touch aiming (section 5) | Medium | No | No |
 | 1.2.0 **Tardi School** | New first lesson, lessons 1 to 3, style cards and tips (sections 5 and 6) | Medium to large | No | No (usage catalogue: check `docs/USAGE.md`) |
 | 1.3.0 **One more match** | Medals, rematch, best-of-3, shareable daily result | Medium | No | No |
-| 1.4.0 **Levels** | Levels, little incentives, lesson Slime rewards, new Slime looks (sections 7 to 9) | Large | Yes | Terms 5.0.2 and 5.6, Privacy, store answers |
+| 1.4.0 **Levels** | Levels, little incentives, lesson Slime rewards, new Slime looks (sections 7 to 9). **Built so far (shipped as 1.2.0):** XP, levels 1 to 50, Slime and coin rewards, catch-up, Stats pill, lobby chip, results progress, level pop-up. **Not built yet:** level looks and badge, daily-goal incentives, lesson Slime rewards | Large | Yes | Terms 5.0.2 and 5.6.4 and Privacy 2.2 updated; store answers still to check |
 | 1.5.0 **Big moments** | Slow motion, shot of the match, more banter | Medium | No | No |
 | 1.6.0 **Today** | Today card, Moss stamps, friends board | Large | Yes | Terms 5.6, Privacy |
 | 1.7.0 **Solo adventure** | CPU battles and bosses with stars (needs its own design first) | Very large | For saved progress | Check when designed |
@@ -62,7 +62,7 @@ journal, map and scheme swapping, remaining lessons (a few per release).
 
 ### On the public roadmap
 Posted as "coming" items in `src/news/news.ts` (ids start `2026-12-06-`):
-**Next:** See your shots, Tardi School, Medals and rematches. **Later:** Player
+**Shipped:** See your shots, Medals and rematches. **Now:** Tardi School. **Later:** Player
 levels, Daily goals, Solo adventure. Move an item to `now` when work starts;
 the update that delivers it says `ships: '<id>'`.
 
@@ -86,7 +86,10 @@ From player feedback.
 
 Players aren't finding much of this.
 
-### Weapon trails (new)
+### Weapon trails (have, 1.1.0)
+Built in `src/render/trails.ts`; the setting is Settings → Accessibility → Shot
+trails. Guns and the Silk Rope fire no projectile, so they leave no trail.
+
 - A trail behind every projectile in flight, with each cluster piece its own.
 - Your **last shot stays as a faint line** on your next turn, with a mark where
   it landed, so you can correct your aim.
@@ -96,13 +99,21 @@ Players aren't finding much of this.
 - Trail looks could later be a cosmetic or level reward. The plain trail and
   last-shot line are free for everyone.
 
-### Touch aiming
+### Touch aiming (have, 1.1.0, except pull back and let go)
+Built in `src/render/touchAim.ts` and `src/match.ts`.
+
 - A larger, visible drag handle on your tardigrade, with an arrow while dragging.
 - Fine-tune: dragging further from the tardigrade gives finer angle control.
 - Angle and last-used power shown by your finger, not hidden under it.
 - A marker on the power bar at your last shot's power.
-- Optional "pull back and let go": drag sets angle and power together, with a
-  clear cancel area. Needs testing on real phones before it could be a default.
+- **Built (1.3.0):** Settings → Game controls → "Drag from your tardigrade": Off, Aim
+  (default, as before) or Aim and fire. Aim and fire holds the real charge while you
+  drag, capped at the power your finger's distance asks for (full power at about
+  38% of the screen's short side); letting go throws, and letting go inside the
+  cancel ring (or a cancelled touch) calls it off. Weapons with no charge fire on
+  release. The sim is unchanged (it reuses Fire and the `power` command). It opens
+  once, by itself, in a first local match. Still needs trying on real phones before
+  Aim and fire could be the default.
 
 ### Making features obvious
 | Where | What |
@@ -161,6 +172,15 @@ One weapon or pair, about a minute each, on a purpose-built map.
 - A season weapon try-out never unlocks it, never mentions money, and shows its
   Slime price only if the player looks.
 - Each lesson is data (map, weapons, steps), so a new weapon ships with one.
+
+### Built so far
+The first lesson and lessons 1 to 3 (`src/ui/lessons.ts` the list and the
+daily offer, `lessonWorlds.ts` the maps, `tutorial.ts` the steps;
+`tests/tutorial.test.ts` plays each one through). It was built before
+1.1.0 was released, so it goes out in that version. Still to do: lessons on
+styles, Customise and the map editor, lessons 4 onwards, and the
+Slime reward. Section 5's style cards, grouped Customise with Reset, "?" firing
+controls, lobby tips (`src/ui/tips.ts`) and Ways to play are built too.
 
 ### Building it
 Start with the new first lesson and lessons 1 to 3. Needs sim tests that each
@@ -238,6 +258,16 @@ Small, positive, and never a penalty for missing them:
 - Unfinished goals carry over until there are 6, so a weekend player misses little.
 - One free swap a day. No goal that rewards bad play (damaging yourself, quitting).
 - CPU matches count, so offline-first and shy players aren't excluded.
+
+### Built so far (1.4.0)
+- Today card in the lobby (`src/ui/today.ts`): three goals a day, the same for everyone,
+  picked from the date (`src/shop/goals.ts`). 20 Slime each, paid by the server at the end
+  of a match (`server/goals.ts`) and shown on the results screen. Carry-over up to 6 open.
+- Moss stamps: one for each day a match is finished; every 7th pays 150 Slime. Never reset.
+- Pays Slime only (never coins), never sold. Signed out, goals count on the device with no payout.
+- Not built yet: the free daily swap, mastery, rotating mini game, weekend rule, friends board.
+- **Needs owner sign-off:** Terms 5.6, Privacy Policy and the store Data safety answers must
+  say the server now keeps per-day goal progress and a stamp count per account.
 
 ### Stamps and mastery
 - **Moss stamps:** one stamp for each day you finish a match. Every 7th stamp
@@ -345,6 +375,12 @@ is heading against games children play.
 | Shot of the match replayed on the results screen, from the saved input frames | Medium |
 | Wider banter: tardigrades gloat, sulk, hold grudges | Small |
 
+**Built (1.1.0):** medals (`src/stats/medals.ts`; nothing stored, no rewards),
+Rematch, best of 3 (`src/stats/series.ts`; also the online host's Rematch on
+the results, but no online series) and the spoiler-free daily share. Not built:
+slow motion, shot of the match beyond the existing winning shot, wider banter,
+"Surprise me" and "one thing gained" on the results.
+
 **One more match** (autonomy)
 | Idea | Effort |
 |---|---|
@@ -388,3 +424,51 @@ Still open:
 2. Phone notifications at all?
 3. Is a player's level shown to opponents (recommended: yes, a small number)?
 4. Release order in section 4: levels sooner, or players' feedback first (recommended)?
+
+## 17. What the first weeks of numbers say (30 days to 6 Dec 2026)
+
+Anonymous daily totals from the Sales page (`docs/USAGE.md`). **Small and
+noisy**: about 250 opens in 30 days (36 on launch day, 47 on 6 Dec), counted
+as opens not people, and the owner's own testing is in there. Read them as
+pointers, not proof.
+
+| What | Number | Reading |
+|---|---|---|
+| Visits | 343; 26% under 10 s, 60% under a minute, 10% over 5 min | Most people look and leave |
+| CPU matches that ended in a result | 16 of 92 (the rest left part-way) | The biggest drop-off: people quit the first match |
+| Tutorial | 48 started, 1 reached "done" (steps walk 8, aim 7, fire 4) | The first lesson loses people at once; the new Tardi School first lesson is the fix |
+| Weapons fired | Spore Bazooka 218 of 418 | People never leave the default weapon |
+| Pages | lobby 330, shop 266, account 184, online 78, news 49 | Shop and Account get more visits than playing a mode |
+| Coins | 152 taps on Get coins, 8 checkouts started, 4 coin packs | Interest in the Shop is real; buying is rare at this size |
+| Friends loop | 11 private rooms made, 8 joined, 6 rematches | Playing with friends works when it happens |
+| Quick play | 5 waits (3 filled by the CPU) | Too small to say; an empty lobby is the risk |
+| Platforms | Android 135, web 68, iOS 44; 206 phone visits of 247 | Phones first |
+| Errors | 177 counted (CPU 64, tutorial 38, practice 24, targets 20) | Look into this first: more errors than matches finished |
+| Language | 236 English, 6 German, 5 French | Translations are not yet pulling people in |
+| Posters and links | 29 clicks (22 from posters) | Posters work a little; the numbers are tiny |
+
+**What to do about it, in order**
+1. Look into the match errors (`where=cpu`, `tutorial`) before anything else.
+2. Make the first match land: ship the new first lesson, and nudge a first
+   match toward a second weapon.
+3. Give people a reason to finish a match: medals, rematch (shipped),
+   Today goals, results-screen "close to your next reward".
+4. Grow what works: friends rooms, share-your-shot, the weekend rule.
+
+## 18. Decisions after the numbers (Dec 2026)
+
+- **No streaks.** Back to section 1: nothing is lost by staying away. Moss
+  stamps (never reset) and the Today card stay.
+- **Selling stays pull, not push** (section 11), plus **Try on and a wish
+  list**. No ads, no countdown offers, no random paid rewards.
+- **Earn a look by sharing**, one or two ever, never sold: reward the tap on
+  Share (not a post we can't check), never a rating or review (Apple and
+  Google forbid that), adults only, nothing personal in the shared text, and
+  say plainly it's a reward. Needs Terms 5.13-style wording first.
+- **Roadmap options for voting** (all "coming" posts, `2026-12-07-*`):
+  Next: Share your best shot, Weekend rule, Try on and wish list. Later:
+  Tardi journal, Friends board, Trick shot ladder, Couch tournament, Co-op
+  boss. Daily goals and Solo adventure were already there.
+- **Not on the roadmap yet** (still ideas): earn-a-look for sharing, rotating
+  mini game, CPU gauntlet, beat-my-ghost links, map and scheme swapping,
+  opt-in notifications (decision 2 in section 16 stays open).

@@ -4,13 +4,18 @@
 // the game's renderer to download.
 
 import { shown } from './render/palette';
-import { myUnlockedWeapons, reportCpuMatch, wearArena, wearMusic, wearSounds, wornLooks } from './account/session';
+import { account, myUnlockedWeapons, refreshAccount, reportCpuMatch, wearArena, wearMusic, wearSounds, wornLooks } from './account/session';
 import { MatchTally } from './stats/tally';
+import { MedalWatch } from './stats/medals';
+import { champion, recordWin } from './stats/series';
 import { TurnRecorder } from './stats/replay';
 import 'pixi.js/unsafe-eval';
 import { Application } from 'pixi.js';
-import { cloneWorld, createWorld, tick, type TeamConfig } from './sim/world';
-import { Coach, TutorialDummy, dummyPlayer, practiceWorld, tutorialWorld } from './ui/tutorial';
+import { aimVector, cloneWorld, createWorld, tick, type TeamConfig } from './sim/world';
+import { Coach, TutorialDummy, dummyPlayer, practiceWorld } from './ui/tutorial';
+import { lessonWorld } from './ui/lessonWorlds';
+import { noteMatchForTips } from './ui/tips';
+import type { LessonId } from './ui/lessons';
 import { EMPTY_INPUT, TICK_RATE, type InputFrame, type SimEvent, type WorldState } from './sim/types';
 import { GameRenderer } from './render/renderer';
 import { WEATHER_NAMES } from './render/weather';
@@ -32,6 +37,9 @@ import { loadProfiles, matchNames } from './ui/teams';
 import { InputCollector, attachKeyboard, doAction, type KeyboardHooks } from './input/input';
 import { actionFor, chargeStyle, controls } from './input/controls';
 import { WEAPONS } from './sim/weapons';
+import { noteLocalMatch, payoutBlock, todayShown } from './ui/today';
+import { DRAG_CANCEL_PX } from './render/touchAim';
+import { dragIntroSeen, markDragIntroSeen } from './ui/fireSwitches';
 import { Hud } from './ui/hud';
 import { CpuPlayer } from './ai/cpu';
 import { sfx, useSoundPack } from './audio/sfx';
@@ -80,7 +88,7 @@ export function gameApp(): Promise<Application> {
   })());
 }
 
-export type MatchMode = { kind: 'local'; setup: MatchSetup } | { kind: 'tutorial' } | { kind: 'practice'; endless: boolean } | { kind: 'challenge'; challenge: ChallengeKind } | { kind: 'replay'; replay: MatchReplay } | { kind: 'online'; client: NetClient; ls: Lockstep };
+export type MatchMode = { kind: 'local'; setup: MatchSetup } | { kind: 'tutorial'; lesson: LessonId } | { kind: 'practice'; endless: boolean } | { kind: 'challenge'; challenge: ChallengeKind } | { kind: 'replay'; replay: MatchReplay } | { kind: 'online'; client: NetClient; ls: Lockstep };
 
 export class Match {
   private local: WorldState | null = null;
@@ -105,6 +113,10 @@ export class Match {
   private challenge: ChallengeRun | null = null;
   /** Everyone's numbers for the end-of-match screen (every kind of match). */
   private stats: MatchTally | null = null;
+  /** Medals earned (stats/medals.ts). */
+  private medals = new MedalWatch();
+  /** A match set up in the menu (for rematches and a best of three). */
+  private setup: MatchSetup | null = null;
   /** Each turn's start and inputs, to show the winning shot again. */
   private recorder = new TurnRecorder();
   /** Showing the winning shot again: its own copy of the world, and how far through its frames. */
@@ -119,7 +131,7 @@ export class Match {
     this.lastPoke = performance.now();
   };
   private detachKeys: () => void;
-  private pointers = new Map<number, { x: number; y: number; startX: number; startY: number; moved: boolean; aim: boolean; button: number }>();
+  private pointers = new Map<number, { x: number; y: number; startX: number; startY: number; moved: boolean; aim: boolean; button: number; charging: boolean }>();
   private pinchDist = 0;
   private over = false;
   private destroyed = false;
@@ -157,7 +169,7 @@ export class Match {
     private onAgain: () => void,
   ) {
     if (mode.kind === 'local') {
-      const setup = mode.setup;
+      const setup = (this.setup = mode.setup);
       const teams: TeamConfig[] = setup.players.map((cpu, i) => {
         const p = setup.teams[i];
         return { name: p.name, color: p.color, ...wornLooks(p), names: matchNames(p, i), cpu, ...(cpu ? {} : { charge: chargeStyle(controls()) }) };
@@ -175,9 +187,9 @@ export class Match {
     } else if (mode.kind === 'tutorial') {
       const p = loadProfiles()[0];
       const you: TeamConfig = { name: p.name, color: p.color, ...wornLooks(p), names: matchNames(p, 0), cpu: false, charge: chargeStyle(controls()) };
-      this.local = createWorld(tutorialWorld(you));
+      this.local = lessonWorld(mode.lesson, you);
       this.cpu.set(1, new TutorialDummy());
-      this.coach = new Coach(touchMode, { onMenu, onAgain });
+      this.coach = new Coach(mode.lesson, touchMode, { onMenu, onAgain });
       this.usageMode = 'tutorial';
     } else if (mode.kind === 'challenge') {
       // Today's challenge: the same world for everyone; our team's looks are our own.
@@ -205,6 +217,8 @@ export class Match {
     }
 
     if (this.usageMode) usage('match', { mode: this.usageMode, skill: this.usageSkill });
+    // After a real match (not a lesson), the lobby may have a "Did you know?".
+    if (this.usageMode && mode.kind !== 'tutorial') noteMatchForTips();
     setUsagePlace(this.usageMode ?? (mode.kind === 'replay' ? 'replay' : 'watch'));
     // Chosen once: "Surprise me" must not change the world when the view is rebuilt mid-match.
     // Online, the host may have picked the world for everyone.
@@ -358,8 +372,21 @@ export class Match {
   private showResults(labels: readonly [string, string]): void {
     if (this.destroyed) return;
     const stats = this.stats?.teams;
+    const setup = this.setup;
+    const net = this.net;
+    const room = net?.client.room;
+    // Online, the room's host can start the next one straight from here (everyone follows).
+    const host = !!room && !!net && net.ls.you >= 0 && room.slots[net.ls.you]?.host === true;
     this.hud.showGameOver(this.state, this.onAgain, this.onMenu, labels, {
       stats,
+      medals: this.medals.earned,
+      series: setup?.series,
+      onBestOf3: setup && !setup.series ? () => {
+        // This game counts as the first of the three.
+        setup.series = recordWin(undefined, this.state.teams.length, this.state.turn.winner);
+        this.onAgain();
+      } : undefined,
+      onRematch: host ? () => net!.client.send({ t: 'start', scheme: this.state.scheme }) : undefined,
       onReplay: this.recorder.winningShot() ? () => this.startReplay() : undefined,
       onShare: stats ? () => shareMatch(this.state, stats) : undefined,
       reviewUrl: this.reviewAsk() ?? undefined,
@@ -489,6 +516,7 @@ export class Match {
         if (human && !pb) this.countShots(fresh);
         this.tally?.add(s, fresh);
         this.statsFor(s).add(s, fresh);
+        this.callMedals(s, fresh);
         if (this.challenge && this.challenge.played(s, input, fresh)) this.finishChallenge(s);
       }
     }
@@ -503,6 +531,8 @@ export class Match {
     this.banter.onEvents(this.state, this.events, (id, text) => this.renderer.say(id, text));
     this.playSounds(this.events);
     this.events.length = 0;
+    this.renderer.showLastShot = this.isHumanTurn();
+    this.renderer.touchScreen = touchMode;
     this.renderer.render(this.state, Math.min(1, this.acc / TICK_MS), dt / 1000, true);
     this.hud.update(this.state, this.isHumanTurn());
     this.captions.update();
@@ -572,6 +602,35 @@ export class Match {
     this.recorder.after(fresh);
     if (mine) this.countShots(fresh);
     this.statsFor(ls.state).add(ls.state, fresh);
+    this.callMedals(ls.state, fresh);
+  }
+
+  /** The level the signed-in player was at when the match began, to show how far it moved them. */
+  private levelAtStart = account().me?.level;
+  /** Today's goals as they were when the match began, to show what it finished. */
+  private todayAtStart = JSON.parse(JSON.stringify(todayShown())) as ReturnType<typeof todayShown>;
+
+  /** What the match did for Today's goals and the Moss stamp, on the results. */
+  private showGoals(): void {
+    if (this.destroyed) return;
+    const block = payoutBlock(this.todayAtStart, todayShown(), !!account().me?.user);
+    if (block) this.hud.showGoals(block);
+  }
+
+  /** The XP the match gave, and the bar for it, on the results (`gain` null: work it out from the account). */
+  private showXp(gain: number | null): void {
+    const now = account().me?.level;
+    if (this.destroyed || !now) return;
+    const before = this.levelAtStart;
+    const given = gain ?? (before ? now.xp - before.xp : 0);
+    if (given > 0) this.hud.showProgress(given, now, before);
+  }
+
+  /** Medals are called out as they're earned. */
+  private callMedals(s: WorldState, fresh: SimEvent[]): void {
+    // (Not in lessons or challenge runs, which aren't fights between teams.)
+    if (this.coach || this.challenge) return;
+    for (const m of this.medals.add(s, fresh)) this.hud.showMedal(m.id, s.teams[m.team]);
   }
 
   /** The player's own shots, by weapon (anonymous statistics). */
@@ -711,11 +770,22 @@ export class Match {
             // Only matches against someone have a winner for the player; the rest are just done.
             const m = this.usageMode;
             this.usageEnd(m !== 'cpu' && m !== 'online' ? 'done' : e.winner < 0 ? 'draw' : youLost ? 'lost' : 'won');
+            if (this.setup?.series) this.setup.series = recordWin(this.setup.series, this.state.teams.length, e.winner);
             if (this.tally) {
               noteCpuResult(e.winner === 0);
-              void reportCpuMatch({ won: e.winner === 0, ...this.tally.teams[0] }).then((slime) => {
+              // Not signed in: Today counts on this device (nothing is paid).
+              if (!account().me?.user) noteLocalMatch({ mode: 'cpu', won: e.winner === 0, popped: this.tally.teams[0].popped });
+              void reportCpuMatch({ won: e.winner === 0, ...this.tally.teams[0] }).then(({ slime, xp }) => {
                 if (slime > 0 && !this.destroyed) this.hud.showBanner(t('+{n} Slime 🟢', { n: slime }), 0x5aa83a, 3);
+                this.showXp(xp);
+                this.showGoals();
               });
+            } else if (this.net && this.net.ls.you >= 0 && account().me?.user) {
+              // Online, the server counts the match: ask what it paid once it has.
+              setTimeout(() => void refreshAccount().then(() => {
+                this.showXp(null);
+                this.showGoals();
+              }), 2500);
             }
             if (this.playback) {
               setTimeout(() => this.replayOver(), 3000);
@@ -725,7 +795,9 @@ export class Match {
             const rec = this.matchRec.finish(this.state, (id) => teamLabel(this.state.teams[id]));
             if (rec) keepReplay(rec);
             if (this.coach || this.challenge) break; // the coach, or the challenge result, says how it went
-            const labels: [string, string] = this.net ? [t('Back to room'), t('Leave')] : [t('Play again'), t('Main menu')];
+            const series = this.setup?.series;
+            const next = series && champion(series) < 0 ? t('Next game') : t('Rematch');
+            const labels: [string, string] = this.net ? [t('Back to room'), t('Leave')] : [next, t('Main menu')];
             setTimeout(() => this.showResults(labels), 4200); // after the victory dance
           }
           break;
@@ -757,6 +829,11 @@ export class Match {
     this.renderer.camera.manualUntil = 0;
     this.renderer.camera.held = false;
     this.renderer.camera.heldAt = null;
+    // Once, in the first match against the CPU or friends: the drag-to-aim choice. (Not online, where the clock doesn't wait.)
+    if (!this.net && !this.playback && !this.coach && this.isHumanTurn() && !dragIntroSeen()) {
+      markDragIntroSeen();
+      this.hud.showDragIntro();
+    }
   }
 
   private attachPointer(): void {
@@ -779,9 +856,12 @@ export class Match {
       if (e.pointerType === 'mouse' && this.mouseAction(e, true)) return;
       c.setPointerCapture(e.pointerId);
       // A drag that starts on your own tardi aims instead of moving the camera.
-      const aim = this.pointers.size === 0 && e.button === 0 && this.nearActiveTardi(e.clientX, e.clientY);
-      this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, moved: false, aim, button: e.button });
-      if (this.pointers.size === 2) this.pinchDist = this.pointerSpread();
+      const aim = this.pointers.size === 0 && e.button === 0 && controls().dragAim !== 'off' && this.nearActiveTardi(e.clientX, e.clientY, e.pointerType === 'touch');
+      this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, moved: false, aim, button: e.button, charging: false });
+      if (this.pointers.size === 2) {
+        this.pinchDist = this.pointerSpread();
+        this.renderer.aimDrag = null;
+      }
     };
     c.onpointermove = (e) => {
       const p = this.pointers.get(e.pointerId);
@@ -804,7 +884,12 @@ export class Match {
       p.y = e.clientY;
       if (Math.hypot(e.clientX - p.startX, e.clientY - p.startY) > 8) p.moved = true;
       if (p.aim) {
-        if (p.moved) this.dragAim(e.clientX, e.clientY);
+        if (p.moved && this.isHumanTurn()) {
+          this.dragAim(e.clientX, e.clientY);
+          const fire = this.dragFireMove(p, e.clientX, e.clientY);
+          this.renderer.aimDrag = { x: e.clientX, y: e.clientY, fire: fire !== null, cancel: fire?.cancel ?? false };
+          this.renderer.touchAim.used();
+        }
         return;
       }
       if (p.moved) {
@@ -818,6 +903,10 @@ export class Match {
       if (e.pointerType === 'mouse') this.mouseAction(e, false);
       const p = this.pointers.get(e.pointerId);
       this.pointers.delete(e.pointerId);
+      if (p?.aim) {
+        this.renderer.aimDrag = null;
+        this.dragFireEnd(p, e.clientX, e.clientY, e.type === 'pointercancel');
+      }
       if (this.pointers.size < 2) this.pinchDist = 0;
       if (p && !p.moved && p.button === 0 && this.isHumanTurn()) this.pickTarget(e.clientX, e.clientY);
     };
@@ -870,13 +959,16 @@ export class Match {
     return true;
   }
 
-  /** Is this screen point on (or close to) the tardi whose turn it is? */
-  private nearActiveTardi(sx: number, sy: number): boolean {
+  /** Is this screen point on (or close to) the tardi whose turn it is, or its crosshair? Fingers get more room. */
+  private nearActiveTardi(sx: number, sy: number, finger: boolean): boolean {
     const s = this.state;
     const me = s.tardis.find((x) => x.id === s.turn.activeTardi);
     if (!me || !this.isHumanTurn() || s.turn.phase !== 'aim' || me.rope) return false;
     const w = this.renderer.screenToWorld(sx, sy);
-    return Math.hypot(w.x - me.x, w.y - me.y) * this.renderer.camera.zoom < 48;
+    const zoom = this.renderer.camera.zoom;
+    if (Math.hypot(w.x - me.x, w.y - me.y) * zoom < (finger ? 60 : 48)) return true;
+    const { dx, dy } = aimVector(me.facing, s.turn.aim);
+    return Math.hypot(w.x - me.x - dx * 46, w.y - me.y - dy * 46) * zoom < (finger ? 34 : 20);
   }
 
   /** Point the crosshair from the active tardi towards a screen point. */
@@ -891,6 +983,69 @@ export class Match {
     const facing = Math.abs(dx) < 2 ? me.facing : dx > 0 ? 1 : -1;
     const aim = (Math.atan2(-dy, Math.abs(dx)) * ANGLE_FULL) / (2 * Math.PI);
     this.input.command({ t: 'aim', facing, aim: Math.round(aim) });
+  }
+
+  /**
+   * "Aim and fire" (Settings → Game controls): how a drag from your tardigrade
+   * turns into a shot. A thrown weapon charges for real while you drag, to the
+   * power your finger's distance asks for, and goes when you let go; a weapon
+   * with no power (the pistol, the punch, the rope) goes when you let go.
+   * Null when this weapon or this moment can't be fired that way.
+   */
+  private dragFireKind(): 'charge' | 'press' | null {
+    if (controls().dragAim !== 'fire') return null;
+    const s = this.state;
+    const me = s.tardis.find((x) => x.id === s.turn.activeTardi);
+    const def = WEAPONS[s.turn.weapon];
+    if (!me || !def || !this.isHumanTurn() || s.turn.phase !== 'aim' || me.rope || s.turn.shotsLeft <= 0) return null;
+    if (s.teams[s.turn.teamIdx].ammo[def.id] === 0) return null;
+    if (def.kind === 'charge') return def.projectile?.homing && !s.turn.target ? null : 'charge';
+    return def.kind === 'hitscan' || def.kind === 'melee' || def.kind === 'walker' || def.kind === 'drop' || def.kind === 'rope' ? 'press' : null;
+  }
+
+  /** How far the finger is from the tardigrade in screen pixels, and the power that asks for (0..1000; 0 inside the cancel ring). */
+  private dragReach(sx: number, sy: number): { power: number; cancel: boolean } {
+    const s = this.state;
+    const me = s.tardis.find((x) => x.id === s.turn.activeTardi);
+    if (!me) return { power: 0, cancel: true };
+    const w = this.renderer.screenToWorld(sx, sy);
+    const d = Math.hypot(w.x - me.x, w.y - me.y) * this.renderer.camera.zoom;
+    const full = Math.max(130, Math.min(230, Math.min(window.innerWidth, window.innerHeight) * 0.38));
+    if (d < DRAG_CANCEL_PX) return { power: 0, cancel: true };
+    return { power: Math.round(1000 * Math.min(1, (d - DRAG_CANCEL_PX) / (full - DRAG_CANCEL_PX))), cancel: false };
+  }
+
+  /** The finger moved while dragging: begin or follow the charge. */
+  private dragFireMove(p: { charging: boolean }, sx: number, sy: number): { cancel: boolean } | null {
+    const kind = this.dragFireKind();
+    if (!kind) return null;
+    const { power, cancel } = this.dragReach(sx, sy);
+    if (kind === 'charge') {
+      if (!p.charging) {
+        p.charging = true;
+        this.input.dragStart(power);
+      } else {
+        this.input.dragMove(power);
+      }
+    }
+    return { cancel };
+  }
+
+  /** The finger lifted (or the touch was taken over): throw, fire, or call it off. */
+  private dragFireEnd(p: { charging: boolean; moved: boolean }, sx: number, sy: number, cancelled: boolean): void {
+    if (!p.moved) return;
+    const kind = this.dragFireKind();
+    if (!kind) {
+      // The turn moved on mid-drag: don't leave a charge held.
+      if (p.charging) this.input.dragEnd(true);
+      return;
+    }
+    const inRing = this.dragReach(sx, sy).cancel;
+    if (kind === 'charge') {
+      if (p.charging) this.input.dragEnd(cancelled || inRing);
+    } else if (!cancelled && !inRing) {
+      this.input.dragFire();
+    }
   }
 
   private pointerSpread(): number {
