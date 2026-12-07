@@ -37,6 +37,7 @@ import { loadProfiles, matchNames } from './ui/teams';
 import { InputCollector, attachKeyboard, doAction, type KeyboardHooks } from './input/input';
 import { actionFor, chargeStyle, controls } from './input/controls';
 import { WEAPONS } from './sim/weapons';
+import { noteLocalMatch, payoutBlock, todayShown } from './ui/today';
 import { DRAG_CANCEL_PX } from './render/touchAim';
 import { dragIntroSeen, markDragIntroSeen } from './ui/fireSwitches';
 import { Hud } from './ui/hud';
@@ -606,6 +607,15 @@ export class Match {
 
   /** The level the signed-in player was at when the match began, to show how far it moved them. */
   private levelAtStart = account().me?.level;
+  /** Today's goals as they were when the match began, to show what it finished. */
+  private todayAtStart = JSON.parse(JSON.stringify(todayShown())) as ReturnType<typeof todayShown>;
+
+  /** What the match did for Today's goals and the Moss stamp, on the results. */
+  private showGoals(): void {
+    if (this.destroyed) return;
+    const block = payoutBlock(this.todayAtStart, todayShown(), !!account().me?.user);
+    if (block) this.hud.showGoals(block);
+  }
 
   /** The XP the match gave, and the bar for it, on the results (`gain` null: work it out from the account). */
   private showXp(gain: number | null): void {
@@ -763,13 +773,19 @@ export class Match {
             if (this.setup?.series) this.setup.series = recordWin(this.setup.series, this.state.teams.length, e.winner);
             if (this.tally) {
               noteCpuResult(e.winner === 0);
+              // Not signed in: Today counts on this device (nothing is paid).
+              if (!account().me?.user) noteLocalMatch({ mode: 'cpu', won: e.winner === 0, popped: this.tally.teams[0].popped });
               void reportCpuMatch({ won: e.winner === 0, ...this.tally.teams[0] }).then(({ slime, xp }) => {
                 if (slime > 0 && !this.destroyed) this.hud.showBanner(t('+{n} Slime 🟢', { n: slime }), 0x5aa83a, 3);
                 this.showXp(xp);
+                this.showGoals();
               });
             } else if (this.net && this.net.ls.you >= 0 && account().me?.user) {
               // Online, the server counts the match: ask what it paid once it has.
-              setTimeout(() => void refreshAccount().then(() => this.showXp(null)), 2500);
+              setTimeout(() => void refreshAccount().then(() => {
+                this.showXp(null);
+                this.showGoals();
+              }), 2500);
             }
             if (this.playback) {
               setTimeout(() => this.replayOver(), 3000);

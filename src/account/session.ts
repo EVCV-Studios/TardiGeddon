@@ -3,6 +3,7 @@
 // its session cookie (in the iOS app, a token instead: ./token.ts). Ownership is enforced by the server for online games;
 // the copy cached here only decides what this device shows as unlocked.
 
+import type { TodayShown } from '../shop/goals';
 import { ARENAS, SURPRISE_ARENA } from '../render/arenas';
 import { currentSeason, seasonArenaOpen } from '../render/seasons';
 import type { UnspentRow } from '../shop/japan';
@@ -53,6 +54,8 @@ export interface MeResponse {
   controls?: unknown;
   /** Player level (src/shop/levels.ts): XP, level, and how far into it; coins from levels reached that wait for a confirmed email. */
   level?: { xp: number; level: number; into: number; need: number; coinsWaiting?: number };
+  /** Today's goals and Moss stamps (src/shop/goals.ts). */
+  today?: TodayShown;
   /** Levels reached since last time (said once): the range and what they paid. */
   levelNews?: { from: number; to: number; slime: number; coins: number };
   /** Has the Founder pack (src/shop/rewards.ts): shows the 🌱 badge. */

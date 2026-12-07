@@ -259,6 +259,16 @@ Small, positive, and never a penalty for missing them:
 - One free swap a day. No goal that rewards bad play (damaging yourself, quitting).
 - CPU matches count, so offline-first and shy players aren't excluded.
 
+### Built so far (1.4.0)
+- Today card in the lobby (`src/ui/today.ts`): three goals a day, the same for everyone,
+  picked from the date (`src/shop/goals.ts`). 20 Slime each, paid by the server at the end
+  of a match (`server/goals.ts`) and shown on the results screen. Carry-over up to 6 open.
+- Moss stamps: one for each day a match is finished; every 7th pays 150 Slime. Never reset.
+- Pays Slime only (never coins), never sold. Signed out, goals count on the device with no payout.
+- Not built yet: the free daily swap, mastery, rotating mini game, weekend rule, friends board.
+- **Needs owner sign-off:** Terms 5.6, Privacy Policy and the store Data safety answers must
+  say the server now keeps per-day goal progress and a stamp count per account.
+
 ### Stamps and mastery
 - **Moss stamps:** one stamp for each day you finish a match. Every 7th stamp
   gives a fixed, visible reward. Stamps never reset.
