@@ -209,8 +209,8 @@ export class Hud {
     const bottom = el('div', 'hud-bottom');
     const tools = el('div', 'hud-tools');
     this.helpBtn.textContent = '?';
-    this.helpBtn.title = t('Firing controls');
-    this.helpBtn.setAttribute('aria-label', t('Firing controls'));
+    this.helpBtn.title = t('Aiming and firing');
+    this.helpBtn.setAttribute('aria-label', t('Aiming and firing'));
     this.helpBtn.onclick = () => this.toggleHelp();
     tools.append(this.helpBtn, this.fuseBtn, this.weaponBtn);
     const clock = el('div', 'hud-clock');
@@ -222,16 +222,22 @@ export class Hud {
     if (touchMode) this.buildTouch();
   }
 
-  private toggleHelp(open = this.help.classList.contains('hidden')): void {
+  /** Opens the aiming and firing choices by themselves, once, with a line saying what's new. */
+  showDragIntro(): void {
+    this.toggleHelp(true, true);
+  }
+
+  private toggleHelp(open = this.help.classList.contains('hidden'), intro = false): void {
     this.help.classList.toggle('hidden', !open);
     if (!open) return;
     this.togglePanel(false);
     const draw = (changed = false) => {
-      const title = el('h2', '', `🎮 ${t('Firing controls')}`);
+      const title = el('h2', '', `🎮 ${t('Aiming and firing')}`);
+      const lead = intro ? el('p', 'account-note', t('New: you can drag from your tardigrade to aim, and even throw by letting go. Pick how you like it. You can change this any time with the ? button.')) : null;
       const close = el('button', 'hud-btn', t('Done'));
       close.onclick = () => this.toggleHelp(false);
-      const note = el('p', 'account-note', t('Tap to fire changes straight away. The power bar switches start with your next match. All three are also in Settings → Game controls.'));
-      this.help.replaceChildren(title, ...fireSwitches((next) => {
+      const note = el('p', 'account-note', t('Drag, tap to fire and the power bar switches are also in Settings → Game controls. The power bar switches start with your next match.'));
+      this.help.replaceChildren(title, ...(lead ? [lead] : []), ...fireSwitches((next) => {
         // (Signed in, they're saved to the account; if that fails they still last for this visit.)
         void saveControls(next).catch(() => {});
         draw(true);
@@ -643,8 +649,9 @@ export class Hud {
       else if (def.shower) hint = t('Fire to bring the slides crashing down!');
       else if (def.kind === 'melee') hint = t('Walk right up to them, then Fire to punch');
       else if (def.kind === 'hitscan') hint = tap ? t('Drag from your tardigrade to aim, then Fire') : t('Aim with ↑/↓, then Fire');
+      else if (def.kind === 'charge' && controls().dragAim === 'fire' && !turn.charging) hint = t('Drag out from your tardigrade, then let go to throw');
       else if (def.kind === 'charge') {
-        if (turn.charging) hint = tapFire ? t('Tap Fire again to throw') : t('Let go of Fire to throw');
+        if (turn.charging) hint = controls().dragAim === 'fire' && !tapFire ? t('Let go to throw, or drag back to your tardigrade to cancel') : tapFire ? t('Tap Fire again to throw') : t('Let go of Fire to throw');
         else if (tap) hint = tapFire ? t('Drag from your tardigrade to aim, then tap Fire to power up') : t('Drag from your tardigrade to aim, then hold Fire to power up');
         else hint = tapFire ? t('Aim with ↑/↓, then tap Fire to power up') : t('Aim with ↑/↓, then hold Fire to power up');
       }

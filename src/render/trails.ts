@@ -13,6 +13,8 @@ export interface Point {
 export interface Trail {
   /** The projectile's id. */
   id: number;
+  /** The team that fired it (its colour tints the trail). */
+  team: number;
   points: Point[];
   /** Where it went off or splashed, once it has. */
   end: Point | null;
@@ -58,7 +60,7 @@ export class ShotTrails {
       let trail = this.live.get(p.id);
       if (!trail) {
         if (this.current.length >= MAX_TRAILS) continue;
-        trail = { id: p.id, points: [{ x: p.x, y: p.y }], end: null };
+        trail = { id: p.id, team: this.team, points: [{ x: p.x, y: p.y }], end: null };
         this.live.set(p.id, trail);
         this.current.push(trail);
       } else if ((this.ticks + p.id) % SAMPLE === 0) {

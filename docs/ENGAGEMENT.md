@@ -106,8 +106,14 @@ Built in `src/render/touchAim.ts` and `src/match.ts`.
 - Fine-tune: dragging further from the tardigrade gives finer angle control.
 - Angle and last-used power shown by your finger, not hidden under it.
 - A marker on the power bar at your last shot's power.
-- Optional "pull back and let go": drag sets angle and power together, with a
-  clear cancel area. Needs testing on real phones before it could be a default.
+- **Built (1.3.0):** Settings → Game controls → "Drag from your tardigrade": Off, Aim
+  (default, as before) or Aim and fire. Aim and fire holds the real charge while you
+  drag, capped at the power your finger's distance asks for (full power at about
+  38% of the screen's short side); letting go throws, and letting go inside the
+  cancel ring (or a cancelled touch) calls it off. Weapons with no charge fire on
+  release. The sim is unchanged (it reuses Fire and the `power` command). It opens
+  once, by itself, in a first local match. Still needs trying on real phones before
+  Aim and fire could be the default.
 
 ### Making features obvious
 | Where | What |
@@ -418,3 +424,51 @@ Still open:
 2. Phone notifications at all?
 3. Is a player's level shown to opponents (recommended: yes, a small number)?
 4. Release order in section 4: levels sooner, or players' feedback first (recommended)?
+
+## 17. What the first weeks of numbers say (30 days to 6 Dec 2026)
+
+Anonymous daily totals from the Sales page (`docs/USAGE.md`). **Small and
+noisy**: about 250 opens in 30 days (36 on launch day, 47 on 6 Dec), counted
+as opens not people, and the owner's own testing is in there. Read them as
+pointers, not proof.
+
+| What | Number | Reading |
+|---|---|---|
+| Visits | 343; 26% under 10 s, 60% under a minute, 10% over 5 min | Most people look and leave |
+| CPU matches that ended in a result | 16 of 92 (the rest left part-way) | The biggest drop-off: people quit the first match |
+| Tutorial | 48 started, 1 reached "done" (steps walk 8, aim 7, fire 4) | The first lesson loses people at once; the new Tardi School first lesson is the fix |
+| Weapons fired | Spore Bazooka 218 of 418 | People never leave the default weapon |
+| Pages | lobby 330, shop 266, account 184, online 78, news 49 | Shop and Account get more visits than playing a mode |
+| Coins | 152 taps on Get coins, 8 checkouts started, 4 coin packs | Interest in the Shop is real; buying is rare at this size |
+| Friends loop | 11 private rooms made, 8 joined, 6 rematches | Playing with friends works when it happens |
+| Quick play | 5 waits (3 filled by the CPU) | Too small to say; an empty lobby is the risk |
+| Platforms | Android 135, web 68, iOS 44; 206 phone visits of 247 | Phones first |
+| Errors | 177 counted (CPU 64, tutorial 38, practice 24, targets 20) | Look into this first: more errors than matches finished |
+| Language | 236 English, 6 German, 5 French | Translations are not yet pulling people in |
+| Posters and links | 29 clicks (22 from posters) | Posters work a little; the numbers are tiny |
+
+**What to do about it, in order**
+1. Look into the match errors (`where=cpu`, `tutorial`) before anything else.
+2. Make the first match land: ship the new first lesson, and nudge a first
+   match toward a second weapon.
+3. Give people a reason to finish a match: medals, rematch (shipped),
+   Today goals, results-screen "close to your next reward".
+4. Grow what works: friends rooms, share-your-shot, the weekend rule.
+
+## 18. Decisions after the numbers (Dec 2026)
+
+- **No streaks.** Back to section 1: nothing is lost by staying away. Moss
+  stamps (never reset) and the Today card stay.
+- **Selling stays pull, not push** (section 11), plus **Try on and a wish
+  list**. No ads, no countdown offers, no random paid rewards.
+- **Earn a look by sharing**, one or two ever, never sold: reward the tap on
+  Share (not a post we can't check), never a rating or review (Apple and
+  Google forbid that), adults only, nothing personal in the shared text, and
+  say plainly it's a reward. Needs Terms 5.13-style wording first.
+- **Roadmap options for voting** (all "coming" posts, `2026-12-07-*`):
+  Next: Share your best shot, Weekend rule, Try on and wish list. Later:
+  Tardi journal, Friends board, Trick shot ladder, Couch tournament, Co-op
+  boss. Daily goals and Solo adventure were already there.
+- **Not on the roadmap yet** (still ideas): earn-a-look for sharing, rotating
+  mini game, CPU gauntlet, beat-my-ghost links, map and scheme swapping,
+  opt-in notifications (decision 2 in section 16 stays open).

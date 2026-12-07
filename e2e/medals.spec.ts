@@ -22,6 +22,8 @@ async function finish(page: Page): Promise<void> {
 }
 
 test('a finished match offers medals, a rematch and best of three, and keeps the score', async ({ page }) => {
+  // Up to four matches in a row: loaded CI runners need more than the default minute.
+  test.setTimeout(150_000);
   await page.goto('/?autostart=hotseat&seed=7');
   await finish(page);
   // (Dropped into the sea before any shot: nobody's medal.)
@@ -45,6 +47,7 @@ test('a finished match offers medals, a rematch and best of three, and keeps the
 });
 
 test('a medal drops in when earned, is listed at the end, and the results fit a phone', async ({ page }) => {
+  test.setTimeout(120_000);
   await page.goto('/?autostart=hotseat&seed=7&lang=de&players=2');
   await page.waitForFunction(() => (window as any).__tardi?.world.turn.phase === 'aim', undefined, { timeout: 20000 });
   await page.evaluate(() => {

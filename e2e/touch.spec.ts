@@ -6,6 +6,8 @@ type Tardi = { renderer: { camera: { x: number; y: number } }; state: { terrain:
 
 test('on a phone, dragging from the tardigrade aims, and the tip is then remembered', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'phone', 'touch only');
+  // The drag-to-aim choice opens by itself once; these tests are past it.
+  await page.addInitScript(() => localStorage.setItem('tardigeddon.dragAimIntro', '1'));
   await page.goto('/?autostart=hotseat');
   await page.waitForFunction(() => (window as unknown as { __tardi?: Aimer }).__tardi?.state.turn.phase === 'aim');
   await page.waitForTimeout(1500);
@@ -29,6 +31,8 @@ test('on a phone, dragging from the tardigrade aims, and the tip is then remembe
 
 test('on a phone, dragging the map scrolls it and a tap picks a target', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'phone', 'touch only');
+  // The drag-to-aim choice opens by itself once; these tests are past it.
+  await page.addInitScript(() => localStorage.setItem('tardigeddon.dragAimIntro', '1'));
   await page.goto('/?autostart=hotseat');
   await page.waitForFunction(() => (window as unknown as { __tardi?: Tardi }).__tardi?.state.turn.phase === 'aim');
   const cdp = await context.newCDPSession(page);
