@@ -2,7 +2,7 @@
 
 **Effective Date:** 3 November 2026
 **Last Modified:** 7 December 2026
-**Document Version:** v2.19
+**Document Version:** v2.20
 **Applies To:** https://tardigeddon.com, the TardiGeddon game (including https://tardigeddon.com/play), its online game server (server.tardigeddon.com), and any associated subdomains, applications, and services (together, the "Website" or "Services")
 
 ---
@@ -265,6 +265,8 @@ Our server also counts the web addresses we print on posters and post online (su
 5.1.4 Your account (Section 2.2.1), including the items it owns, its coin and Slime balances, your game stats, your level, your daily goals and Moss stamps, your friends list, your daily challenge scores, your roadmap votes and your suggestions (Section 2.8): until you delete it. You can delete your account at any time in the game (Account, then Delete account), or by emailing privacy@tardigeddon.com. Deleting it removes your account details and items straight away from our live database; copies in our database provider's backups are overwritten within its normal backup cycle. Records of gifts you sent or claimed stay while the other account exists, so it can still claim or see them, but the link to your deleted account is removed.
 
 5.1.4A Email news (Section 2.2.6): while you are signed up. If you unsubscribe, we keep your email address and the dates on a "do not email" list, so you are never sent news again by mistake, and your consent record for up to 2 years after, as proof of what you agreed to. A sign-up that is never confirmed is deleted after 30 days. If you delete your account, its email news record is deleted with it.
+
+5.1.4B Daily goal records (Section 2.2): 30 days after the day of the goal, when we delete them automatically. Your Moss stamp count is kept with your account, until you delete it.
 
 5.1.5 Sign-in sessions: each lasts up to 7 days after you last used it, is ended when you sign out, and is deleted from our database within about an hour of expiring. Apple's sign-in tokens (Section 2.2.1): until you delete your account, when we ask Apple to revoke them and delete them.
 

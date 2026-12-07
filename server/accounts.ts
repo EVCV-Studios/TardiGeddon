@@ -23,7 +23,7 @@ import { givePrize, migratePrizes, prizeBadge, prizeItems, prizeNews, prizeNote,
 import { withEveryone } from '../src/shop/prizeRules';
 import { creatorCodeOf, creatorReports, migrateCreators, normaliseCreatorCode, recordCreatorPayout, saveCreator } from './creators';
 import { earnChallengeXp, earnXp, levelNews, levelOf, levelStatus, migrateLevels } from './levels';
-import { migrateGoals, recordGoals, todayStatus } from './goals';
+import { migrateGoals, purgeGoals, recordGoals, todayStatus } from './goals';
 import { earlyBirdRule, enterInvite, founderRule, grantEarlyBird, grantFounder, inviteNews, inviteStatus, isCreator, isEarlyBird, isFounder, migrateRewards, packBadge, peekInvite, settleInvite } from './rewards';
 import { challengeDay, isChallengeKind } from '../src/challenge/daily';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
@@ -342,11 +342,12 @@ export async function createAccounts(
   const earlyBirds = earlyBirdRule(env);
 
   // Expired sign-ins and one-time codes are deleted, not just ignored.
-  const purge = setInterval(() => void Promise.all([purgeExpired(db), purgeNewsletter(db), purgeSuggestions(db)]).catch((e) => console.error('purge failed', e)), 60 * 60_000);
+  const purge = setInterval(() => void Promise.all([purgeExpired(db), purgeNewsletter(db), purgeSuggestions(db), purgeGoals(db)]).catch((e) => console.error('purge failed', e)), 60 * 60_000);
   purge.unref();
   await purgeExpired(db);
   await purgeNewsletter(db);
   await purgeSuggestions(db);
+  await purgeGoals(db);
   // Votes and suggestions (server/roadmap.ts) pass Cloudflare Turnstile first (server/turnstile.ts).
   const turnstile = opts.turnstile ?? createTurnstile(env);
   /** What players can vote on: the roadmap's items (the news posts this server was built with). */

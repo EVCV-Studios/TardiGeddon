@@ -34,6 +34,14 @@ export async function migrateGoals(db: Pool): Promise<void> {
   `);
 }
 
+/** Goal records are kept this many days (Privacy Policy 5.1.4B); the stamp count stays. */
+export const GOAL_KEEP_DAYS = 30;
+
+/** Remove goal records older than GOAL_KEEP_DAYS (hourly, with the other purges). Slime already paid stays paid. */
+export async function purgeGoals(db: Pool, now = new Date()): Promise<void> {
+  await db.query('DELETE FROM player_goal WHERE day < $1::date - $2::int', [goalDay(now), GOAL_KEEP_DAYS]);
+}
+
 /** Today's date in UTC ("2026-12-07"): the same day the daily challenges use. */
 export function goalDay(now = new Date()): string {
   return now.toISOString().slice(0, 10);
