@@ -4,8 +4,10 @@ Title: I made a turn-based artillery game where the soldiers are tardigrades, th
 ---
 (Video post. Straight after posting, add this as the first comment:)
 
-I'm the developer. It's free and plays in the browser: tardigeddon.com/play (Android, iPhone and iPad apps are coming).
+I'm the developer. It's free and plays in the browser: tardigeddon.com/play (there are Android, iPhone and iPad apps too).
 
 Tardigrades survive boiling, freezing, space and radiation, so they seemed the right animal to hit with a Concrete Tun. The landscape breaks wherever things land, and every match can be replayed exactly because the game is fully deterministic.
+
+AI disclosure: the game's art is made with AI tools and checked by people.
 
 If you make a free account, **WATERBEAR** in Shop → 🎀 Gifts gets you a hat. Looks only: nothing in the game can be bought that helps you win.

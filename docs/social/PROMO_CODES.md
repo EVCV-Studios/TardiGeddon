@@ -134,7 +134,7 @@ until players exist.
 >
 > TardiGeddon is a free turn-based artillery game starring tardigrades: walk,
 > aim, mind the wind and fire across a landscape that breaks apart. It plays
-> in the browser (tardigeddon.com/play) and is coming to Android, iPhone and
+> in the browser (tardigeddon.com/play) and has apps for Android, iPhone and
 > iPad. No ads, and nothing pay-to-win.
 >
 > Code for your readers: **WATERBEAR** (Shop → Gifts) unlocks the Water Bear
