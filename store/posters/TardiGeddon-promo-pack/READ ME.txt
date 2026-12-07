@@ -1,0 +1,25 @@
+TardiGeddon promo pack (version 1.0.2, 1 December 2026)
+
+1 Print (A4)
+  Print the PDFs at 100% / "actual size" on plain A4. Don't use "fit to page".
+  - Paramedic poster: for the ED corridor and ambulance stations.
+    QR code: tardigeddon.com/go/poster
+  - Campus poster: for university, college and library noticeboards.
+    QR code and tear-off strips: tardigeddon.com/go/campus
+    Leave the bottom edge untrimmed so the strips can be torn off.
+  The PNGs are previews, for sending to someone before printing.
+
+2 Facebook group cards (1080 x 1350)
+  1-5 are for paramedic, NHS and shift-worker groups; 6-10 are for anyone.
+  CAPTIONS.md has what to write with each card and how to post without
+  being flagged as spam.
+
+3 Facebook posters
+  General posts for your own page or groups: two portrait (1080 x 1350)
+  and one square (1080 x 1080).
+
+Links
+  Put tardigeddon.com/go/facebook in the caption or first comment, not the
+  bare website address. Every scan or tap of a /go/ link is counted on the
+  Sales page (Posters and links). Phones are sent to their app store, and
+  computers to tardigeddon.com.

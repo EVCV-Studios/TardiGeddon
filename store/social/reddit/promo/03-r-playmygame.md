@@ -3,7 +3,7 @@ Before posting: read the rules. This sub usually wants a short description, the 
 Title: [Browser] TardiGeddon: free turn-based artillery starring tardigrades. Looking for feedback on the controls and the tutorial
 ---
 **Game:** TardiGeddon
-**Platform:** browser (computer and phone), no download. Android, iPhone and iPad apps are coming.
+**Platform:** browser (computer and phone), no download. There are apps for Android, iPhone and iPad too.
 **Link:** tardigeddon.com/play
 **Price:** free. No ads. You can buy looks; you can't buy anything that helps you win.
 

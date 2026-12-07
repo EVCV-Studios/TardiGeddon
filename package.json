@@ -1,7 +1,7 @@
 {
   "name": "tardigeddon",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.4.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -21,6 +21,7 @@
     "app:ios": "cap open ios",
     "i18n": "tsx scripts/i18n.ts",
     "videos:scout": "tsx scripts/videos/scout.ts",
+    "videos:record": "tsx scripts/videos/record.ts",
     "videos:render": "node scripts/videos/render.mjs",
     "videos:batch": "node scripts/videos/batch.mjs",
     "videos:code": "node scripts/videos/code.mjs"

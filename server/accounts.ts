@@ -23,6 +23,7 @@ import { givePrize, migratePrizes, prizeBadge, prizeItems, prizeNews, prizeNote,
 import { withEveryone } from '../src/shop/prizeRules';
 import { creatorCodeOf, creatorReports, migrateCreators, normaliseCreatorCode, recordCreatorPayout, saveCreator } from './creators';
 import { earnChallengeXp, earnXp, levelNews, levelOf, levelStatus, migrateLevels } from './levels';
+import { migrateGoals, purgeGoals, recordGoals, todayStatus } from './goals';
 import { earlyBirdRule, enterInvite, founderRule, grantEarlyBird, grantFounder, inviteNews, inviteStatus, isCreator, isEarlyBird, isFounder, migrateRewards, packBadge, peekInvite, settleInvite } from './rewards';
 import { challengeDay, isChallengeKind } from '../src/challenge/daily';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
@@ -317,6 +318,7 @@ export async function createAccounts(
   await migrateCreators(db);
   await migrateRewards(db);
   await migrateLevels(db);
+  await migrateGoals(db);
   await migratePrizes(db);
   await migrateNewsletter(db);
   // Once: accounts subscribed by the old rule confirm by email like everyone else (needs email to send).
@@ -340,11 +342,12 @@ export async function createAccounts(
   const earlyBirds = earlyBirdRule(env);
 
   // Expired sign-ins and one-time codes are deleted, not just ignored.
-  const purge = setInterval(() => void Promise.all([purgeExpired(db), purgeNewsletter(db), purgeSuggestions(db)]).catch((e) => console.error('purge failed', e)), 60 * 60_000);
+  const purge = setInterval(() => void Promise.all([purgeExpired(db), purgeNewsletter(db), purgeSuggestions(db), purgeGoals(db)]).catch((e) => console.error('purge failed', e)), 60 * 60_000);
   purge.unref();
   await purgeExpired(db);
   await purgeNewsletter(db);
   await purgeSuggestions(db);
+  await purgeGoals(db);
   // Votes and suggestions (server/roadmap.ts) pass Cloudflare Turnstile first (server/turnstile.ts).
   const turnstile = opts.turnstile ?? createTurnstile(env);
   /** What players can vote on: the roadmap's items (the news posts this server was built with). */
@@ -643,9 +646,10 @@ export async function createAccounts(
     const xp = await earnXp(db, result);
     await recordResults(db, [result]);
     const slime = await earnSlime(db, result);
+    const goals = await recordGoals(db, user.id, { mode: 'cpu', won: result.won, popped: result.popped });
     // That may have been the invited player's last match before their reward.
     await settleInvite(db, user.id);
-    json(res, 200, { ok: true, slime, xp });
+    json(res, 200, { ok: true, slime, xp, goals });
   }
 
   /** A new player says which friend invited them (by the friend's code). */
@@ -937,7 +941,9 @@ export async function createAccounts(
     const b = await board(db, body.kind, body.day, user.id);
     // Today's run pays its XP, once a day (an older day's doesn't).
     const xp = body.day === challengeDay() ? await earnChallengeXp(db, user.id) : 0;
-    json(res, 200, { result, best, me: b.me, xp });
+    // Today's run counts towards the day's goals (and its stamp); an older day's doesn't.
+    const goals = body.day === challengeDay() ? await recordGoals(db, user.id, { mode: 'challenge', won: false, popped: 0 }) : null;
+    json(res, 200, { result, best, me: b.me, xp, ...(goals ? { goals } : {}) });
   }
 
   async function unlock(req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -1455,6 +1461,7 @@ export async function createAccounts(
             me.invite = { code: await friendCode(db, user.id), ...(await inviteStatus(db, user.id, user.createdAt)) };
             // Their level, and the levels reached since they last looked (told once, for a pop-up).
             me.level = await levelStatus(db, user.id);
+            me.today = await todayStatus(db, user.id);
             const reached = await levelNews(db, user.id);
             if (reached) me.levelNews = reached;
             // (Levels pay Slime and coins as they're settled: show the wallet as it is now.)
@@ -1603,6 +1610,8 @@ export async function createAccounts(
       for (const r of results) await earnXp(db, { ...r, xp: r.slime });
       await recordResults(db, results);
       for (const r of results) await earnSlime(db, r);
+      // (An online room with only one account in it pays like a CPU game, so it isn't an online match for goals.)
+      for (const r of results) await recordGoals(db, r.userId, { mode: r.mode === 'online' && r.slime !== 'cpu' ? 'online' : 'cpu', won: r.won, popped: r.popped });
       for (const r of results) await settleInvite(db, r.userId);
       if (results.length >= 2 && results.every((r) => r.ranked)) await rateMatch(db, results);
     },

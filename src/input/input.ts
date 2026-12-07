@@ -13,6 +13,15 @@ export class InputCollector {
   private cmds: Command[] = [];
   /** Tap-to-fire (Settings): Fire is "held" from one tap until the next. */
   private fireOn = false;
+  /**
+   * Drag to aim and fire: while a finger is dragging out from the tardigrade
+   * Fire is held (the real charge), and the power is capped at what the
+   * finger's distance asks for. Letting go throws; ending it with `cancel`
+   * calls the throw off instead.
+   */
+  private dragCharge = false;
+  private dragPower: number | null = null;
+  private dragEnding = false;
   /** Set by the game each frame: the weapon in hand charges (so tap-to-fire applies). */
   chargeWeapon = false;
 
@@ -46,25 +55,75 @@ export class InputCollector {
     this.cmds.push(cmd);
   }
 
+  /** A drag has started a throw: charge for real, never past `power` (0..1000). */
+  dragStart(power: number): void {
+    this.dragCharge = true;
+    this.dragEnding = false;
+    this.dragPower = power;
+  }
+
+  /** The finger moved: the most power the throw may have now (0 = it would be called off). */
+  dragMove(power: number): void {
+    if (this.dragCharge && !this.dragEnding) this.dragPower = power;
+  }
+
+  /** A drag that fires something that isn't charged (a punch, a rope, a shot of the pistol). */
+  dragFire(): void {
+    this.latched |= BTN_FIRE;
+  }
+
+  /** Let go: the throw goes at the power it reached. Cancelled, it's called off instead. */
+  dragEnd(cancel: boolean): void {
+    if (!this.dragCharge) return;
+    if (cancel) {
+      // Power to nothing first, then let go a frame later: a throw of no power is called off, not fired.
+      this.dragPower = 0;
+      this.dragEnding = true;
+      return;
+    }
+    this.dragCharge = false;
+    this.dragPower = null;
+  }
+
+  get dragging(): boolean {
+    return this.dragCharge;
+  }
+
   releaseAll(): void {
     this.sources.clear();
     this.latched = 0;
     this.fireOn = false;
+    this.dragCharge = false;
+    this.dragPower = null;
+    this.dragEnding = false;
   }
 
   /** The shot went off (or the turn moved on): a tapped-on charge is over. */
   stopCharging(): void {
     this.fireOn = false;
+    this.dragCharge = false;
+    this.dragPower = null;
+    this.dragEnding = false;
   }
 
   /** Build the frame for the next tick and clear one-shot inputs. */
   frame(): InputFrame {
     let held = this.latched;
     for (const bit of this.sources.values()) held |= bit;
-    if (this.fireOn) held |= BTN_FIRE;
+    if (this.fireOn || this.dragCharge) held |= BTN_FIRE;
     this.latched = 0;
     const f: InputFrame = { held, pressed: this.pressed };
-    const cmd = this.cmds.shift();
+    let cmd = this.cmds.shift();
+    // With nothing else to say, keep telling the sim the most the throw may charge to.
+    if (!cmd && this.dragCharge && this.dragPower !== null) {
+      cmd = { t: 'power', p: this.dragPower };
+      if (this.dragEnding) {
+        // This frame still holds Fire at no power; the next lets go.
+        this.dragEnding = false;
+        this.dragCharge = false;
+        this.dragPower = null;
+      }
+    }
     if (cmd) f.cmd = cmd;
     this.pressed = 0;
     return f;

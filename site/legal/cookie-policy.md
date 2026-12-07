@@ -1,8 +1,8 @@
 # Cookie & Storage Policy
 
 **Effective Date:** 3 November 2026
-**Last Modified:** 13 November 2026
-**Document Version:** v1.12
+**Last Modified:** 7 December 2026
+**Document Version:** v1.13
 **Applies To:** https://tardigeddon.com, the TardiGeddon game (including https://tardigeddon.com/play), its online game server (server.tardigeddon.com), and any associated subdomains, applications, and services (together, the "Website" or "Services")
 
 ---
@@ -64,6 +64,8 @@ This policy explains what cookies and similar technologies are, and how TardiGed
 | `tardigeddon.audio` | Local storage | TardiGeddon (first party) | Your sound settings: music and sound effects on or off, and their volume | Strictly necessary | Until you change it or clear site data |
 | `tardigeddon.menu` | Local storage | TardiGeddon (first party) | Your game style, custom rules, players and CPU skill | Strictly necessary | Until you change it or clear site data |
 | `tardigeddon.dragAim` | Local storage | TardiGeddon (first party) | That you have aimed by dragging, so the "Drag to aim" tip isn't shown again | Strictly necessary | Until you clear site data |
+| `tardigeddon.today` | Local storage | TardiGeddon (first party) | If you are not signed in: today's goal progress, your Moss stamp count and the last day you got one | Strictly necessary | Until you clear site data (goal progress starts again each day) |
+| `tardigeddon.dragAimIntro` | Local storage | TardiGeddon (first party) | That you have been shown the aiming choices, so they don't open again | Strictly necessary | Until you clear site data |
 | `tardigeddon.tutorial` | Local storage | TardiGeddon (first party) | That you have started the tutorial, so the menu stops suggesting it | Strictly necessary | Until you clear site data |
 | `tardigeddon.tips` | Local storage | TardiGeddon (first party) | Which "Did you know?" tips you have been shown, so each appears once | Strictly necessary | Until you clear site data |
 | `tardigeddon.school` | Local storage | TardiGeddon (first party) | Which Tardi School lessons you have done, which new one is being pointed out and on what day | Strictly necessary | Until you clear site data |

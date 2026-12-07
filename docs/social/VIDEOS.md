@@ -308,6 +308,38 @@ ffmpeg`, then open a new PowerShell window), then in the TardiGeddon folder
 few hours (faster on a PC with a graphics card than in the cloud); leave it
 running, and run the same command again after an interruption to carry on.
 
+### 3.9 Raw footage: full matches of every setup (built)
+
+`npm run videos:record` plays a **whole match of every kind of setup**: each
+game style (Rope Race too) × each map style × 2 to 10 teams, once as **human
+against human** and once as **one human against the CPU** (900 matches a
+round, about 15 minutes on a 24-core PC; `--rounds 3` for three different
+matches of each, `--modes`, `--styles`, `--maps`, `--teams` to narrow it).
+
+The "humans" are the computer driven to play like people
+(`scripts/videos/human.ts`): uneven thinking time, a stroll, flicking through
+weapons, nudging the aim, running for cover after firing, and shooting like an
+easy, normal or hard player. The CPU opponents play as the game's own CPU does.
+
+Out, in `store/videos/raw/` (on this computer only, not in git):
+
+- `matches/<seed>.json`: the full replay, the best moments, and the setup
+  (mode, players, skills, winner);
+- `events/<seed>.jsonl.gz`: everything that happened, `[tick, event]` a line;
+- `index.csv` (one line a match, for choosing in a spreadsheet) and
+  `index.json` (the top 300 moments).
+
+Film from it with the same renderer:
+`npm run videos:render -- shorts --scout store/videos/raw --kind hits`, or
+`match --scout store/videos/raw --seed <seed>`.
+
+- **Replays only play out on the game that recorded them** (`setup.commit`).
+  After a gameplay change, film from a checkout of that commit, or record again.
+- **Back it up** if it matters: the folder isn't in git.
+- **Honesty:** nobody played these. They can look like a person playing, but
+  captions, titles and descriptions must never say they're real players'
+  matches; keep "Every match is played by the computer" in the description.
+
 ### 3.7 Straight to Google Drive
 
 `node scripts/videos/upload-drive.mjs` uploads everything in `store/videos/`
