@@ -9,6 +9,9 @@ import { t } from '../i18n/i18n';
 
 const KEY = 'tardigeddon.dragAim';
 
+/** Letting go this close to your tardigrade (screen pixels) calls a drag-fired throw off. */
+export const DRAG_CANCEL_PX = 44;
+
 function learnt(): boolean {
   try {
     return localStorage.getItem(KEY) === '1';
@@ -45,11 +48,22 @@ export interface AimScene {
   charging: boolean;
   zoom: number;
   time: number;
+  /** The team's aim look: its marker colour and laser, so the drag matches the crosshair. */
+  color: number;
+  laser?: number;
+  /** Draws the team's marker (ring and cross hairs, heart, star…) at a point; the size is in world units. */
+  marker: (g: Graphics, x: number, y: number, r: number) => void;
+  /** "Aim and fire" is on: the power the throw has reached (0..1000) and the ring that cancels it. */
+  fire: boolean;
+  power: number;
+  cancel: boolean;
+  /** Radius of the cancel ring, in screen pixels. */
+  cancelPx: number;
 }
 
 export class TouchAimView {
   readonly root = new Container();
-  private g = new Graphics();
+  readonly g = new Graphics();
   private tip = label(14);
   private readout = label(16);
   private done = learnt();
@@ -83,12 +97,35 @@ export class TouchAimView {
     const g = this.g;
     if (a.drag) {
       const { x, y } = a.drag;
-      g.moveTo(a.cx, a.cy).lineTo(x, y).stroke({ width: 4 * k, color: PALETTE.outline, alpha: 0.45 });
-      g.moveTo(a.cx, a.cy).lineTo(x, y).stroke({ width: 2 * k, color: 0xffffff, alpha: 0.9 });
-      g.circle(x, y, 30 * k).stroke({ width: 5 * k, color: PALETTE.outline, alpha: 0.5 });
-      g.circle(x, y, 30 * k).stroke({ width: 2.5 * k, color: 0xffd84a });
+      const line = a.laser ?? a.color;
+      // The drag line is drawn like the game draws everything: ink outline, flat colour on top.
+      g.moveTo(a.x, a.y).lineTo(x, y).stroke({ width: 6 * k, color: PALETTE.outline, alpha: 0.5, cap: 'round' });
+      g.moveTo(a.x, a.y).lineTo(x, y).stroke({ width: 3 * k, color: line, alpha: 0.95, cap: 'round' });
+      if (a.fire) {
+        // The cancel ring: let go inside it and nothing is thrown.
+        const r = a.cancelPx * k;
+        const col = a.cancel ? 0xff6b6b : 0xffffff;
+        const DASH = 16;
+        for (let i = 0; i < DASH; i++) {
+          const from = (i * 2 * Math.PI) / DASH;
+          g.moveTo(a.x + Math.cos(from) * r, a.y + Math.sin(from) * r).arc(a.x, a.y, r, from, from + Math.PI / DASH);
+        }
+        g.stroke({ width: 5 * k, color: PALETTE.outline, alpha: 0.45, cap: 'round' });
+        for (let i = 0; i < DASH; i++) {
+          const from = (i * 2 * Math.PI) / DASH;
+          g.moveTo(a.x + Math.cos(from) * r, a.y + Math.sin(from) * r).arc(a.x, a.y, r, from, from + Math.PI / DASH);
+        }
+        g.stroke({ width: 2.5 * k, color: col, alpha: a.cancel ? 1 : 0.7, cap: 'round' });
+      }
+      a.marker(g, x, y, 11 * k);
       const angle = `${a.degrees}°`;
-      this.readout.text = a.lastPower === null ? angle : t('{angle} · last power {power}%', { angle, power: Math.round(a.lastPower / 10) });
+      this.readout.text = a.fire
+        ? a.cancel
+          ? t('Let go to cancel')
+          : t('{angle} · power {power}%', { angle, power: Math.round(a.power / 10) })
+        : a.lastPower === null
+          ? angle
+          : t('{angle} · last power {power}%', { angle, power: Math.round(a.lastPower / 10) });
       this.readout.scale.set(k);
       this.readout.position.set(x, y - 62 * k);
       this.readout.visible = true;
@@ -103,7 +140,12 @@ export class TouchAimView {
       const to = from + Math.PI / DASHES;
       g.moveTo(a.x + Math.cos(from) * r, a.y + Math.sin(from) * r).arc(a.x, a.y, r, from, to);
     }
-    g.stroke({ width: 2.5 * k, color: 0xffffff, alpha: this.done ? 0.45 : 0.95, cap: 'round' });
+    g.stroke({ width: 5 * k, color: PALETTE.outline, alpha: this.done ? 0.2 : 0.4, cap: 'round' });
+    for (let i = 0; i < DASHES; i++) {
+      const from = (i * 2 * Math.PI) / DASHES;
+      g.moveTo(a.x + Math.cos(from) * r, a.y + Math.sin(from) * r).arc(a.x, a.y, r, from, from + Math.PI / DASHES);
+    }
+    g.stroke({ width: 2.5 * k, color: a.color, alpha: this.done ? 0.6 : 1, cap: 'round' });
     if (this.done) return;
     this.tip.text = t('👆 Drag to aim');
     this.tip.scale.set(k);

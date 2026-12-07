@@ -37,6 +37,8 @@ import { loadProfiles, matchNames } from './ui/teams';
 import { InputCollector, attachKeyboard, doAction, type KeyboardHooks } from './input/input';
 import { actionFor, chargeStyle, controls } from './input/controls';
 import { WEAPONS } from './sim/weapons';
+import { DRAG_CANCEL_PX } from './render/touchAim';
+import { dragIntroSeen, markDragIntroSeen } from './ui/fireSwitches';
 import { Hud } from './ui/hud';
 import { CpuPlayer } from './ai/cpu';
 import { sfx, useSoundPack } from './audio/sfx';
@@ -128,7 +130,7 @@ export class Match {
     this.lastPoke = performance.now();
   };
   private detachKeys: () => void;
-  private pointers = new Map<number, { x: number; y: number; startX: number; startY: number; moved: boolean; aim: boolean; button: number }>();
+  private pointers = new Map<number, { x: number; y: number; startX: number; startY: number; moved: boolean; aim: boolean; button: number; charging: boolean }>();
   private pinchDist = 0;
   private over = false;
   private destroyed = false;
@@ -811,6 +813,11 @@ export class Match {
     this.renderer.camera.manualUntil = 0;
     this.renderer.camera.held = false;
     this.renderer.camera.heldAt = null;
+    // Once, in the first match against the CPU or friends: the drag-to-aim choice. (Not online, where the clock doesn't wait.)
+    if (!this.net && !this.playback && !this.coach && this.isHumanTurn() && !dragIntroSeen()) {
+      markDragIntroSeen();
+      this.hud.showDragIntro();
+    }
   }
 
   private attachPointer(): void {
@@ -833,8 +840,8 @@ export class Match {
       if (e.pointerType === 'mouse' && this.mouseAction(e, true)) return;
       c.setPointerCapture(e.pointerId);
       // A drag that starts on your own tardi aims instead of moving the camera.
-      const aim = this.pointers.size === 0 && e.button === 0 && this.nearActiveTardi(e.clientX, e.clientY, e.pointerType === 'touch');
-      this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, moved: false, aim, button: e.button });
+      const aim = this.pointers.size === 0 && e.button === 0 && controls().dragAim !== 'off' && this.nearActiveTardi(e.clientX, e.clientY, e.pointerType === 'touch');
+      this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, moved: false, aim, button: e.button, charging: false });
       if (this.pointers.size === 2) {
         this.pinchDist = this.pointerSpread();
         this.renderer.aimDrag = null;
@@ -863,7 +870,8 @@ export class Match {
       if (p.aim) {
         if (p.moved && this.isHumanTurn()) {
           this.dragAim(e.clientX, e.clientY);
-          this.renderer.aimDrag = { x: e.clientX, y: e.clientY };
+          const fire = this.dragFireMove(p, e.clientX, e.clientY);
+          this.renderer.aimDrag = { x: e.clientX, y: e.clientY, fire: fire !== null, cancel: fire?.cancel ?? false };
           this.renderer.touchAim.used();
         }
         return;
@@ -879,7 +887,10 @@ export class Match {
       if (e.pointerType === 'mouse') this.mouseAction(e, false);
       const p = this.pointers.get(e.pointerId);
       this.pointers.delete(e.pointerId);
-      if (p?.aim) this.renderer.aimDrag = null;
+      if (p?.aim) {
+        this.renderer.aimDrag = null;
+        this.dragFireEnd(p, e.clientX, e.clientY, e.type === 'pointercancel');
+      }
       if (this.pointers.size < 2) this.pinchDist = 0;
       if (p && !p.moved && p.button === 0 && this.isHumanTurn()) this.pickTarget(e.clientX, e.clientY);
     };
@@ -956,6 +967,69 @@ export class Match {
     const facing = Math.abs(dx) < 2 ? me.facing : dx > 0 ? 1 : -1;
     const aim = (Math.atan2(-dy, Math.abs(dx)) * ANGLE_FULL) / (2 * Math.PI);
     this.input.command({ t: 'aim', facing, aim: Math.round(aim) });
+  }
+
+  /**
+   * "Aim and fire" (Settings → Game controls): how a drag from your tardigrade
+   * turns into a shot. A thrown weapon charges for real while you drag, to the
+   * power your finger's distance asks for, and goes when you let go; a weapon
+   * with no power (the pistol, the punch, the rope) goes when you let go.
+   * Null when this weapon or this moment can't be fired that way.
+   */
+  private dragFireKind(): 'charge' | 'press' | null {
+    if (controls().dragAim !== 'fire') return null;
+    const s = this.state;
+    const me = s.tardis.find((x) => x.id === s.turn.activeTardi);
+    const def = WEAPONS[s.turn.weapon];
+    if (!me || !def || !this.isHumanTurn() || s.turn.phase !== 'aim' || me.rope || s.turn.shotsLeft <= 0) return null;
+    if (s.teams[s.turn.teamIdx].ammo[def.id] === 0) return null;
+    if (def.kind === 'charge') return def.projectile?.homing && !s.turn.target ? null : 'charge';
+    return def.kind === 'hitscan' || def.kind === 'melee' || def.kind === 'walker' || def.kind === 'drop' || def.kind === 'rope' ? 'press' : null;
+  }
+
+  /** How far the finger is from the tardigrade in screen pixels, and the power that asks for (0..1000; 0 inside the cancel ring). */
+  private dragReach(sx: number, sy: number): { power: number; cancel: boolean } {
+    const s = this.state;
+    const me = s.tardis.find((x) => x.id === s.turn.activeTardi);
+    if (!me) return { power: 0, cancel: true };
+    const w = this.renderer.screenToWorld(sx, sy);
+    const d = Math.hypot(w.x - me.x, w.y - me.y) * this.renderer.camera.zoom;
+    const full = Math.max(130, Math.min(230, Math.min(window.innerWidth, window.innerHeight) * 0.38));
+    if (d < DRAG_CANCEL_PX) return { power: 0, cancel: true };
+    return { power: Math.round(1000 * Math.min(1, (d - DRAG_CANCEL_PX) / (full - DRAG_CANCEL_PX))), cancel: false };
+  }
+
+  /** The finger moved while dragging: begin or follow the charge. */
+  private dragFireMove(p: { charging: boolean }, sx: number, sy: number): { cancel: boolean } | null {
+    const kind = this.dragFireKind();
+    if (!kind) return null;
+    const { power, cancel } = this.dragReach(sx, sy);
+    if (kind === 'charge') {
+      if (!p.charging) {
+        p.charging = true;
+        this.input.dragStart(power);
+      } else {
+        this.input.dragMove(power);
+      }
+    }
+    return { cancel };
+  }
+
+  /** The finger lifted (or the touch was taken over): throw, fire, or call it off. */
+  private dragFireEnd(p: { charging: boolean; moved: boolean }, sx: number, sy: number, cancelled: boolean): void {
+    if (!p.moved) return;
+    const kind = this.dragFireKind();
+    if (!kind) {
+      // The turn moved on mid-drag: don't leave a charge held.
+      if (p.charging) this.input.dragEnd(true);
+      return;
+    }
+    const inRing = this.dragReach(sx, sy).cancel;
+    if (kind === 'charge') {
+      if (p.charging) this.input.dragEnd(cancelled || inRing);
+    } else if (!cancelled && !inRing) {
+      this.input.dragFire();
+    }
   }
 
   private pointerSpread(): number {

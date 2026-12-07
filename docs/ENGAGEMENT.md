@@ -106,8 +106,14 @@ Built in `src/render/touchAim.ts` and `src/match.ts`.
 - Fine-tune: dragging further from the tardigrade gives finer angle control.
 - Angle and last-used power shown by your finger, not hidden under it.
 - A marker on the power bar at your last shot's power.
-- Optional "pull back and let go": drag sets angle and power together, with a
-  clear cancel area. Needs testing on real phones before it could be a default.
+- **Built (1.3.0):** Settings → Game controls → "Drag from your tardigrade": Off, Aim
+  (default, as before) or Aim and fire. Aim and fire holds the real charge while you
+  drag, capped at the power your finger's distance asks for (full power at about
+  38% of the screen's short side); letting go throws, and letting go inside the
+  cancel ring (or a cancelled touch) calls it off. Weapons with no charge fire on
+  release. The sim is unchanged (it reuses Fire and the `power` command). It opens
+  once, by itself, in a first local match. Still needs trying on real phones before
+  Aim and fire could be the default.
 
 ### Making features obvious
 | Where | What |

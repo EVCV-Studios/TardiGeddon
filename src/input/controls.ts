@@ -31,6 +31,14 @@ export const MAX_BINDINGS = 2;
 
 export type TouchSize = 's' | 'm' | 'l';
 
+/**
+ * Dragging from your own tardigrade: 'off' leaves the drag to move the camera,
+ * 'aim' points the crosshair at your finger (Fire still works as usual) and
+ * 'fire' also sets the power from how far you drag and throws when you let go.
+ */
+export type DragAim = 'off' | 'aim' | 'fire';
+export const DRAG_AIMS: DragAim[] = ['off', 'aim', 'fire'];
+
 export interface Controls {
   /**
    * Bindings per action: KeyboardEvent.code values ("KeyA", "Space") or
@@ -43,6 +51,8 @@ export interface Controls {
   touchSwap: boolean;
   /** Charging a shot: tap Fire to start and tap again to let go, instead of holding it. */
   tapFire: boolean;
+  /** What dragging from your tardigrade does (DragAim). */
+  dragAim: DragAim;
   /** Charging a throw at half speed (easier to judge while learning). */
   slowPower: boolean;
   /** At full power the bar goes back down (and up again) instead of throwing by itself. */
@@ -73,6 +83,7 @@ export function defaultControls(): Controls {
     touchSize: 'm',
     touchSwap: false,
     tapFire: false,
+    dragAim: 'aim',
     slowPower: false,
     powerBounce: false,
   };
@@ -114,6 +125,7 @@ export function sanitiseControls(v: unknown): Controls | null {
   out.touchSize = o.touchSize === 's' || o.touchSize === 'l' ? o.touchSize : 'm';
   out.touchSwap = o.touchSwap === true;
   out.tapFire = o.tapFire === true;
+  out.dragAim = o.dragAim === 'off' || o.dragAim === 'fire' ? o.dragAim : 'aim';
   out.slowPower = o.slowPower === true;
   out.powerBounce = o.powerBounce === true;
   return out;

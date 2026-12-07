@@ -15,7 +15,7 @@ import { WeatherView } from './weather';
 import { GroundWeather } from './groundWeather';
 import { bounds, spring1, springTo, type Vec } from './cameraMotion';
 import { ShotTrails, type Trail } from './trails';
-import { TouchAimView } from './touchAim';
+import { DRAG_CANCEL_PX, TouchAimView } from './touchAim';
 import { accessSettings } from '../ui/access';
 import { t } from '../i18n/i18n';
 import { tk } from '../i18n/tk';
@@ -100,7 +100,7 @@ export class GameRenderer {
   /** This is a touch screen (set by the match). */
   touchScreen = false;
   /** Where on the screen a finger or pointer is dragging to aim (set by the match). */
-  aimDrag: { x: number; y: number } | null = null;
+  aimDrag: { x: number; y: number; fire: boolean; cancel: boolean } | null = null;
   private overlay = new Graphics();
   private fx = new Graphics();
   private waterBack = new Graphics();
@@ -909,7 +909,7 @@ export class GameRenderer {
         const p = flying.get(trail.id);
         // A shot in the air reaches right up to where it's drawn; a landed one fades back.
         const tip = p ? this.lerpPos(p.id, p.x, p.y, alpha) : trail.end;
-        drawTrail(g, trail, tip, p ? 1 : 0.75);
+        drawTrail(g, trail, tip, p ? 1 : 0.75, shown(s.teams[trail.team]?.color ?? 0xffffff), this.shots.current.length <= 8);
       }
     }
     // The last shot helps aiming, so a match with no shot-path guide (Pro) leaves it out.
@@ -931,13 +931,14 @@ export class GameRenderer {
   private drawAimHelp(s: WorldState, alpha: number): void {
     const me = activeTardi(s);
     const def = WEAPONS[s.turn.weapon];
-    const aims = def && (def.kind === 'charge' || def.kind === 'hitscan' || def.kind === 'rope');
+    const aims = def && (def.kind === 'charge' || def.kind === 'hitscan' || def.kind === 'rope' || !!this.aimDrag);
     if (!this.showLastShot || !me || !aims || me.rope || s.turn.phase !== 'aim' || s.projectiles.length) {
       this.touchAim.hide();
       return;
     }
     const at = this.lerpPos(me.id, me.x, me.y, alpha);
     const { dx, dy } = aimVector(me.facing, s.turn.aim);
+    const style = aimStyle(s.teams[me.team].aim);
     this.touchAim.draw({
       x: at.x,
       y: at.y,
@@ -950,6 +951,13 @@ export class GameRenderer {
       charging: s.turn.charging,
       zoom: this.camera.zoom,
       time: this.time,
+      color: style.marker === 'team' ? shown(s.teams[me.team].color) : style.marker === 'rainbow' ? rainbowAt(this.time * 0.5) : style.marker,
+      laser: style.laser,
+      marker: (g, x, y, r) => this.drawMarker(g, x, y, r, style.marker === 'team' ? shown(s.teams[me.team].color) : style.marker === 'rainbow' ? rainbowAt(this.time * 0.5) : style.marker, style),
+      fire: !!this.aimDrag?.fire,
+      power: s.turn.charging ? s.turn.power : 0,
+      cancel: !!this.aimDrag?.cancel,
+      cancelPx: DRAG_CANCEL_PX,
     });
   }
 
@@ -1817,19 +1825,23 @@ function dots(g: Graphics, x0: number, y0: number, x1: number, y1: number, gap: 
 }
 
 /** A flight path: a pale yellow line with a dark edge, thinning and fading towards where it started. */
-function drawTrail(g: Graphics, trail: Trail, tip: { x: number; y: number } | null, strength: number): void {
+/**
+ * A shot's trail, in the game's own look: a string of round dabs in the
+ * firing team's colour, each with the ink outline and a small white highlight,
+ * growing towards the shot. At most MAX_BEADS a trail, so a cluster stays cheap.
+ */
+const MAX_BEADS = 28;
+function drawTrail(g: Graphics, trail: Trail, tip: { x: number; y: number } | null, strength: number, color: number, detail: boolean): void {
   const pts = tip ? [...trail.points, tip] : trail.points;
   if (pts.length < 2) return;
-  const BANDS = 4;
-  const per = Math.ceil((pts.length - 1) / BANDS);
-  for (let from = 0, band = 0; from < pts.length - 1; from += per, band++) {
-    const to = Math.min(pts.length - 1, from + per);
-    const k = (band + 1) / BANDS;
-    for (const [width, color, a] of [[4.5 + 2.5 * k, PALETTE.outline, 0.55], [2 + 2 * k, 0xfff3b0, 1]] as const) {
-      g.moveTo(pts[from].x, pts[from].y);
-      for (let i = from + 1; i <= to; i++) g.lineTo(pts[i].x, pts[i].y);
-      g.stroke({ width, color, alpha: a * (0.45 + 0.55 * k) * strength, cap: 'round', join: 'round' });
-    }
+  const stride = Math.max(1, Math.ceil(pts.length / MAX_BEADS));
+  const last = pts.length - 1;
+  for (let i = last % stride; i <= last; i += stride) {
+    const k = i / last;
+    const r = 2 + 3 * k;
+    const a = (0.3 + 0.7 * k) * strength;
+    g.circle(pts[i].x, pts[i].y, r).fill({ color, alpha: a }).stroke({ width: 1.3, color: PALETTE.outline, alpha: a * 0.9 });
+    if (detail && r > 3) g.circle(pts[i].x - r * 0.3, pts[i].y - r * 0.3, r * 0.28).fill({ color: 0xffffff, alpha: a * 0.9 });
   }
 }
 

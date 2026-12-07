@@ -4,6 +4,8 @@ test('game style cards, grouped rules with what changed and Reset, and Ways to p
   test.skip(info.project.name !== 'desktop', 'the big-screen setup');
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  // Past the one-time drag-aim intro, which opens the "?" panel by itself (the click below would close it).
+  await page.addInitScript(() => localStorage.setItem('tardigeddon.dragAimIntro', '1'));
   await page.goto('/');
   const cards = page.locator('.lobby .style-cards');
   await expect(cards.locator('.style-card')).toHaveCount(9);
