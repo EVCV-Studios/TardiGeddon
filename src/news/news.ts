@@ -46,6 +46,61 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-09-hud-themes',
+    date: '2026-12-09',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'Button themes',
+        body: [
+          'Give your own match buttons, bars and panels a new look: 🏞️ in the lobby → 🎛️ Buttons, or the Shop.',
+          '- Paper is free; Moss is earned with Slime; Deep sea, Midnight, Candy, Arcade and Gold are for coins.',
+          '- Only you see them, like your music and sounds. The timer keeps the colour of whose turn it is.',
+        ],
+      },
+      es: {
+        title: 'Temas de botones',
+        body: [
+          'Dale un nuevo look a tus botones, barras y paneles en las partidas: 🏞️ en la sala → 🎛️ Botones, o en la Tienda.',
+          '- Papel es gratis; Musgo se gana con Slime; Mar profundo, Medianoche, Caramelo, Arcade y Oro son con monedas.',
+          '- Solo los ves tú, como tu música y tus sonidos. El reloj mantiene el color de quien tiene el turno.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Temas de botões',
+        body: [
+          'Dê um novo visual aos seus botões, barras e painéis nas partidas: 🏞️ no lobby → 🎛️ Botões, ou na Loja.',
+          '- Papel é grátis; Musgo se ganha com Slime; Mar profundo, Meia-noite, Doce, Fliperama e Ouro são com moedas.',
+          '- Só você vê, como sua música e seus sons. O relógio continua com a cor de quem está na vez.',
+        ],
+      },
+      de: {
+        title: 'Knopf-Designs',
+        body: [
+          'Gib deinen eigenen Knöpfen, Leisten und Feldern im Match einen neuen Look: 🏞️ in der Lobby → 🎛️ Knöpfe, oder im Shop.',
+          '- Papier ist gratis; Moos gibt es für Slime; Tiefsee, Mitternacht, Bonbon, Arcade und Gold gibt es für Münzen.',
+          '- Nur du siehst sie, wie deine Musik und Sounds. Die Uhr behält die Farbe des Teams, das dran ist.',
+        ],
+      },
+      fr: {
+        title: 'Thèmes de boutons',
+        body: [
+          'Donne un nouveau look à tes boutons, barres et panneaux en partie : 🏞️ dans le salon → 🎛️ Boutons, ou dans la Boutique.',
+          '- Papier est gratuit ; Mousse se gagne avec du Slime ; Grands fonds, Minuit, Bonbon, Arcade et Or sont contre des pièces.',
+          '- Toi seul les vois, comme ta musique et tes sons. Le chrono garde la couleur de l’équipe qui joue.',
+        ],
+      },
+      ja: {
+        title: 'ボタンのテーマ',
+        body: [
+          '試合中の自分のボタン・バー・パネルを新しい見た目に。ロビーの🏞️ →「🎛️ ボタン」か、ショップで。',
+          '- ペーパーは無料、コケはスライムで、深海・真夜中・キャンディ・アーケード・ゴールドはコインで。',
+          '- 音楽や効果音と同じく、自分にしか見えません。タイマーは手番のチームの色のままです。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-09-medals-emotes',
     date: '2026-12-09',
     kind: 'update',

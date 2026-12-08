@@ -11,6 +11,7 @@ import { ARENAS } from '../render/arenas';
 import { AIM_STYLES, FX_STYLES } from '../render/cosmetics';
 import { DANCES, GRAVES, PARTIES, POPS, SPLASHES } from '../render/finales';
 import { EMOTES } from '../render/emotes';
+import { HUD_THEMES } from '../ui/hudThemes';
 import { FACES, OOPS_POSES } from '../render/faces';
 import { CHUTES, ROPES, TAGS, TRAILS } from '../render/gear';
 import { HATS } from '../render/hats';
@@ -43,6 +44,7 @@ export function DATA_KEYS(): string[] {
     ...TAGS,
     ...SPLASHES,
     ...EMOTES,
+    ...HUD_THEMES,
     ...HATS,
     ...SEASONS,
     ...SKINS,

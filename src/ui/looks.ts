@@ -10,8 +10,9 @@ import { currentSeason, seasonArenaOpen } from '../render/seasons';
 import { TRACKS } from '../audio/music';
 import { SOUND_PACKS } from '../audio/sfx';
 import { canUse, itemFor, promoItem, type ItemKind } from '../shop/catalog';
-import { account, chooseArena, chooseMusic, chooseSounds, chosenArena, chosenMusic, chosenSounds, ownedItems } from '../account/session';
-import { arenaSvg, musicSvg, soundSvg } from './cosmeticArt';
+import { account, chooseArena, chooseHud, chooseMusic, chooseSounds, chosenArena, chosenHud, chosenMusic, chosenSounds, ownedItems } from '../account/session';
+import { HUD_THEMES } from './hudThemes';
+import { arenaSvg, hudSvg, musicSvg, soundSvg } from './cosmeticArt';
 import { priceLabel } from './shop';
 import { t } from '../i18n/i18n';
 import { tk } from '../i18n/tk';
@@ -115,6 +116,14 @@ export function openLooks(host: HTMLElement, onShop: () => void, onChange: () =>
     SOUND_PACKS.map((p) => ({ id: p.id, name: t(itemFor('sound', p.id)?.name ?? tk('Standard')), art: soundSvg(p.id) })),
     chosenSounds,
     chooseSounds,
+  );
+  section(
+    `🎛️ ${t('Buttons')}`,
+    t('The look of your buttons and bars in a match.'),
+    'hud',
+    HUD_THEMES.map((h) => ({ id: h.id, name: t(h.name), art: hudSvg(h.id) })),
+    chosenHud,
+    chooseHud,
   );
   note.textContent = t('Only you see and hear these, online too. More in the 🛍️ Shop.');
   options.append(note);

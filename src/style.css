@@ -162,6 +162,25 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .hud-top > * { pointer-events: auto; }
 .hud-top-right { display: flex; gap: 8px; align-items: center; }
+/* HUD themes (shop: ui/hudThemes.ts): only this player's own match buttons, bars and panels. Hud.setTheme sets the variables. */
+.hud[data-hud] .hud-btn,
+.hud[data-hud] .touch-btn:not(.fire):not(.jump),
+.hud[data-hud] .emote-tray,
+.hud[data-hud] .weapon-panel {
+  background: var(--hud-face);
+  color: var(--hud-text);
+  border-color: var(--hud-edge);
+  box-shadow: 0 3px 0 var(--hud-edge), 0 0 10px var(--hud-glow);
+}
+.hud[data-hud] .hud-btn, .hud[data-hud] .touch-btn:not(.fire), .hud[data-hud] .hud-timer { border-radius: var(--hud-radius); font-family: var(--hud-font); }
+.hud[data-hud] .hud-timer { border-color: var(--hud-edge); box-shadow: 0 3px 0 var(--hud-edge), 0 0 10px var(--hud-glow); -webkit-text-stroke: 1.5px var(--hud-edge); }
+.hud[data-hud] .panel-head { background: var(--hud-face); color: var(--hud-text); }
+.hud[data-hud] .weapon-panel h2 { color: var(--hud-text); }
+.hud[data-hud] .hud-wind-bar, .hud[data-hud] .team-bar { border-color: var(--hud-edge); }
+.hud[data-hud] .hud-wind-bar { background: var(--hud-face); box-shadow: 0 0 8px var(--hud-glow); }
+.hud[data-hud] .hud-wind-bar::after { background: var(--hud-edge); }
+.hud[data-hud] .touch-btn.fire, .hud[data-hud] .touch-btn.jump { border-color: var(--hud-edge); box-shadow: 0 4px 0 var(--hud-edge), 0 0 12px var(--hud-glow); }
+.hud[data-hud] .emote-pick { border-color: var(--hud-edge); }
 .hud-wind {
   display: flex;
   align-items: center;

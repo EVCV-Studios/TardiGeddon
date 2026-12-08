@@ -6,6 +6,7 @@ import { AIM_STYLES, FX_STYLES, aimStyle, fxStyle, rainbowAt } from '../src/rend
 import { ARENAS, arenaTheme } from '../src/render/arenas';
 import { DANCES, GRAVES, PARTIES, POPS, SPLASHES } from '../src/render/finales';
 import { EMOTES } from '../src/render/emotes';
+import { HUD_THEMES } from '../src/ui/hudThemes';
 import { FACES, OOPS_POSES } from '../src/render/faces';
 import { CHUTES, ROPES, TAGS, TRAILS } from '../src/render/gear';
 import { SEASONS, currentSeason, seasonArenaOpen, seasonEnds } from '../src/render/seasons';
@@ -40,6 +41,7 @@ describe('shop catalogue', () => {
       tag: TAGS.map((r) => r.id).filter((id) => id !== 'classic'),
       splash: SPLASHES.map((r) => r.id).filter((id) => id !== 'classic'),
       emote: EMOTES.map((r) => r.id),
+      hud: HUD_THEMES.map((r) => r.id).filter((id) => id !== 'classic'),
       arena: ARENAS.map((a) => a.id),
       // The menu theme and the standard tracks are free.
       music: TRACKS.map((t) => t.id).filter((id) => id !== 'menu' && id !== 'classic'),

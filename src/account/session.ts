@@ -272,6 +272,7 @@ function deviceChoice(key: string, fallback: string) {
 const arenaChoice = deviceChoice('tardigeddon.arena', SURPRISE_ARENA);
 const musicChoice = deviceChoice('tardigeddon.music', 'classic');
 const soundsChoice = deviceChoice('tardigeddon.sounds', 'classic');
+const hudChoice = deviceChoice('tardigeddon.hud', 'classic');
 
 /** The arena theme this player picked (only they see it), whether or not they own it. */
 export const chosenArena = (): string => arenaChoice.get();
@@ -317,6 +318,16 @@ export const chooseSounds = (id: string): void => soundsChoice.set(id);
 export function wearSounds(): string {
   const id = chosenSounds();
   return canUse('sound', id, ownedItems()) ? id : 'classic';
+}
+
+/** The look of this player's own match buttons (ui/hudThemes.ts; only they see it). */
+export const chosenHud = (): string => hudChoice.get();
+export const chooseHud = (id: string): void => hudChoice.set(id);
+
+/** The HUD theme to actually use. */
+export function wearHud(): string {
+  const id = chosenHud();
+  return canUse('hud', id, ownedItems()) ? id : 'classic';
 }
 
 /** The hat to actually wear: a shop hat this device hasn't unlocked falls back to the beanie. */

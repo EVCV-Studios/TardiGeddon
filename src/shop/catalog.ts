@@ -18,7 +18,7 @@
  * music: the soundtrack you hear in matches; sound: how your sound effects
  * sound (only you hear them).
  */
-export type ItemKind = 'hat' | 'skin' | 'aim' | 'fx' | 'dance' | 'grave' | 'face' | 'oops' | 'party' | 'pop' | 'chute' | 'rope' | 'trail' | 'tag' | 'splash' | 'emote' | 'arena' | 'music' | 'sound' | 'weapon';
+export type ItemKind = 'hat' | 'skin' | 'aim' | 'fx' | 'dance' | 'grave' | 'face' | 'oops' | 'party' | 'pop' | 'chute' | 'rope' | 'trail' | 'tag' | 'splash' | 'emote' | 'hud' | 'arena' | 'music' | 'sound' | 'weapon';
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
 
 export interface ShopItem {
@@ -126,6 +126,9 @@ const splash = (ref: string, name: string, blurb: string, rarity: Rarity, price:
 });
 const emote = (ref: string, name: string, blurb: string, rarity: Rarity, price: { coins?: number; slime?: number }): ShopItem => ({
   id: `emote:${ref}`, kind: 'emote', ref, name, blurb, rarity, ...price,
+});
+const hud = (ref: string, name: string, blurb: string, rarity: Rarity, price: { coins?: number; slime?: number }): ShopItem => ({
+  id: `hud:${ref}`, kind: 'hud', ref, name, blurb, rarity, ...price,
 });
 const arena = (ref: string, name: string, blurb: string, rarity: Rarity, coins: number): ShopItem => ({
   id: `arena:${ref}`, kind: 'arena', ref, name, blurb, rarity, coins,
@@ -314,6 +317,13 @@ export const SHOP_ITEMS: ShopItem[] = [
   emote('fire', 'On fire!', 'Hit after hit after hit.', 'rare', { coins: 600 }),
   emote('mindblown', 'Mind blown!', 'Did that really just happen?', 'epic', { coins: 700 }),
   emote('crown', 'Bow down!', 'A spinning crown for the champion.', 'legendary', { coins: 1000 }),
+  // HUD themes: your own match buttons, bars and panels. Only you see them. Paper is free; Moss is earned with Slime.
+  hud('moss', 'Moss', 'Soft green buttons, fresh from the pond.', 'common', { slime: 400 }),
+  hud('ocean', 'Deep sea', 'Cool blue buttons from the deep.', 'common', { coins: 300 }),
+  hud('night', 'Midnight', 'Dark buttons, easy on the eyes.', 'rare', { coins: 400 }),
+  hud('candy', 'Candy', 'Pink, round and very sweet.', 'rare', { coins: 500 }),
+  hud('arcade', 'Arcade', 'Glowing retro buttons. Insert coin.', 'epic', { coins: 800 }),
+  hud('gold', 'Gold', 'Every button in shining gold.', 'legendary', { coins: 1200 }),
   // Arena themes: the world you play in. Only you see your arena. Coins.
   arena('sunset', 'Sunset Shore', 'Battle under a warm orange sky.', 'rare', 800),
   arena('autumn', 'Autumn Woods', 'Crunchy orange leaves on every hill.', 'rare', 800),

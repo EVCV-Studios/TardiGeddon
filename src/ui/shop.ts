@@ -5,7 +5,7 @@
 // stage, which is where it's unlocked (no pop-ups).
 
 import { mascotSvg, oopsSvg } from './mascot';
-import { aimSvg, arenaSvg, danceSvg, fxSvg, chuteSvg, graveSvg, musicSvg, partySvg, popSvg, ropeSvg, soundSvg, emoteArt, splashArt, tagSvg, trailSvg } from './cosmeticArt';
+import { aimSvg, arenaSvg, danceSvg, fxSvg, chuteSvg, graveSvg, musicSvg, partySvg, popSvg, ropeSvg, soundSvg, emoteArt, hudSvg, splashArt, tagSvg, trailSvg } from './cosmeticArt';
 import { SURPRISE_ARENA } from '../render/arenas';
 import { previewMusic, previewingMusic } from '../audio/music';
 import { demoSoundPack } from '../audio/sfx';
@@ -19,7 +19,7 @@ import { BUNDLES, COIN_PACKS, SHOP_ITEMS, SUPPORTER_PACKS, SUPPORTER_SALE, gifta
 import { isNativeApp } from '../native';
 import { appStoreName, storePrices } from '../shop/storeBilling';
 import { ageSignal, coinRules, onAgeSignalStale, type AgeSignal } from '../shop/ageSignals';
-import { buyCoins, buyCoinsInApp, restoreAppStorePurchases, chooseArena, chooseMusic, chooseSounds, chosenArena, chosenMusic, chosenSounds, managePurchases, unlock, wearFace, wearHat, wearSkin, type MeResponse } from '../account/session';
+import { buyCoins, buyCoinsInApp, restoreAppStorePurchases, chooseArena, chooseMusic, chooseSounds, chooseHud, chosenArena, chosenHud, chosenMusic, chosenSounds, managePurchases, unlock, wearFace, wearHat, wearSkin, type MeResponse } from '../account/session';
 import type { TeamProfile } from './teams';
 import type { HubContext } from './hub';
 import { lang, t } from '../i18n/i18n';
@@ -27,7 +27,7 @@ import { tk } from '../i18n/tk';
 import { usage } from '../usage/usage';
 import { showRewardPop } from './rewardPop';
 
-type Category = 'all' | 'hat' | 'skin' | 'face' | 'aim' | 'fx' | 'dance' | 'grave' | 'oops' | 'party' | 'pop' | 'chute' | 'rope' | 'trail' | 'tag' | 'splash' | 'emote' | 'arena' | 'music' | 'sound' | 'bundle' | 'weapon' | 'gift' | 'coins';
+type Category = 'all' | 'hat' | 'skin' | 'face' | 'aim' | 'fx' | 'dance' | 'grave' | 'oops' | 'party' | 'pop' | 'chute' | 'rope' | 'trail' | 'tag' | 'splash' | 'emote' | 'hud' | 'arena' | 'music' | 'sound' | 'bundle' | 'weapon' | 'gift' | 'coins';
 
 export interface ShopState {
   category: Category;
@@ -77,6 +77,7 @@ export function itemArt(item: ShopItem | null): string {
   if (item.kind === 'arena') return arenaSvg(item.ref);
   if (item.kind === 'music') return musicSvg(item.ref);
   if (item.kind === 'sound') return soundSvg(item.ref);
+  if (item.kind === 'hud') return hudSvg(item.ref);
   return `<span class="shop-weapon-icon">${WEAPONS[item.ref]?.icon ?? '💥'}</span>`;
 }
 
@@ -101,6 +102,7 @@ const CATEGORIES: [Category, string][] = [
   ['arena', tk('🏞️ Arenas')],
   ['music', tk('🎵 Music')],
   ['sound', tk('🔊 Sounds')],
+  ['hud', tk('🎛️ HUD themes')],
   ['bundle', tk('🎁 Bundles')],
   ['weapon', tk('💥 Weapons')],
   ['gift', tk('🎀 Gifts')],
@@ -232,12 +234,14 @@ function stage(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
         action.append(back);
       }
       action.append(el('span', 'shop-note', t('Only you see your arena.')));
-    } else if (item.kind === 'music' || item.kind === 'sound') {
-      // Like arenas: what this player hears, in every match.
+    } else if (item.kind === 'music' || item.kind === 'sound' || item.kind === 'hud') {
+      // Like arenas: what this player hears (or their own buttons), in every match.
       const [chosen, choose, back, note] =
         item.kind === 'music'
           ? [chosenMusic, chooseMusic, t('Back to the standard music'), t('Only you hear your match music.')]
-          : [chosenSounds, chooseSounds, t('Back to the standard sounds'), t('Only you hear your sound pack.')];
+          : item.kind === 'hud'
+            ? [chosenHud, chooseHud, t('Back to the standard buttons'), t('Only you see your buttons.')]
+            : [chosenSounds, chooseSounds, t('Back to the standard sounds'), t('Only you hear your sound pack.')];
       const using = chosen() === item.ref;
       const use = el('button', 'hud-btn', using ? t('Using ✓') : t('Use in my games'));
       use.disabled = using;
@@ -431,7 +435,7 @@ function bundleStage(b: Bundle, me: MeResponse, ctx: HubContext, state: ShopStat
     const team = loadProfiles()[0];
     const looks = b.items.map(shopItem).filter((i): i is ShopItem => !!i && i.kind !== 'weapon' && i.kind !== 'emote');
     const using = (i: ShopItem) =>
-      i.kind === 'arena' ? chosenArena() : i.kind === 'music' ? chosenMusic() : i.kind === 'sound' ? chosenSounds() : team[i.kind as 'hat' | 'skin' | 'aim' | 'fx' | 'dance' | 'grave' | 'face' | 'oops' | 'party' | 'pop' | 'chute' | 'rope' | 'trail' | 'tag' | 'splash'];
+      i.kind === 'arena' ? chosenArena() : i.kind === 'music' ? chosenMusic() : i.kind === 'sound' ? chosenSounds() : i.kind === 'hud' ? chosenHud() : team[i.kind as 'hat' | 'skin' | 'aim' | 'fx' | 'dance' | 'grave' | 'face' | 'oops' | 'party' | 'pop' | 'chute' | 'rope' | 'trail' | 'tag' | 'splash'];
     const wearing = looks.every((i) => using(i) === i.ref);
     const wear = el('button', 'hud-btn', wearing ? t('Wearing the set ✓') : t('Wear the set on {team}', { team: team.name }));
     wear.disabled = wearing;
@@ -442,6 +446,7 @@ function bundleStage(b: Bundle, me: MeResponse, ctx: HubContext, state: ShopStat
         if (item?.kind === 'arena') chooseArena(item.ref);
         else if (item?.kind === 'music') chooseMusic(item.ref);
         else if (item?.kind === 'sound') chooseSounds(item.ref);
+        else if (item?.kind === 'hud') chooseHud(item.ref);
         else if (item && item.kind !== 'weapon' && item.kind !== 'emote') next[item.kind] = item.ref;
       }
       saveProfiles(updateProfile(loadProfiles(), 0, next));
