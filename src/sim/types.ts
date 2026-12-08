@@ -280,6 +280,9 @@ export interface Team {
   /** Parachute and rope looks (render/gear.ts; cosmetic only, they work the same). */
   chute: string;
   rope: string;
+  /** Shot trail and name tag looks (render/gear.ts; cosmetic only). */
+  trail: string;
+  tag: string;
   /**
    * How Fire charges a throw for this team's players (Settings → Controls):
    * at half speed ('slow'), and/or going back down from full power instead of

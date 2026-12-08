@@ -5,6 +5,7 @@ import { tardiLabel } from '../net/blocked';
 import { Container, Graphics, Text } from 'pixi.js';
 import type { Tardi } from '../sim/types';
 import { PALETTE, VIEW, hex } from './palette';
+import { mixColor } from './cosmetics';
 import { drawHatPixi } from './hats';
 import { dancePose } from './finales';
 import { patternMarks, skinById, type SkinDef } from './skins';
@@ -204,6 +205,55 @@ export function drawLeafChute(g: Graphics): void {
  * The team's parachute (render/gear.ts CHUTES), drawn above the tardi's origin.
  * Looks only: they all fall exactly the same.
  */
+/** How a name tag's letters look on its plate (render/gear.ts TAGS). High contrast keeps its own black edge. */
+export function tagText(id: string, teamColor: number): { fill: string; stroke: string; width: number } {
+  switch (id) {
+    case 'bubble': return { fill: hex(teamColor), stroke: '#1b1016', width: 2 };
+    case 'wood': return { fill: '#fff3d6', stroke: '#4a2a14', width: 3 };
+    case 'ribbon': return { fill: '#ffffff', stroke: '#1b1016', width: 3 };
+    case 'neon': return { fill: hex(mixColor(teamColor, 0xffffff, 0.65)), stroke: hex(teamColor), width: 2 };
+    case 'gold': return { fill: '#5a3a06', stroke: '#fff2b0', width: 2 };
+    default: return { fill: hex(teamColor), stroke: '#1b1016', width: 3 };
+  }
+}
+
+/**
+ * The plate behind a name tag, w × h, with its bottom centre at (0, 0) where the name sits
+ * (render/gear.ts TAGS; classic has none). Looks only.
+ */
+export function drawTag(g: Graphics, id: string, w: number, h: number, teamColor: number): void {
+  const ink = PALETTE.outline;
+  const [x0, x1, y0, y1] = [-w / 2 - 5, w / 2 + 5, -h - 1, 2];
+  switch (id) {
+    case 'bubble':
+      g.roundRect(x0, y0, x1 - x0, y1 - y0, 6).fill(0xffffff).stroke({ width: 1.6, color: ink });
+      g.poly([-4, y1 - 0.8, 4, y1 - 0.8, 0, y1 + 5]).fill(0xffffff);
+      g.moveTo(-4, y1).lineTo(0, y1 + 5).lineTo(4, y1).stroke({ width: 1.6, color: ink });
+      return;
+    case 'wood':
+      g.rect(x0, y0, x1 - x0, y1 - y0).fill(0xa8703c).stroke({ width: 1.6, color: 0x4a2a14 });
+      for (const f of [0.3, 0.68]) g.moveTo(x0 + 3, y0 + (y1 - y0) * f).lineTo(x1 - 3, y0 + (y1 - y0) * f + 0.6).stroke({ width: 0.8, color: 0x7a4a22, alpha: 0.8 });
+      for (const x of [x0 + 2.6, x1 - 2.6]) g.circle(x, (y0 + y1) / 2, 1.1).fill(0x3a3036);
+      return;
+    case 'ribbon': {
+      const m = (y0 + y1) / 2;
+      g.poly([x0 - 7, y0 + 2, x0 + 2, y0 + 2, x0 + 2, y1 + 2, x0 - 7, y1 + 2, x0 - 4, m + 2]).fill(mixColor(teamColor, 0x000000, 0.3)).stroke({ width: 1.4, color: ink });
+      g.poly([x1 + 7, y0 + 2, x1 - 2, y0 + 2, x1 - 2, y1 + 2, x1 + 7, y1 + 2, x1 + 4, m + 2]).fill(mixColor(teamColor, 0x000000, 0.3)).stroke({ width: 1.4, color: ink });
+      g.rect(x0, y0, x1 - x0, y1 - y0).fill(teamColor).stroke({ width: 1.6, color: ink });
+      return;
+    }
+    case 'neon':
+      g.roundRect(x0 - 2, y0 - 2, x1 - x0 + 4, y1 - y0 + 4, 7).stroke({ width: 5, color: teamColor, alpha: 0.25 });
+      g.roundRect(x0, y0, x1 - x0, y1 - y0, 5).fill({ color: 0x1b1016, alpha: 0.8 }).stroke({ width: 1.6, color: mixColor(teamColor, 0xffffff, 0.5) });
+      return;
+    case 'gold':
+      g.roundRect(x0, y0, x1 - x0, y1 - y0, 3).fill(0xe0b23a).stroke({ width: 1.6, color: 0x7a5a12 });
+      g.moveTo(x0 + 3, y0 + 2).lineTo(x1 - 3, y0 + 2).stroke({ width: 1, color: 0xfff2b0, alpha: 0.9 });
+      for (const x of [x0 + 2.8, x1 - 2.8]) g.circle(x, (y0 + y1) / 2, 1).fill(0x7a5a12);
+      return;
+  }
+}
+
 export function drawChute(g: Graphics, id = 'classic', teamColor = 0xe04848): void {
   const strings = () => g.moveTo(-8, -6).lineTo(-15, -26).moveTo(8, -6).lineTo(15, -26).moveTo(0, -8).lineTo(0, -28).stroke({ width: 1, color: O, alpha: 0.7 });
   switch (id) {
@@ -289,6 +339,8 @@ export class TardiView {
   get labelWidth(): number {
     return this.label.visible ? this.label.width : 0;
   }
+  /** The plate behind the name (drawTag), following the name about. */
+  private tagPlate = new Graphics();
   private hpText: Text;
   private shownHp: number;
   private chute = new Graphics();
@@ -324,6 +376,8 @@ export class TardiView {
     private faceId = 'classic',
     /** The team's parachute (render/gear.ts). */
     private chuteId = 'classic',
+    /** The team's name tag (render/gear.ts). */
+    private tagId = 'classic',
   ) {
     this.skin = skinById(skin);
     const g = new Graphics();
@@ -350,7 +404,11 @@ export class TardiView {
       stroke: { color: VIEW.highContrast ? '#000000' : '#1b1016', width: VIEW.highContrast ? 5 : 3, join: 'round' as const },
       letterSpacing: 0.5,
     };
-    this.label = new Text({ text: this.symbol + tardiLabel(t), style });
+    const tag = tagText(this.tagId, teamColor);
+    this.label = new Text({
+      text: this.symbol + tardiLabel(t),
+      style: VIEW.highContrast ? style : { ...style, fill: tag.fill, stroke: { ...style.stroke, color: tag.stroke, width: tag.width } },
+    });
     this.label.anchor.set(0.5, 1);
     this.label.position.set(0, -30);
     this.label.resolution = 3;
@@ -361,7 +419,8 @@ export class TardiView {
     this.armourText = new Text({ text: '', style: { ...style, fontSize: 10, fill: '#c9d4e4' } });
     this.armourText.anchor.set(0, 1);
     this.armourText.resolution = 3;
-    this.root.addChild(this.label, this.hpText, this.armourText);
+    drawTag(this.tagPlate, this.tagId, this.label.width, this.label.height, teamColor);
+    this.root.addChild(this.tagPlate, this.label, this.hpText, this.armourText);
     this.shownHp = t.hp;
     this.shownArmour = -1;
   }
@@ -435,10 +494,12 @@ export class TardiView {
       this.plates.visible = t.armour > 0;
     }
     this.label.visible = showLabels;
+    this.tagPlate.visible = showLabels;
     this.hpText.visible = showLabels;
     this.armourText.visible = showLabels && t.armour > 0;
     const bounce = (active ? Math.abs(Math.sin(time * 4)) * 3 : 0) + (t.chute ? 34 : 0);
     this.label.y = -30 - bounce - this.labelLift;
+    this.tagPlate.y = this.label.y;
     this.hpText.y = -17 - bounce;
     this.armourText.position.set(this.hpText.width / 2 + 2, -17.5 - bounce);
   }

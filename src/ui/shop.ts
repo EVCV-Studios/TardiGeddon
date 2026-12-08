@@ -5,7 +5,7 @@
 // stage, which is where it's unlocked (no pop-ups).
 
 import { mascotSvg, oopsSvg } from './mascot';
-import { aimSvg, arenaSvg, danceSvg, fxSvg, chuteSvg, graveSvg, musicSvg, partySvg, popSvg, ropeSvg, soundSvg } from './cosmeticArt';
+import { aimSvg, arenaSvg, danceSvg, fxSvg, chuteSvg, graveSvg, musicSvg, partySvg, popSvg, ropeSvg, soundSvg, tagSvg, trailSvg } from './cosmeticArt';
 import { SURPRISE_ARENA } from '../render/arenas';
 import { previewMusic, previewingMusic } from '../audio/music';
 import { demoSoundPack } from '../audio/sfx';
@@ -27,7 +27,7 @@ import { tk } from '../i18n/tk';
 import { usage } from '../usage/usage';
 import { showRewardPop } from './rewardPop';
 
-type Category = 'all' | 'hat' | 'skin' | 'face' | 'aim' | 'fx' | 'dance' | 'grave' | 'oops' | 'party' | 'pop' | 'chute' | 'rope' | 'arena' | 'music' | 'sound' | 'bundle' | 'weapon' | 'gift' | 'coins';
+type Category = 'all' | 'hat' | 'skin' | 'face' | 'aim' | 'fx' | 'dance' | 'grave' | 'oops' | 'party' | 'pop' | 'chute' | 'rope' | 'trail' | 'tag' | 'arena' | 'music' | 'sound' | 'bundle' | 'weapon' | 'gift' | 'coins';
 
 export interface ShopState {
   category: Category;
@@ -70,6 +70,8 @@ export function itemArt(item: ShopItem | null): string {
   if (item.kind === 'pop') return popSvg(item.ref, team.color);
   if (item.kind === 'chute') return chuteSvg(item.ref, team.color, wearHat(team.hat), wearSkin(team.skin), wearFace(team.face));
   if (item.kind === 'rope') return ropeSvg(item.ref, team.color, wearHat(team.hat), wearSkin(team.skin), wearFace(team.face));
+  if (item.kind === 'trail') return trailSvg(item.ref, team.color);
+  if (item.kind === 'tag') return tagSvg(item.ref, team.color, wearHat(team.hat), wearSkin(team.skin), wearFace(team.face));
   if (item.kind === 'arena') return arenaSvg(item.ref);
   if (item.kind === 'music') return musicSvg(item.ref);
   if (item.kind === 'sound') return soundSvg(item.ref);
@@ -85,6 +87,8 @@ const CATEGORIES: [Category, string][] = [
   ['fx', tk('✨ Effects')],
   ['chute', tk('🪂 Parachutes')],
   ['rope', tk('🪢 Ropes')],
+  ['trail', tk('☄️ Shot trails')],
+  ['tag', tk('🏷️ Name tags')],
   ['dance', tk('💃 Dances')],
   ['party', tk('🎉 Confetti')],
   ['grave', tk('🪦 Gravestones')],
@@ -421,7 +425,7 @@ function bundleStage(b: Bundle, me: MeResponse, ctx: HubContext, state: ShopStat
     const team = loadProfiles()[0];
     const looks = b.items.map(shopItem).filter((i): i is ShopItem => !!i && i.kind !== 'weapon');
     const using = (i: ShopItem) =>
-      i.kind === 'arena' ? chosenArena() : i.kind === 'music' ? chosenMusic() : i.kind === 'sound' ? chosenSounds() : team[i.kind as 'hat' | 'skin' | 'aim' | 'fx' | 'dance' | 'grave' | 'face' | 'oops' | 'party' | 'pop' | 'chute' | 'rope'];
+      i.kind === 'arena' ? chosenArena() : i.kind === 'music' ? chosenMusic() : i.kind === 'sound' ? chosenSounds() : team[i.kind as 'hat' | 'skin' | 'aim' | 'fx' | 'dance' | 'grave' | 'face' | 'oops' | 'party' | 'pop' | 'chute' | 'rope' | 'trail' | 'tag'];
     const wearing = looks.every((i) => using(i) === i.ref);
     const wear = el('button', 'hud-btn', wearing ? t('Wearing the set ✓') : t('Wear the set on {team}', { team: team.name }));
     wear.disabled = wearing;

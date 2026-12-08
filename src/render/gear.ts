@@ -1,4 +1,4 @@
-// Parachutes and ropes: team looks for the tools, so everyone in a match
+// Parachutes, ropes, shot trails and name tags: team looks for the tools and
 // (online too) sees them. Looks only: every parachute falls exactly like the
 // leaf, and every rope swings exactly like plain silk. Plain data, so the menu
 // can load it without Pixi; drawn by drawChute (render/tardiView.ts) and
@@ -24,4 +24,25 @@ export const ROPES: LookDef[] = [
   { id: 'liquorice', name: 'Liquorice' },
   { id: 'rainbow', name: 'Rainbow rope' },
   { id: 'gold', name: 'Gold chain' },
+];
+
+/** Shot trails: how the team's shots trail behind them (render/renderer.ts drawTrail). */
+export const TRAILS: LookDef[] = [
+  { id: 'classic', name: 'Team dots' },
+  { id: 'bubbles', name: 'Bubble trail' },
+  { id: 'sparkles', name: 'Sparkles' },
+  { id: 'hearts', name: 'Heart trail' },
+  { id: 'notes', name: 'Music notes' },
+  { id: 'rainbow', name: 'Rainbow trail' },
+  { id: 'comet', name: 'Comet' },
+];
+
+/** Name tags: how the names over the team's tardis look (render/tardiView.ts drawTag). */
+export const TAGS: LookDef[] = [
+  { id: 'classic', name: 'Plain' },
+  { id: 'bubble', name: 'Speech bubble' },
+  { id: 'wood', name: 'Wooden sign' },
+  { id: 'ribbon', name: 'Ribbon' },
+  { id: 'neon', name: 'Neon' },
+  { id: 'gold', name: 'Gold plate' },
 ];
