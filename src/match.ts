@@ -767,6 +767,7 @@ export class Match {
             this.over = true;
             playMusic(null);
             sfx.fanfare();
+            if (e.winner >= 0) this.hud.celebrate(this.state.teams[e.winner]);
             // A sad trombone when you lost: a draw, a CPU win, or (online) someone else won.
             const youLost = e.winner < 0 || (this.net ? e.winner !== this.net.ls.you : this.state.teams[e.winner].cpu);
             if (youLost && !(this.net && this.net.ls.you < 0)) sfx.wahwah();

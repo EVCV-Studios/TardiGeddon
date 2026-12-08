@@ -15,7 +15,7 @@ import { PANEL_WEAPONS, WEAPONS, type WeaponDef } from '../sim/weapons';
 import { activeTardi, activeTeam, girderFits } from '../sim/world';
 import type { InputCollector } from '../input/input';
 import { controls } from '../input/controls';
-import { hex, shown, teamSymbol } from '../render/palette';
+import { VIEW, hex, shown, teamSymbol } from '../render/palette';
 import { t } from '../i18n/i18n';
 import { tk } from '../i18n/tk';
 import { weaponUse } from './weaponUse';
@@ -492,8 +492,9 @@ export class Hud {
     box.insertBefore(block, box.querySelector('.gameover-tools') ?? box.querySelector('.gameover-go'));
   }
 
-  /** A medal just earned: a card under the clock, one at a time. */
+  /** A medal just earned: a card under the clock, one at a time (an own goal gets the big splash instead). */
   showMedal(id: MedalId, team: WorldState['teams'][number]): void {
+    if (id === 'owngoal') return this.splash(id, team);
     const card = el('div', 'medal-pop');
     card.setAttribute('role', 'status');
     card.dataset.medal = id;
@@ -505,18 +506,53 @@ export class Hud {
     // At most three on screen; each goes by itself.
     while (this.medals.childElementCount > 3) this.medals.firstElementChild!.remove();
     setTimeout(() => card.remove(), 3500);
-    if (id === 'owngoal') this.splash(id, team);
   }
 
-  /** The funny ones get a big moment in the middle of the screen too (the card above is what's read out). */
+  /**
+   * The funny ones get a big moment in the middle of the screen instead of a card
+   * (read out like the cards). The next turn's banner waits underneath meanwhile.
+   */
   private splash(id: MedalId, team: WorldState['teams'][number]): void {
     this.root.querySelector('.medal-splash')?.remove();
     const box = el('div', 'medal-splash');
-    box.setAttribute('aria-hidden', 'true');
+    box.setAttribute('role', 'status');
     box.style.setProperty('--team', hex(shown(team.color)));
     box.append(medalIcon(id, team, 'splash-icon'), el('b', 'splash-title', t(MEDALS[id].name)), el('small', 'splash-team', `${teamSymbol(team.color)}${teamLabel(team)}`));
     this.root.append(box);
-    setTimeout(() => box.remove(), 2400);
+    this.root.classList.add('splashing');
+    setTimeout(() => {
+      box.remove();
+      if (!this.root.querySelector('.medal-splash')) this.root.classList.remove('splashing');
+    }, 2400);
+  }
+
+  /**
+   * Confetti over the whole screen for the winners (on top of the results too),
+   * in two waves, then gone. Fewer bits with calmer effects; none if the device
+   * asks for less motion (the CSS hides it).
+   */
+  celebrate(team: WorldState['teams'][number]): void {
+    this.root.querySelector('.confetti-rain')?.remove();
+    const rain = el('div', 'confetti-rain');
+    rain.setAttribute('aria-hidden', 'true');
+    const colors = [hex(shown(team.color)), '#ffd84a', '#ffffff', '#ff7ac0', '#7cc4ff'];
+    const n = VIEW.calm ? 40 : 110;
+    for (let i = 0; i < n; i++) {
+      const bit = el('i');
+      const second = i % 2 === 1;
+      bit.style.left = `${Math.random() * 100}%`;
+      bit.style.background = colors[i % colors.length];
+      bit.style.width = `${6 + Math.random() * 5}px`;
+      bit.style.height = `${9 + Math.random() * 7}px`;
+      if (i % 5 === 0) bit.style.borderRadius = '50%';
+      bit.style.setProperty('--drift', `${(Math.random() - 0.5) * 120}px`);
+      bit.style.setProperty('--spin', `${(Math.random() < 0.5 ? -1 : 1) * (540 + Math.random() * 720)}deg`);
+      bit.style.animationDuration = `${3 + Math.random() * 2.5}s`;
+      bit.style.animationDelay = `${(second ? 1.8 : 0) + Math.random() * 1.6}s`;
+      rain.append(bit);
+    }
+    this.root.append(rain);
+    setTimeout(() => rain.remove(), 8000);
   }
 
   /** Hide the end-of-match box (while the winning shot plays again). */

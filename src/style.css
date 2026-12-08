@@ -2569,6 +2569,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .calm .medal-splash { animation: splash-fade 2.4s both; }
 .calm .splash-icon { animation: none; }
 .replaying .medal-splash { visibility: hidden; }
+/* The next turn's banner would land under the splash: it stays hidden until the splash has gone. */
+.splashing .hud-banner { visibility: hidden; }
+/* The winners' confetti: the whole screen, over the results box too. */
+.confetti-rain { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 7; }
+.confetti-rain i { position: absolute; top: 0; border-radius: 2px; opacity: 0; animation: confetti-fall 4s linear both; will-change: transform; }
+@keyframes confetti-fall {
+  0% { opacity: 1; transform: translate3d(0, -20px, 0) rotate3d(1, .4, .2, 0deg); }
+  90% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--drift), calc(100 * var(--vh) + 30px), 0) rotate3d(1, .4, .2, var(--spin)); }
+}
+@media (prefers-reduced-motion: reduce) { .confetti-rain { display: none; } }
 /* The own-goal tardi (an SVG) in place of an emoji. */
 .medal-art svg { display: block; width: 100%; height: auto; }
 .medal-icon.medal-art { width: 34px; }
