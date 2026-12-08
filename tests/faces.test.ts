@@ -52,3 +52,14 @@ describe('match zoom', () => {
     }
   });
 });
+
+describe('own goal art', () => {
+  it('is our tardi in the team’s own colour, hat and skin', async () => {
+    const { oopsSvg } = await import('../src/ui/mascot');
+    const { skinById } = await import('../src/render/skins');
+    const blue = oopsSvg(0x3a7be0, 'crown', 'microscope');
+    expect(blue).toContain('#3a7be0');
+    expect(blue).toContain(`#${skinById('microscope').body.toString(16).padStart(6, '0')}`);
+    expect(blue).not.toBe(oopsSvg(0x3a7be0, 'beanie', 'microscope'));
+  });
+});

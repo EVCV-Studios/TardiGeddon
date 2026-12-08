@@ -14,7 +14,8 @@ export const MEDALS: Record<MedalId, { icon: string; name: string }> = {
   double: { icon: '✌️', name: tk('Double pop') },
   bighit: { icon: '💥', name: tk('Big hit') },
   drink: { icon: '🌊', name: tk('Into the drink') },
-  owngoal: { icon: '🙈', name: tk('Own goal') },
+  // Drawn by the HUD instead: our own tardi hiding its eyes (ui/mascot.ts oopsSvg); this is only a fallback.
+  owngoal: { icon: '🤦', name: tk('Own goal') },
 };
 
 export interface Medal {

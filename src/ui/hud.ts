@@ -5,6 +5,7 @@ import { fireSwitches } from './fireSwitches';
 import { saveControls } from '../account/session';
 import type { TeamTally } from '../stats/tally';
 import { MEDALS, MEDAL_IDS, type Medal, type MedalId } from '../stats/medals';
+import { oopsSvg } from './mascot';
 import { SERIES_WINS, champion } from '../stats/series';
 import { progressBlock, type LevelShown } from './levels';
 import { emblemSvg } from '../render/emblems';
@@ -58,6 +59,17 @@ function seriesScore(s: WorldState, wins: readonly number[]): HTMLElement {
   return box;
 }
 
+/** A medal's picture: an emoji, or for an own goal our own tardi hiding its eyes, in the team's looks. */
+function medalIcon(id: MedalId, team: WorldState['teams'][number], cls: string): HTMLElement {
+  const icon = el('span', cls);
+  icon.setAttribute('aria-hidden', 'true');
+  if (id === 'owngoal') {
+    icon.classList.add('medal-art');
+    icon.innerHTML = oopsSvg(shown(team.color), team.hat, team.skin);
+  } else icon.textContent = MEDALS[id].icon;
+  return icon;
+}
+
 /** The match's medals, by team, each with how many times. */
 function medalList(s: WorldState, medals: readonly Medal[]): HTMLElement {
   const list = el('ul', 'gameover-medals');
@@ -66,7 +78,8 @@ function medalList(s: WorldState, medals: readonly Medal[]): HTMLElement {
     for (const id of MEDAL_IDS) {
       const n = medals.filter((m) => m.team === tm.id && m.id === id).length;
       if (!n) continue;
-      const li = el('li', '', `${MEDALS[id].icon} ${t(MEDALS[id].name)}${n > 1 ? ` ×${n}` : ''}`);
+      const li = el('li', '', `${t(MEDALS[id].name)}${n > 1 ? ` ×${n}` : ''}`);
+      li.prepend(medalIcon(id, tm, 'medal-list-icon'));
       li.style.setProperty('--team', hex(shown(tm.color)));
       li.title = teamLabel(tm);
       li.append(el('span', 'sr-only', ` (${teamLabel(tm)})`));
@@ -487,9 +500,7 @@ export class Hud {
     card.style.setProperty('--team', hex(shown(team.color)));
     const words = el('span', 'medal-words');
     words.append(el('b', '', t(MEDALS[id].name)), el('small', '', `${teamSymbol(team.color)}${teamLabel(team)}`));
-    const icon = el('span', 'medal-icon', MEDALS[id].icon);
-    icon.setAttribute('aria-hidden', 'true');
-    card.append(icon, words);
+    card.append(medalIcon(id, team, 'medal-icon'), words);
     this.medals.append(card);
     // At most three on screen; each goes by itself.
     while (this.medals.childElementCount > 3) this.medals.firstElementChild!.remove();
@@ -503,7 +514,7 @@ export class Hud {
     const box = el('div', 'medal-splash');
     box.setAttribute('aria-hidden', 'true');
     box.style.setProperty('--team', hex(shown(team.color)));
-    box.append(el('span', 'splash-icon', MEDALS[id].icon), el('b', 'splash-title', t(MEDALS[id].name)), el('small', 'splash-team', `${teamSymbol(team.color)}${teamLabel(team)}`));
+    box.append(medalIcon(id, team, 'splash-icon'), el('b', 'splash-title', t(MEDALS[id].name)), el('small', 'splash-team', `${teamSymbol(team.color)}${teamLabel(team)}`));
     this.root.append(box);
     setTimeout(() => box.remove(), 2400);
   }

@@ -50,3 +50,41 @@ export function mascotSvg(teamColor = 0xe04848, hat = 'beanie', skinId = 'classi
 </svg>`;
 }
 
+
+/**
+ * Own goal: "see no evil", our way. The tardi covers its eyes with its two
+ * front legs, blushing, with a drop of sweat, in the team's own hat and skin
+ * (so the looks a player owns show up here too).
+ */
+export function oopsSvg(teamColor = 0xe04848, hat = 'beanie', skinId = 'classic'): string {
+  const k = skinById(skinId);
+  const body = hex(k.body);
+  const shade = hex(k.shade);
+  // A raised leg: an outlined limb from the body up to a round paw over an eye, three claws on top.
+  const leg = (x0: number, y0: number, x1: number, y1: number, r: number) =>
+    `<path d="M${x0} ${y0} L${x1} ${y1}" stroke="#2b1b24" stroke-width="10" stroke-linecap="round"/>` +
+    `<ellipse cx="${x1}" cy="${y1}" rx="${r + 2}" ry="${r + 1}" fill="${body}" stroke="#2b1b24" stroke-width="2.4"/>` +
+    `<path d="M${x0} ${y0} L${x1} ${y1 + r * 0.6}" stroke="${body}" stroke-width="6" stroke-linecap="round"/>` +
+    `<path d="M${x1 - r} ${y1 - r} l-0.8 -2.6 M${x1} ${y1 - r - 1} l0 -2.8 M${x1 + r} ${y1 - r} l0.8 -2.6" stroke="#2b1b24" stroke-width="1.6" stroke-linecap="round"/>`;
+  return `
+<svg viewBox="-34 -36 72 62" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <g stroke="#2b1b24" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="-17" y="2" width="7" height="15" rx="3.5" fill="${shade}" stroke-width="2"/>
+    <rect x="9" y="2" width="7" height="15" rx="3.5" fill="${shade}" stroke-width="2"/>
+    <ellipse cx="0" cy="-2" rx="27" ry="16" fill="${body}" stroke-width="3"/>
+    ${patternSvg(k)}
+    <path d="M0 -17.9 Q-3.6 -2 0 13.8 L6.75 13.2 Q3.15 -2 6.75 -17.2 Z" fill="${hex(teamColor)}" stroke-width="2"/>
+    <ellipse cx="-2" cy="6" rx="20" ry="6" fill="${shade}" opacity=".55" stroke="none"/>
+    <path d="M-13 -15 q-3 10 0 19 M-3 -17 q-3 11 0 21" fill="none" stroke="${shade}" stroke-width="2"/>
+    <rect x="-22" y="5" width="8" height="14" rx="4" fill="${body}" stroke-width="2"/>
+    <rect x="-9" y="5" width="8" height="14" rx="4" fill="${body}" stroke-width="2"/>
+    <ellipse cx="21" cy="3.5" rx="4.2" ry="2.6" fill="#ff6f8a" opacity=".8" stroke="none"/>
+    <circle cx="26" cy="0" r="5" fill="${hex(k.mouth)}" stroke-width="2.2"/>
+    <circle cx="27" cy="0.6" r="1.4" fill="#2b1b24" stroke="none"/>
+  </g>
+  ${hatSvg(hat, teamColor, 5, -15, 9)}
+  <g fill="none">${leg(5, 10, 9.5, -8.5, 4.4)}${leg(14, 10, 19, -7.5, 5)}</g>
+  <path d="M-12 -22 q-2.8 4 0 5.6 q2.8 -1.6 0 -5.6z" fill="#7cc4ff" stroke="#2b1b24" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M28 -14 l4 -3 M30 -8 l5 -1 M25 -19 l2 -4" stroke="#2b1b24" stroke-width="1.8" stroke-linecap="round"/>
+</svg>`;
+}

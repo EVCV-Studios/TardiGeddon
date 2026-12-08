@@ -17,13 +17,17 @@ Take an item off when its pull request is merged.
   tardis are in the air the camera widens to keep them in view (`widen`, to
   half the zoom at most), then the hit close-up (`closeUp`) and back. Check on
   real phones that the enemy and the action can still be seen.
-- **Own goal** is a big moment: a 🙈 splash in the middle (`Hud.splash`) and
-  the shooter's embarrassed face (`oops`).
+- **Own goal** is a big moment: our tardi hiding its eyes in a splash in the
+  middle (`Hud.splash`) and the shooter's embarrassed face (`oops`).
 - **Faces in the shop** (next; roadmap post `2026-12-08-faces-shop`): a face
   slot like hats and skins, each face with its own five reactions, drawn in
   both the match (`tardiView.ts`) and the menu art (`src/ui/mascot.ts`).
   Strongest first: Derp, Cyclops, Sleepy, Sparkle. Grumpy needs a stronger
   shape (brows get lost at match size). Looks only.
+- **Own-goal poses in the shop** (with the faces): the own goal shows our own
+  tardi hiding its eyes (`oopsSvg` in `src/ui/mascot.ts`), already in the
+  team's colour, hat and skin. Add other own-goal poses to buy (facepalm, hiding
+  under a leaf, a tiny white flag...), picked like dances and graves.
 - **New app icon**: concepts B–H were drawn on 8 Dec 2026; the owner still
   has to pick one (D "peek" was suggested). `public/icon.svg`, then
   `node scripts/app-icons.mjs`.
