@@ -42,7 +42,9 @@ describe('map styles (realms)', () => {
   it('picks a style from the seed when the rules leave it random, so matches vary', () => {
     const seen = new Set<string>();
     for (let seed = 0; seed < 60; seed++) seen.add(randomMapStyle(seed));
-    expect(seen.size).toBe(MAP_STYLES.length);
+    // Only the first seven: newer maps come from the rotation (maps/rotation.ts),
+    // so a seed with no map named still builds the map it always did.
+    expect([...seen].sort()).toEqual(MAP_STYLES.slice(0, 7).map((m) => m.id).sort());
     const a = createWorld({ seed: 42, teams: teams(2) });
     const b = createWorld({ seed: 42, teams: teams(2), scheme: { mapStyle: 'random' } });
     expect(a.realm).toBe(randomMapStyle(42));

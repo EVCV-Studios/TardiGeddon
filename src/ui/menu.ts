@@ -25,6 +25,8 @@ import { tutorialSeen } from './learn';
 import { mountToday } from './today';
 import { schoolToday } from './lessons';
 import { myMaps } from './myMaps';
+import { featuredMap } from '../maps/rotation';
+import { mapStyleName } from '../sim/terrain/generate';
 import { lang, t } from '../i18n/i18n';
 import { newsUnread } from '../news/feed';
 import { usage } from '../usage/usage';
@@ -172,6 +174,7 @@ export function buildLobby(
           </div>
         </div>
         <div class="today-card"></div>
+        <p class="week-map"></p>
         <div class="lobby-learn">
           <button class="hud-btn learn-btn">🎓 ${t('Tardi School')}</button>
           <button class="hud-btn practice-btn">🎯 ${t('Practice')}</button>
@@ -457,6 +460,10 @@ export function buildLobby(
     const ends = lang() === 'en' ? seasonEnds(season) : new Date(2000, season.to[0] - 1, season.to[1]).toLocaleDateString(lang(), { day: 'numeric', month: 'short' });
     p.textContent = `${season.emoji} ${t('{season}! The {world} world is free until {date}.', { season: t(season.name), world: t(arenaTheme(season.arena).name), date: ends })}`;
   }
+  // The map of the week (maps/rotation.ts): comes up more often, and it's the Daily challenge's map.
+  const weekMap = root.querySelector<HTMLElement>('.week-map')!;
+  weekMap.textContent = `🗺️ ${t('Map of the week: {map}', { map: t(mapStyleName(featuredMap())) })}`;
+  weekMap.title = t('It comes up more often in random matches this week, and it is the Daily challenge map. A new one every Monday.');
   const looks = () => openLooks(overlayHost(root), () => go('shop'), renderLooks, onCoins);
   root.querySelector<HTMLButtonElement>('.hero-looks')!.onclick = looks;
   const nav = root.querySelector<HTMLElement>('.lobby-nav')!;

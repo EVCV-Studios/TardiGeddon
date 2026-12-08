@@ -44,6 +44,19 @@ Revisit the maps, the map styles and how they rotate between matches (which
 maps come up, how often, and for which modes). Agree with the owner what
 should change before changing it.
 
+Agreed 8 Dec 2026 and built (News `2026-12-09-map-rotation`):
+- Four new map styles (`LAND` in `src/sim/terrain/generate.ts`): Volcano,
+  Terraces, Bridges, Crater. A world with the map left random still picks from
+  the first seven by its seed (`randomMapStyle`), so old replays don't change.
+- `src/maps/rotation.ts`: a map of the week (`FEATURE_ORDER`, Mondays UTC,
+  about one random match in four), and a no-repeat deck for the rest (every
+  map before any comes back, never twice running). Local matches keep the deck
+  on the device (`match.ts`); online rooms and Quick match use the server's
+  (`server/room.ts`); the chosen map goes into the rules, so replays and
+  lockstep stay exact. The Daily challenge uses the map of the week from
+  14 Dec 2026 (`dailyMap`). The lobby shows it under Today.
+- New maps go at the end of `MAP_STYLES` and `FEATURE_ORDER`; never reorder.
+
 ## 4. Easter eggs: keep them all, make adding more easy
 
 - First, list every easter egg in the game (the swimming tardi, any others in

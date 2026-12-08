@@ -16,10 +16,18 @@ import { Coach, TutorialDummy, dummyPlayer, practiceWorld } from './ui/tutorial'
 import { lessonWorld } from './ui/lessonWorlds';
 import { noteMatchForTips } from './ui/tips';
 import type { LessonId } from './ui/lessons';
-import { EMPTY_INPUT, TICK_RATE, type InputFrame, type SimEvent, type WorldState } from './sim/types';
+import { DEFAULT_SCHEME, EMPTY_INPUT, TICK_RATE, type InputFrame, type SimEvent, type WorldState } from './sim/types';
 import { GameRenderer } from './render/renderer';
 import { WEATHER_NAMES } from './render/weather';
 import { mapStyleName } from './sim/terrain/generate';
+import { MapDeck, mapLeftRandom } from './maps/rotation';
+
+/** This device's map deck (maps/rotation.ts): no map twice in a row, every map before any comes back. */
+const localDeck = (): MapDeck =>
+  new MapDeck({
+    load: () => localStorage.getItem('tardigeddon.mapDeck'),
+    save: (v) => localStorage.setItem('tardigeddon.mapDeck', v),
+  });
 import { arenaTheme, shownArena, type ArenaTheme } from './render/arenas';
 import { shareMatch } from './ui/share';
 import { MatchRecorder, type MatchReplay } from './stats/matchReplay';
@@ -177,7 +185,10 @@ export class Match {
         return { name: p.name, color: p.color, ...wornLooks(p), names: matchNames(p, i), cpu, ...(cpu ? {} : { charge: chargeStyle(controls()) }) };
       });
       // Season weapons this player has unlocked are switched on for everyone in the match.
-      this.local = createWorld({ seed: setup.seed, teams, scheme: { ...setup.scheme, unlocked: myUnlockedWeapons() } });
+      // Map left random: the rotation picks it, and the rules name it (so a replay rebuilds it).
+      const scheme = { ...setup.scheme, unlocked: myUnlockedWeapons() };
+      if (mapLeftRandom({ ...DEFAULT_SCHEME, ...scheme })) scheme.mapStyle = localDeck().next();
+      this.local = createWorld({ seed: setup.seed, teams, scheme });
       // Only one human (the player's own team, slot 0) against the CPU counts for their stats.
       if (!setup.players[0] && setup.players.slice(1).every(Boolean) && !this.local.race) this.tally = new MatchTally(teams.length);
       // Against the CPU on your own, it keeps the games close (src/ai/form.ts).

@@ -46,6 +46,61 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-09-map-rotation',
+    date: '2026-12-09',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'Four new maps, and a map of the week',
+        body: [
+          'Four new kinds of map: Volcano (one great mountain with a crater on top), Terraces (flat steps up to a high plateau), Bridges (rock pillars joined by thin bridges you can blow up) and Crater (a wide bowl between two high rims).',
+          '- Map of the week: a featured map that changes every Monday. It comes up more often and is the Daily challenge map all week. See it in the lobby.',
+          '- No more repeats: with the map on Surprise me, you get every map before any comes back, and never the same one twice in a row. Online too.',
+        ],
+      },
+      es: {
+        title: 'Cuatro mapas nuevos y un mapa de la semana',
+        body: [
+          'Cuatro tipos de mapa nuevos: Volcán (una gran montaña con un cráter en la cima), Terrazas (escalones planos hasta una meseta alta), Puentes (pilares de roca unidos por puentes finos que puedes volar) y Cráter (un cuenco ancho entre dos bordes altos).',
+          '- Mapa de la semana: un mapa destacado que cambia cada lunes. Sale más a menudo y es el mapa del desafío diario toda la semana. Lo verás en el vestíbulo.',
+          '- Sin repeticiones: con el mapa en Sorpréndeme, te tocan todos los mapas antes de que vuelva ninguno, y nunca el mismo dos veces seguidas. También en línea.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Quatro mapas novos e um mapa da semana',
+        body: [
+          'Quatro tipos de mapa novos: Vulcão (uma grande montanha com uma cratera no topo), Terraços (degraus planos até um planalto alto), Pontes (pilares de rocha ligados por pontes finas que você pode explodir) e Cratera (uma bacia larga entre duas bordas altas).',
+          '- Mapa da semana: um mapa em destaque que muda toda segunda-feira. Ele aparece mais e é o mapa do desafio diário a semana toda. Veja no saguão.',
+          '- Sem repetições: com o mapa em Surpreenda-me, você joga todos os mapas antes de algum voltar, e nunca o mesmo duas vezes seguidas. Online também.',
+        ],
+      },
+      de: {
+        title: 'Vier neue Karten und eine Karte der Woche',
+        body: [
+          'Vier neue Kartenarten: Vulkan (ein großer Berg mit Krater oben), Terrassen (flache Stufen bis zu einem hohen Plateau), Brücken (Felssäulen, verbunden durch dünne Brücken, die du sprengen kannst) und Krater (eine weite Schüssel zwischen zwei hohen Rändern).',
+          '- Karte der Woche: eine besondere Karte, die jeden Montag wechselt. Sie kommt öfter dran und ist die ganze Woche die Karte der täglichen Herausforderung. Du siehst sie in der Lobby.',
+          '- Keine Wiederholungen mehr: Steht die Karte auf Überrasch mich, kommt jede Karte dran, bevor eine wiederkommt, und nie zweimal hintereinander dieselbe. Auch online.',
+        ],
+      },
+      fr: {
+        title: 'Quatre nouvelles cartes et une carte de la semaine',
+        body: [
+          'Quatre nouveaux types de carte : Volcan (une grande montagne avec un cratère au sommet), Terrasses (des marches plates jusqu’à un haut plateau), Ponts (des piliers de roche reliés par de fins ponts que tu peux faire sauter) et Cratère (une large cuvette entre deux hauts rebords).',
+          '- Carte de la semaine : une carte mise en avant qui change chaque lundi. Elle revient plus souvent et c’est la carte du défi du jour toute la semaine. Elle s’affiche dans le salon.',
+          '- Fini les répétitions : avec la carte sur Surprends-moi, tu joues toutes les cartes avant qu’une ne revienne, et jamais la même deux fois de suite. En ligne aussi.',
+        ],
+      },
+      ja: {
+        title: '新マップ4つと今週のマップ',
+        body: [
+          '新しいマップが4種類：火山（頂上に火口がある大きな山）、段々畑（高い台地へ登る平らな段々）、橋（細い橋でつながった岩の柱。橋は爆破できます）、クレーター（高い縁にはさまれた広いくぼ地）。',
+          '- 今週のマップ：毎週月曜日に変わる注目のマップ。よく出てきて、1週間ずっとデイリーチャレンジのマップになります。ロビーで確認できます。',
+          '- 連続なし：マップを「おまかせ」にすると、全部のマップが一巡するまで同じマップは出ず、2回続けて同じマップにもなりません。オンラインも同じです。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-09-drag-arc',
     date: '2026-12-09',
     kind: 'update',

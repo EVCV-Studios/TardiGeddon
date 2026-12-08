@@ -2822,6 +2822,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* Today: goals and Moss stamps (ui/today.ts). Quiet: one line, opens in place. */
 .today-card { margin: 10px 0 0; }
+.week-map { margin: 8px 0 0; font-size: 13px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:where(:root[data-phone-menu]) .week-map { margin-top: 4px; font-size: 12px; }
+:where(:root[data-big-text]) .week-map { white-space: normal; }
 .today-details { border: 3px solid var(--ink); border-radius: 14px; background: #eaf7d6; color: #1f2d17; padding: 4px 10px; }
 .today-head { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; min-height: 32px; font-size: 16px; }
 .today-head::-webkit-details-marker { display: none; }

@@ -10,7 +10,7 @@
 import { createWorld, tick, type TeamConfig, type WorldConfig } from '../sim/world';
 import { EMPTY_INPUT, TICK_RATE, type InputFrame, type SimEvent, type WorldState } from '../sim/types';
 import { presetScheme } from '../sim/schemes';
-import { MAP_STYLES } from '../sim/terrain/generate';
+import { dailyMap } from '../maps/rotation';
 import { fromWire, toWire, type WireFrame } from '../net/protocol';
 
 export { CHALLENGE_KINDS, TARGET_COUNT, TARGET_TURNS, challengeDay, isChallengeKind, type ChallengeKind } from './meta';
@@ -64,8 +64,8 @@ export function challengeWorld(kind: ChallengeKind, day: string, you: TeamConfig
       weapons: undefined,
       unlocked: [],
       weather: false,
-      // A different kind of map each day, the same for everyone.
-      mapStyle: MAP_STYLES[(seed >>> 0) % MAP_STYLES.length].id,
+      // The map of the week (maps/rotation.ts), the same for everyone.
+      mapStyle: dailyMap(day, seed),
     },
   };
 }
