@@ -22,6 +22,10 @@ import { MatchTally } from '../src/stats/tally';
 import type { MatchResult } from './store';
 import { encodeWorld, syncHash } from '../src/net/snapshot';
 import { cleanFrame, toWire, type ClientMsg, type LobbySlot, type LobbyTeam, type ServerMsg, type WireFrame } from '../src/net/protocol';
+import { MapDeck, mapLeftRandom } from '../src/maps/rotation';
+
+/** The server's map deck for matches whose rules leave the map random (kept in memory). */
+const SERVER_DECK = new MapDeck();
 
 /** Frames are sent in small batches to cut message count. */
 const FLUSH_EVERY = 2;
@@ -520,6 +524,9 @@ export class Room {
     this.teams = this.slots.map((s) => ({ name: s.team.name, color: s.team.color, hat: s.team.hat, skin: s.team.skin, aim: s.team.aim, fx: s.team.fx, dance: s.team.dance, grave: s.team.grave, emblem: s.team.emblem, face: s.team.face, oops: s.team.oops, party: s.team.party, pop: s.team.pop, chute: s.team.chute, rope: s.team.rope, trail: s.team.trail, tag: s.team.tag, splash: s.team.splash, names: s.team.names, cpu: s.cpu, charge: s.cpu ? 'normal' : s.team.charge }));
     const seed = (this.random() * 1e9) | 0;
     try {
+      // Map left random: the server's deck picks it (the map of the week now and then),
+      // and the rules every player gets name it.
+      if (mapLeftRandom({ ...DEFAULT_SCHEME, ...this.scheme })) this.scheme.mapStyle = SERVER_DECK.next();
       this.state = createWorld({ seed, teams: this.teams, scheme: { ...DEFAULT_SCHEME, ...this.scheme } });
     } catch (e) {
       // A custom map without room for everyone: tell the host, stay in the lobby.

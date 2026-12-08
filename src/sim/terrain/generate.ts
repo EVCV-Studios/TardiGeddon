@@ -61,7 +61,18 @@ export const MAP_STYLES = [
   { id: 'caverns', name: 'Caverns', blurb: 'A great hollow hill, riddled with tunnels.' },
   { id: 'canyon', name: 'Canyon', blurb: 'High cliffs either side of a deep valley, with a bridge of rock.' },
   { id: 'spires', name: 'Spires', blurb: 'Tall rock towers rising from the sea.' },
+  { id: 'volcano', name: 'Volcano', blurb: 'One great mountain with a crater on top and lava tubes inside.' },
+  { id: 'terraces', name: 'Terraces', blurb: 'Flat steps climbing to a high plateau in the middle.' },
+  { id: 'bridges', name: 'Bridges', blurb: 'Rock pillars joined by thin bridges over the sea. Blow one up.' },
+  { id: 'crater', name: 'Crater', blurb: 'A wide bowl between two high rims.' },
 ] as const;
+
+/**
+ * The seven styles a random match picked from before the rotation (maps/rotation.ts)
+ * chose maps. A world whose rules leave the map random still picks from these by
+ * its seed, so old replays and links rebuild the same map.
+ */
+const SEED_STYLES = MAP_STYLES.slice(0, 7);
 
 export type MapStyle = (typeof MAP_STYLES)[number]['id'];
 
@@ -77,7 +88,7 @@ export function mapStyleName(id: string): string {
 /** The style a match with this seed gets when the rules leave it random. */
 export function randomMapStyle(seed: number): MapStyle {
   const rng = createRng(seed ^ 0x7ea1);
-  return MAP_STYLES[rngInt(rng, 0, MAP_STYLES.length - 1)].id;
+  return SEED_STYLES[rngInt(rng, 0, SEED_STYLES.length - 1)].id;
 }
 
 export interface MapOptions {
@@ -103,7 +114,7 @@ export function generateMap(o: MapOptions): Terrain {
   else {
     LAND[style](o, t, rng);
     // Now and then a few small floating isles drift over other realms too.
-    if (style !== 'sky' && style !== 'caverns' && rngFloat(rng) < 0.35) floatingTier(o, t, rng, o.h * 0.22, 1, 3);
+    if (style !== 'sky' && style !== 'caverns' && style !== 'bridges' && rngFloat(rng) < 0.35) floatingTier(o, t, rng, o.h * 0.22, 1, 3);
   }
   return t;
 }
@@ -263,7 +274,9 @@ function lift(o: MapOptions, top: number, e: number): number {
   return top + (1 - e) * (o.waterY + 20 - top);
 }
 
-const LAND: Record<Exclude<MapStyle, 'islands'>, (o: MapOptions, t: Terrain, rng: RngState) => void> = {
+type LandFn = (o: MapOptions, t: Terrain, rng: RngState) => void;
+
+const FIRST_LAND: Record<'mainland' | 'archipelago' | 'sky' | 'caverns' | 'canyon' | 'spires', LandFn> = {
   mainland(o, t, rng) {
     const big = lattice1D(rng, o.w, 500);
     const mid = lattice1D(rng, o.w, 160);
@@ -355,6 +368,110 @@ const LAND: Record<Exclude<MapStyle, 'islands'>, (o: MapOptions, t: Terrain, rng
     }
   },
 };
+
+// The four styles added with the map rotation (Dec 2026). New draws from the
+// rng only ever go at the end of a style's own function, so other styles'
+// maps never change.
+const NEW_LAND = {
+  volcano(o: MapOptions, t: Terrain, rng: RngState) {
+    // One mountain, a bowl-shaped crater on top, lava tubes inside, low shores at the sides.
+    const mid = lattice1D(rng, o.w, 140);
+    const small = lattice1D(rng, o.w, 34);
+    const caves = lattice2D(rng, o.w, o.h, 75);
+    const c = o.w * (0.42 + rngFloat(rng) * 0.16);
+    const peak = o.h * 0.2 + rngFloat(rng) * o.h * 0.06;
+    const crater = 110 + rngFloat(rng) * 50;
+    const reach = o.w * 0.46;
+    const shore = o.waterY - 120;
+    for (let x = MARGIN; x < o.w - MARGIN; x++) {
+      const d = Math.abs(x - c);
+      // Slopes: steep near the top, easing out into foothills and shore, from a
+      // flat-topped rim round the crater.
+      const f = Math.min(1, Math.max(0, d - crater) / reach);
+      let top = peak + (shore - peak) * (1 - (1 - f) * (1 - f));
+      if (d < crater * 0.75) {
+        const k = d / (crater * 0.75);
+        top = peak + 60 * smooth(1 - k); // the crater's bowl, below its rim
+      }
+      top += sample1D(mid, x, 140) * 50 + sample1D(small, x, 34) * 16;
+      fillDown(o, t, x, lift(o, top, sideRamp(o, x, 140)), caves, 0.8);
+    }
+  },
+  terraces(o: MapOptions, t: Terrain, rng: RngState) {
+    // Flat steps, each a good place to stand, climbing to a plateau in the middle.
+    const small = lattice1D(rng, o.w, 40);
+    const caves = lattice2D(rng, o.w, o.h, 70);
+    const c = o.w * (0.4 + rngFloat(rng) * 0.2);
+    const steps = rngInt(rng, 4, 6);
+    const rise = (o.waterY - 110 - o.h * 0.26) / steps;
+    const reach = Math.max(c - MARGIN, o.w - MARGIN - c) * 0.95;
+    // Each step's edge is nudged a little so no two maps step alike.
+    const jitter = Array.from({ length: steps + 1 }, () => (rngFloat(rng) - 0.5) * 0.08);
+    for (let x = MARGIN; x < o.w - MARGIN; x++) {
+      const f = Math.min(0.999, Math.abs(x - c) / reach);
+      const at = steps * (1 - f) + 0.35 + jitter[Math.floor(steps * f)];
+      const level = Math.max(0, Math.min(steps, Math.floor(at)));
+      // Each step's riser is a steep slope, not a sheer wall: it can be climbed with a jump.
+      const ramp = level > 0 && level < steps ? smooth(Math.min(1, (at - level) / 0.2)) : 1;
+      const top = o.waterY - 110 - (level - 1 + ramp) * rise + sample1D(small, x, 40) * 8;
+      fillDown(o, t, x, lift(o, top, sideRamp(o, x, 90)), caves, 0.82);
+    }
+  },
+  bridges(o: MapOptions, t: Terrain, rng: RngState) {
+    // Pillars from the sea with flat tops, thin rock bridges between neighbours.
+    const small = lattice1D(rng, o.w, 30);
+    const n = Math.max(4, Math.min(7, Math.round((o.w - 2 * MARGIN) / 420) + rngInt(rng, 0, 1)));
+    const slot = (o.w - 2 * MARGIN) / n;
+    const pillars: { x0: number; x1: number; top: number }[] = [];
+    for (let i = 0; i < n; i++) {
+      const hw = 45 + rngFloat(rng) * 30;
+      const cx = MARGIN + slot * (i + 0.5) + (rngFloat(rng) - 0.5) * (slot - 2 * hw - 120) * 0.6;
+      const top = o.h * 0.28 + rngFloat(rng) * o.h * 0.2;
+      pillars.push({ x0: Math.max(MARGIN, Math.floor(cx - hw)), x1: Math.min(o.w - MARGIN, Math.ceil(cx + hw)), top });
+    }
+    for (const p of pillars) {
+      for (let x = p.x0; x < p.x1; x++) {
+        // Shoulders round off the pillar's top corners a touch.
+        const e = Math.min(x - p.x0, p.x1 - 1 - x);
+        fillDown(o, t, x, p.top + Math.max(0, 10 - e) + sample1D(small, x, 30) * 6, null, 1);
+      }
+    }
+    for (let i = 0; i + 1 < n; i++) {
+      const a = pillars[i];
+      const b = pillars[i + 1];
+      const thick = 20 + rngFloat(rng) * 10;
+      const y0 = Math.max(a.top, b.top) + 30 + rngFloat(rng) * 60;
+      const span = b.x0 - a.x1;
+      for (let x = a.x1; x < b.x0; x++) {
+        const u = (x - a.x1) / span;
+        const top = y0 + 4 * span * 0.05 * u * (1 - u) + sample1D(small, x, 30) * 4; // a slight sag
+        for (let y = Math.floor(top); y < top + thick; y++) t.mask[y * o.w + x] = 1;
+      }
+    }
+  },
+  crater(o: MapOptions, t: Terrain, rng: RngState) {
+    // High rims near both sides, a wide basin between them with hummocks in it.
+    const mid = lattice1D(rng, o.w, 160);
+    const small = lattice1D(rng, o.w, 36);
+    const caves = lattice2D(rng, o.w, o.h, 70);
+    const c = o.w * (0.46 + rngFloat(rng) * 0.08);
+    const half = (o.w - 2 * MARGIN) * 0.34;
+    const rim = o.h * 0.3 + rngFloat(rng) * o.h * 0.06;
+    const floor = o.waterY - 170;
+    for (let x = MARGIN; x < o.w - MARGIN; x++) {
+      const d = Math.abs(x - c) / half;
+      // Basin floor, a slope up to a wide flat rim, then down to the shore outside.
+      let top: number;
+      if (d < 0.9) top = floor - (floor - rim) * smooth(Math.max(0, Math.min(1, (d - 0.45) / 0.45)));
+      else if (d < 1.15) top = rim;
+      else top = rim + (o.waterY - 90 - rim) * smooth(Math.min(1, (d - 1.15) / 0.35));
+      top += sample1D(mid, x, 160) * (d < 0.5 ? 80 : 36) + sample1D(small, x, 36) * 14;
+      fillDown(o, t, x, lift(o, top, sideRamp(o, x, 120)), caves, 0.8);
+    }
+  },
+};
+
+const LAND: Record<Exclude<MapStyle, 'islands'>, LandFn> = { ...FIRST_LAND, ...NEW_LAND };
 
 /**
  * A row of floating islands around height `cy`: rounded tops to stand on,
