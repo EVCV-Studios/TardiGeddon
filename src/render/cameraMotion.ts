@@ -62,3 +62,13 @@ export function bounds(ps: readonly Vec[]): { x0: number; y0: number; x1: number
   }
   return { x0, y0, x1, y1 };
 }
+
+/**
+ * The usual match zoom for a screen (before the map's own limit). Short screens
+ * (phones held sideways) come a little closer, so faces can be seen: 480 px of
+ * world per screen height up to 400 px tall, easing to 600 by 500 px.
+ */
+export function baseZoom(width: number, height: number): number {
+  const per = Math.max(480, Math.min(600, height * 1.2));
+  return Math.max(0.5, Math.min(2.2, Math.min(height / per, width / 1000)));
+}

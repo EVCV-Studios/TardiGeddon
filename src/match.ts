@@ -630,7 +630,10 @@ export class Match {
   private callMedals(s: WorldState, fresh: SimEvent[]): void {
     // (Not in lessons or challenge runs, which aren't fights between teams.)
     if (this.coach || this.challenge) return;
-    for (const m of this.medals.add(s, fresh)) this.hud.showMedal(m.id, s.teams[m.team]);
+    for (const m of this.medals.add(s, fresh)) {
+      this.hud.showMedal(m.id, s.teams[m.team]);
+      if (m.id === 'owngoal') this.renderer.oops(s.turn.activeTardi);
+    }
   }
 
   /** The player's own shots, by weapon (anonymous statistics). */
@@ -764,6 +767,7 @@ export class Match {
             this.over = true;
             playMusic(null);
             sfx.fanfare();
+            if (e.winner >= 0) this.hud.celebrate(this.state.teams[e.winner]);
             // A sad trombone when you lost: a draw, a CPU win, or (online) someone else won.
             const youLost = e.winner < 0 || (this.net ? e.winner !== this.net.ls.you : this.state.teams[e.winner].cpu);
             if (youLost && !(this.net && this.net.ls.you < 0)) sfx.wahwah();
@@ -798,7 +802,7 @@ export class Match {
             const series = this.setup?.series;
             const next = series && champion(series) < 0 ? t('Next game') : t('Rematch');
             const labels: [string, string] = this.net ? [t('Back to room'), t('Leave')] : [next, t('Main menu')];
-            setTimeout(() => this.showResults(labels), 4200); // after the victory dance
+            setTimeout(() => this.showResults(labels), 5600); // after the victory dance (the camera moves in on it)
           }
           break;
       }
@@ -876,6 +880,7 @@ export class Match {
         p.moved = true;
         cam.manualUntil = performance.now() + 3000;
         cam.held = true;
+        cam.userZoom = true;
         return;
       }
       const dx = e.clientX - p.x;
@@ -916,6 +921,7 @@ export class Match {
       e.preventDefault();
       const cam = this.renderer.camera;
       cam.zoom = Math.max(this.renderer.minZoom(), Math.min(3, cam.zoom * (e.deltaY > 0 ? 0.9 : 1.1)));
+      cam.userZoom = true;
     };
   }
 

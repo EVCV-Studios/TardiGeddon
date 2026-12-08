@@ -117,7 +117,7 @@ export interface CoachView {
   events: SimEvent[];
   humanTurn: boolean;
   panelOpen: boolean;
-  camera: { zoom: number; manualUntil: number };
+  camera: { zoom: number; manualUntil: number; userZoom: boolean };
 }
 
 interface Step {
@@ -175,7 +175,7 @@ const FIRST: Step[] = [
     id: 'look',
     text: (touch) =>
       touch ? t('Drag the map to look around and find the target dummy. Pinch to zoom.') : t('Drag the map with {button} to look around and find the target dummy. The wheel zooms.', { button: dragButton() }),
-    done: (v, c) => v.camera.manualUntil > performance.now() || v.camera.zoom !== c.startZoom,
+    done: (v) => v.camera.manualUntil > performance.now() || v.camera.userZoom,
   },
   {
     id: 'weapons',
@@ -297,7 +297,6 @@ export class Coach {
   firedThisStep = false;
   startX = 0;
   startAim = 0;
-  startZoom = 1;
   startFuse = 0;
   private finished = false;
   private started = false;
@@ -352,7 +351,6 @@ export class Coach {
     const me = v.state.tardis.find((x) => x.team === 0);
     this.startX = me?.x ?? 0;
     this.startAim = v.state.turn.aim;
-    this.startZoom = v.camera.zoom;
     this.startFuse = v.state.turn.fuseSeconds;
     this.firedThisStep = false;
     const id = this.steps[this.step]?.id;

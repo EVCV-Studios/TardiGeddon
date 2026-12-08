@@ -46,6 +46,147 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-08-face-reactions',
+    date: '2026-12-08',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'Tardigrades with feelings',
+        body: [
+          'Your tardigrades now react to what happens to them.',
+          '- They squint while you aim, see spirals when they’re hit, panic when they’re sent flying and beam when they win. And they blink.',
+          '- Winning rains confetti over the whole screen.',
+          '- Own goals are now a big moment: a tardigrade hiding its eyes fills the screen, in your team’s own hat and skin, and the culprit looks very embarrassed.',
+          '- While shots and tardigrades are flying, the camera zooms out to keep it all in view, then moves in closer for a moment on the hits.',
+          '- When a match is won, the camera moves right in on the winners’ victory dance, so everyone gets a good look at it before the results.',
+          '- On phones held sideways the view is a little closer, so you can see their faces. Each turn it zooms out just enough to show the nearest enemy. Pinch to zoom yourself, as before.',
+          '- Calmer effects (in Settings) leaves out the close-ups and the face pops.',
+        ],
+      },
+      es: {
+        title: 'Tardígrados con sentimientos',
+        body: [
+          'Tus tardígrados ahora reaccionan a lo que les pasa.',
+          '- Entrecierran los ojos al apuntar, ven espirales cuando les dan, se asustan cuando salen volando y sonríen cuando ganan. Y parpadean.',
+          '- Al ganar, llueve confeti por toda la pantalla.',
+          '- Los goles en propia puerta ahora son un gran momento: un tardígrado tapándose los ojos llena la pantalla, con el sombrero y la piel de tu equipo, y el culpable se muere de vergüenza.',
+          '- Mientras vuelan disparos y tardígrados, la cámara se aleja para que lo veas todo, y luego se acerca un momento en los golpes.',
+          '- Al ganar una partida, la cámara se acerca del todo al baile de victoria de los ganadores, para que todos lo vean bien antes de los resultados.',
+          '- En el móvil en horizontal, la vista está un poco más cerca para que veas sus caras. En cada turno se aleja lo justo para mostrar al enemigo más cercano. Pellizca para hacer zoom tú, como antes.',
+          '- Efectos más suaves (en Ajustes) quita los acercamientos y los gestos animados.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Tardígrados com sentimentos',
+        body: [
+          'Seus tardígrados agora reagem ao que acontece com eles.',
+          '- Eles apertam os olhos enquanto você mira, veem espirais quando são atingidos, entram em pânico quando saem voando e sorriem quando vencem. E piscam.',
+          '- Ao vencer, chove confete na tela inteira.',
+          '- Gols contra agora são um grande momento: um tardígrado tapando os olhos enche a tela, com o chapéu e a pele do seu time, e o culpado fica morrendo de vergonha.',
+          '- Enquanto tiros e tardígrados voam, a câmera se afasta para mostrar tudo, e depois chega mais perto por um instante nos golpes.',
+          '- Quando alguém vence, a câmera chega bem perto da dança da vitória dos vencedores, para todo mundo ver direitinho antes dos resultados.',
+          '- No celular deitado, a visão fica um pouco mais perto para você ver as caras deles. A cada turno ela se afasta só o bastante para mostrar o inimigo mais próximo. Faça pinça para dar zoom você mesmo, como antes.',
+          '- Efeitos mais calmos (em Ajustes) tira as aproximações e as caretas animadas.',
+        ],
+      },
+      de: {
+        title: 'Bärtierchen mit Gefühlen',
+        body: [
+          'Deine Bärtierchen reagieren jetzt auf das, was ihnen passiert.',
+          '- Sie kneifen beim Zielen die Augen zusammen, sehen Spiralen, wenn sie getroffen werden, geraten in Panik, wenn sie fliegen, und strahlen, wenn sie gewinnen. Und sie blinzeln.',
+          '- Beim Sieg regnet Konfetti über den ganzen Bildschirm.',
+          '- Eigentore sind jetzt ein großer Moment: Ein Bärtierchen, das sich die Augen zuhält, füllt den Bildschirm, mit Hut und Skin deines Teams, und der Schuldige schämt sich sichtlich.',
+          '- Solange Schüsse und Bärtierchen fliegen, zoomt die Kamera heraus, damit alles im Bild bleibt, und rückt dann bei Treffern kurz näher heran.',
+          '- Ist ein Match gewonnen, fährt die Kamera ganz nah an den Siegestanz der Gewinner heran, damit ihn alle vor den Ergebnissen gut sehen.',
+          '- Auf quer gehaltenen Handys ist die Ansicht etwas näher, damit du ihre Gesichter siehst. In jedem Zug zoomt sie gerade so weit heraus, dass der nächste Gegner zu sehen ist. Mit zwei Fingern zoomst du wie bisher selbst.',
+          '- Ruhigere Effekte (in den Einstellungen) lässt die Nahaufnahmen und das Aufploppen der Gesichter weg.',
+        ],
+      },
+      fr: {
+        title: 'Des tardigrades qui ont des émotions',
+        body: [
+          'Tes tardigrades réagissent maintenant à ce qui leur arrive.',
+          '- Ils plissent les yeux quand tu vises, voient des spirales quand ils sont touchés, paniquent quand ils s’envolent et rayonnent quand ils gagnent. Et ils clignent des yeux.',
+          '- Quand tu gagnes, des confettis pleuvent sur tout l’écran.',
+          '- Les buts contre son camp sont maintenant un grand moment : un tardigrade qui se cache les yeux remplit l’écran, avec le chapeau et le skin de ton équipe, et le coupable meurt de honte.',
+          '- Pendant que tirs et tardigrades volent, la caméra recule pour tout garder à l’écran, puis se rapproche un instant sur les coups.',
+          '- Quand un match est gagné, la caméra s’approche tout près de la danse de victoire des gagnants, pour que tout le monde la voie bien avant les résultats.',
+          '- Sur un téléphone tenu à l’horizontale, la vue est un peu plus proche pour voir leurs têtes. À chaque tour, elle recule juste assez pour montrer l’ennemi le plus proche. Pince pour zoomer toi-même, comme avant.',
+          '- Effets plus doux (dans les Paramètres) retire les gros plans et les expressions qui grossissent.',
+        ],
+      },
+      ja: {
+        title: '表情ゆたかなクマムシ',
+        body: [
+          'クマムシが、起きたことに反応するようになりました。',
+          '- ねらう時は目を細め、当たると目がぐるぐる、吹き飛ばされるとあわて、勝つとにっこり。まばたきもします。',
+          '- 勝つと、画面いっぱいに紙吹雪が降ります。',
+          '- オウンゴールは大きな見せ場に：チームの帽子とスキンのまま目をおおうクマムシが画面いっぱいに出て、やらかした本人は真っ赤になって照れます。',
+          '- 弾やクマムシが飛んでいる間はカメラが引いて全体を映し、命中の場面では少しだけ寄ります。',
+          '- 勝負がつくと、カメラが勝ったチームの勝利のダンスにぐっと寄るので、結果の前にみんなでしっかり見られます。',
+          '- スマホを横向きにした時は、表情が見えるよう画面が少し近くなります。各ターンの始めに、いちばん近い敵が見えるところまで引きます。これまでどおりピンチで自由にズームできます。',
+          '- 設定の「控えめな演出」では、寄りと表情のポップを省きます。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-08-faces-shop',
+    date: '2027-01-15',
+    kind: 'coming',
+    stage: 'next',
+    text: {
+      en: {
+        title: 'Faces in the shop',
+        body: [
+          'A new look to collect: faces, each with its own reactions.',
+          '- Sleepy, Sparkle, Derp, Cyclops and more, for coins, like hats and skins.',
+          '- Looks only: a face never changes how big your tardigrade is or how it plays.',
+        ],
+      },
+      es: {
+        title: 'Caras en la tienda',
+        body: [
+          'Un nuevo aspecto para coleccionar: caras, cada una con sus propias reacciones.',
+          '- Dormilona, Brillos, Despistada, Cíclope y más, con monedas, como los sombreros y las pieles.',
+          '- Solo aspecto: una cara nunca cambia el tamaño de tu tardígrado ni cómo juega.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Caras na loja',
+        body: [
+          'Um novo visual para colecionar: caras, cada uma com suas próprias reações.',
+          '- Sonolenta, Brilhante, Lesada, Ciclope e mais, com moedas, como os chapéus e as peles.',
+          '- Só visual: uma cara nunca muda o tamanho do seu tardígrado nem como ele joga.',
+        ],
+      },
+      de: {
+        title: 'Gesichter im Shop',
+        body: [
+          'Ein neuer Look zum Sammeln: Gesichter, jedes mit eigenen Reaktionen.',
+          '- Schläfrig, Glitzer, Schusselig, Zyklop und mehr, für Münzen, wie Hüte und Skins.',
+          '- Nur Optik: Ein Gesicht ändert nie, wie groß dein Bärtierchen ist oder wie es spielt.',
+        ],
+      },
+      fr: {
+        title: 'Des têtes dans la boutique',
+        body: [
+          'Un nouveau look à collectionner : des têtes, chacune avec ses propres réactions.',
+          '- Endormi, Paillettes, Ahuri, Cyclope et d’autres, avec des pièces, comme les chapeaux et les skins.',
+          '- Juste l’apparence : une tête ne change jamais la taille de ton tardigrade ni sa façon de jouer.',
+        ],
+      },
+      ja: {
+        title: 'ショップに「顔」',
+        body: [
+          '新しく集められる見た目：顔。それぞれに専用のリアクションがあります。',
+          '- ねむそう、キラキラ、ぽけー、ひとつ目など。帽子やスキンと同じくコインで。',
+          '- 見た目だけ：顔でクマムシの大きさや強さが変わることはありません。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-08-email-confirm-app',
     date: '2026-12-08',
     kind: 'update',
