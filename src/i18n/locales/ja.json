@@ -1828,5 +1828,7 @@
  "Let go to cancel": "離すとキャンセル",
  "New: you can drag from your tardigrade to aim, and even throw by letting go. Pick how you like it. You can change this any time with the ? button.": "新機能：クマムシからドラッグして狙え、指を離して投げることもできます。好きな方法を選んでください。いつでも？ボタンで変更できます。",
  "{angle} · power {power}%": "{angle} · パワー {power}%",
- "Let go to throw, or drag back to your tardigrade to cancel": "離すと投げます。クマムシまで戻すとキャンセルです"
+ "Let go to throw, or drag back to your tardigrade to cancel": "離すと投げます。クマムシまで戻すとキャンセルです",
+ "I’ve confirmed it": "確認しました",
+ "Not confirmed yet. Tap the link in the email, then come back here.": "まだ確認されていません。メールのリンクをタップしてから、ここに戻ってください。"
 }

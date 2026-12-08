@@ -405,7 +405,11 @@ If you change provider, update Privacy Policy 4.0.3 too.
 How it works: links in the emails go to the game
 (`https://tardigeddon.com/play/?reset=...` or `?verify=...`), which finishes the
 job. A reset link works once, for an hour, and signs the account out on every
-device; a confirmation link works for 24 hours. The server answers "Forgot
+device; a confirmation link works for 24 hours and signs in wherever it
+opens (website, or the app via its token), the first time only: once the email
+is confirmed the link signs nobody in. The apps (and web tabs) ask `/api/me`
+again when they come back to the front while the email is unconfirmed, as the
+link often opens in the browser instead. The server answers "Forgot
 password?" the same way whether or not the email has an account, sends in
 the background (so the timing doesn't tell either), allows 3 such requests a
 minute per IP address, and never logs addresses. Email confirmation is

@@ -9,7 +9,7 @@ import { applyAccess } from './ui/access';
 import { initDeviceDisplay } from './ui/device';
 import { lang, loadLang, t } from './i18n/i18n';
 import { setUsagePlace, startUsage, usage, usageLoad } from './usage/usage';
-import { confirmEmail, finishStorePurchases, listenForAppSignIn, refreshAccount, saveInvite, confirmNews, unsubscribeNews } from './account/session';
+import { confirmEmail, recheckEmailConfirmed, finishStorePurchases, listenForAppSignIn, refreshAccount, saveInvite, confirmNews, unsubscribeNews } from './account/session';
 import { showHub, type Hub } from './ui/hub';
 import type { Match, MatchMode } from './match';
 import { choosePractice, tutorialSeen } from './ui/learn';
@@ -63,7 +63,11 @@ async function boot(): Promise<void> {
   };
   for (const g of GESTURES) window.addEventListener(g, firstTouch, true);
   // No music from a tab in the background.
-  document.addEventListener('visibilitychange', () => pauseAudio(document.hidden));
+  document.addEventListener('visibilitychange', () => {
+    pauseAudio(document.hidden);
+    // Back from the email's confirm link (another tab, or the browser over the app).
+    if (!document.hidden) void recheckEmailConfirmed();
+  });
 
   const ui = document.getElementById('ui')!;
   let current: Match | null = null;
@@ -158,6 +162,8 @@ async function boot(): Promise<void> {
       pauseAudio(paused);
       // Back in the app: a coin purchase may have finished meanwhile (e.g. a slow payment).
       if (!paused) void finishStorePurchases();
+      // ...or the email confirmed from the link, which opened in the browser.
+      if (!paused) void recheckEmailConfirmed();
     },
   });
 

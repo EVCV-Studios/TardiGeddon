@@ -558,6 +558,21 @@ export async function confirmEmail(token: string): Promise<void> {
   await refreshAccount();
 }
 
+let recheck: Promise<unknown> | null = null;
+
+/**
+ * Signed in but the email isn't confirmed yet: ask the server again. The confirm link
+ * often opens in the browser (or another tab), not here, so this runs whenever the app
+ * or tab comes back to the front, and from the Account page's "I've confirmed it".
+ * Returns whether the email is confirmed now.
+ */
+export async function recheckEmailConfirmed(): Promise<boolean> {
+  if (me?.user?.emailVerified !== false) return me?.user?.emailVerified === true;
+  recheck ??= refreshAccount().finally(() => (recheck = null));
+  await recheck;
+  return account().me?.user?.emailVerified === true; // me changed during the await
+}
+
 /** Send the "confirm your email" link again. */
 export async function resendConfirmation(email: string): Promise<void> {
   await call('/api/auth/send-verification-email', { email });

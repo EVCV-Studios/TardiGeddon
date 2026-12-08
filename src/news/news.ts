@@ -46,6 +46,55 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-08-email-confirm-app',
+    date: '2026-12-08',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'Fixed: confirming your email from the app',
+        body: [
+          'Tapping the confirm link in our email now confirms your email and signs you in, wherever it opens. If it opened in your browser, the app kept asking you to confirm: now it checks again as soon as you come back to it.',
+          '- There is also an “I’ve confirmed it” button on the Account page.',
+        ],
+      },
+      es: {
+        title: 'Corregido: confirmar tu correo desde la app',
+        body: [
+          'Al tocar el enlace de confirmación de nuestro correo, ahora se confirma tu correo y se inicia tu sesión, se abra donde se abra. Si se abría en el navegador, la app seguía pidiéndote que confirmaras: ahora lo vuelve a comprobar en cuanto regresas a ella.',
+          '- También hay un botón «Ya lo confirmé» en la página Cuenta.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Corrigido: confirmar seu e-mail pelo app',
+        body: [
+          'Tocar no link de confirmação do nosso e-mail agora confirma seu e-mail e entra na sua conta, onde quer que ele abra. Se ele abria no navegador, o app continuava pedindo a confirmação: agora ele verifica de novo assim que você volta para ele.',
+          '- Também há um botão “Já confirmei” na página Conta.',
+        ],
+      },
+      de: {
+        title: 'Behoben: E-Mail-Bestätigung in der App',
+        body: [
+          'Ein Tipp auf den Bestätigungslink in unserer E-Mail bestätigt jetzt deine E-Mail und meldet dich an, egal wo er sich öffnet. Öffnete er sich im Browser, bat dich die App weiter um Bestätigung: Jetzt prüft sie es erneut, sobald du zu ihr zurückkehrst.',
+          '- Auf der Konto-Seite gibt es außerdem den Knopf „Ich habe bestätigt“.',
+        ],
+      },
+      fr: {
+        title: 'Corrigé : confirmer ton e-mail depuis l’appli',
+        body: [
+          'Toucher le lien de confirmation de notre e-mail confirme maintenant ton e-mail et te connecte, où qu’il s’ouvre. S’il s’ouvrait dans le navigateur, l’appli continuait à te demander de confirmer : maintenant, elle vérifie à nouveau dès que tu y reviens.',
+          '- Il y a aussi un bouton « C’est confirmé » sur la page Compte.',
+        ],
+      },
+      ja: {
+        title: '修正：アプリでのメール確認',
+        body: [
+          'メールの確認リンクをタップすると、開いた場所でメールが確認され、そのままログインできるようになりました。ブラウザで開いた場合にアプリが確認を求め続けていた問題も、アプリに戻った時点でもう一度確認するよう修正しました。',
+          '- アカウントページに「確認しました」ボタンも追加しました。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-07-today-card',
     date: '2026-12-07',
     kind: 'update',

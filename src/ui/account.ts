@@ -9,7 +9,7 @@ import { mascotSvg } from './mascot';
 import { loadProfiles } from './teams';
 import { compact, statTile, totals } from './dashboard';
 import { SHOP_ITEMS, formatNumber } from '../shop/catalog';
-import { type MeResponse, type PlayerStats, wearHat, wearSkin, deleteAccount, enterInvite, setNews, managePurchases, refreshAccount, requestPasswordReset, resendConfirmation, resetPassword, signIn, signInWith, signOut, signUp } from '../account/session';
+import { type MeResponse, type PlayerStats, wearHat, wearSkin, deleteAccount, enterInvite, setNews, managePurchases, recheckEmailConfirmed, refreshAccount, requestPasswordReset, resendConfirmation, resetPassword, signIn, signInWith, signOut, signUp } from '../account/session';
 import { CREATOR_INVITE_COINS, INVITE_COINS, INVITE_DAYS, INVITE_MATCHES, INVITE_MAX } from '../shop/rewards';
 import { webGameUrl } from '../native';
 import type { HubContext } from './hub';
@@ -124,7 +124,15 @@ export function renderAccountPage(me: MeResponse, ctx: HubContext, form: SignInS
         await resendConfirmation(user.email);
         ctx.notify(t('Sent! It can take a minute; check your spam folder too.'));
       });
-    box.append(again);
+    // The link opened in the browser (or on another device): back here, ask the server again.
+    const done = el('button', 'hud-btn', t('I’ve confirmed it'));
+    done.disabled = ctx.busy;
+    done.onclick = () =>
+      ctx.run(async () => {
+        if (await recheckEmailConfirmed()) ctx.notify(t('Thanks! Your email is confirmed.'));
+        else ctx.notify(t('Not confirmed yet. Tap the link in the email, then come back here.'));
+      });
+    box.append(again, done);
     card.append(box);
   }
 
