@@ -9,7 +9,7 @@ import { EMOTES } from '../src/render/emotes';
 import { HUD_THEMES } from '../src/ui/hudThemes';
 import { FACES, OOPS_POSES } from '../src/render/faces';
 import { CHUTES, ROPES, TAGS, TRAILS } from '../src/render/gear';
-import { SEASONS, currentSeason, seasonArenaOpen, seasonEnds } from '../src/render/seasons';
+import { SEASONS, currentSeason, seasonArenaOpen, seasonEnds, seasonsOn } from '../src/render/seasons';
 import { defaultEmblem, emblemSvg, isEmblem, parseEmblem, randomEmblem } from '../src/render/emblems';
 import { TRACKS } from '../src/audio/music';
 import { SOUND_PACKS } from '../src/audio/sfx';
@@ -194,17 +194,11 @@ describe('seasonal events', () => {
     expect(seasonArenaOpen('pumpkin', new Date(Date.UTC(2026, 9, 25)))).toBe(true);
     expect(seasonArenaOpen('pumpkin', new Date(Date.UTC(2026, 5, 1)))).toBe(false);
     expect(seasonArenaOpen('classic', new Date(Date.UTC(2026, 5, 1)))).toBe(true);
-    // Each season alone, on each day: never two at once.
-    const k = (m: number, d: number) => m * 32 + d;
+    // The six yearly fixed-date events never overlap each other (newer, shorter ones may sit inside them).
+    const six = new Set(['newyear', 'valentine', 'spring', 'summer', 'halloween', 'winter']);
     for (let day = 0; day < 366; day++) {
       const d = new Date(Date.UTC(2028, 0, 1 + day));
-      const t = k(d.getUTCMonth() + 1, d.getUTCDate());
-      const hits = SEASONS.filter((s) => {
-        const a = k(...s.from);
-        const b = k(...s.to);
-        return a <= b ? t >= a && t <= b : t >= a || t <= b;
-      }).length;
-      expect(hits, d.toDateString()).toBeLessThanOrEqual(1);
+      expect(seasonsOn(d).filter((x) => six.has(x.season.id)).length, d.toDateString()).toBeLessThanOrEqual(1);
     }
     for (const s of SEASONS) expect(ARENAS.find((a) => a.id === s.arena)?.season, s.id).toBe(s.id);
   });

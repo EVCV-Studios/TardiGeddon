@@ -26,11 +26,14 @@ export interface SceneryEggs {
   rainbow: boolean;
 }
 
-export function rollSceneryEggs(rand: () => number, weather: string, mapW: number): SceneryEggs {
+/** During the Spring egg hunt (render/seasons.ts) the scenery eggs turn up this many times as often. */
+export const EGG_HUNT_BOOST = 5;
+
+export function rollSceneryEggs(rand: () => number, weather: string, mapW: number, boost = 1): SceneryEggs {
   return {
-    duck: rand() < 1 / DUCK_ODDS ? 150 + rand() * (mapW - 300) : null,
-    ufo: rand() < 1 / UFO_ODDS,
-    rainbow: weather === 'sunny' && rand() < 1 / RAINBOW_ODDS,
+    duck: rand() < boost / DUCK_ODDS ? 150 + rand() * (mapW - 300) : null,
+    ufo: rand() < boost / UFO_ODDS,
+    rainbow: weather === 'sunny' && rand() < Math.min(1, boost / RAINBOW_ODDS),
   };
 }
 

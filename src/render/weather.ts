@@ -3,7 +3,8 @@
 // the weather (WorldState.weather) and does the tornado's moving; this just
 // draws it, so it may use Math.random freely.
 
-import { eggUnderTap, rollSceneryEggs, type SceneryEggs } from '../eggRules';
+import { EGG_HUNT_BOOST, eggUnderTap, rollSceneryEggs, type SceneryEggs } from '../eggRules';
+import { seasonsOn } from './seasons';
 import { Graphics } from 'pixi.js';
 import type { WeatherKind } from '../sim/types';
 import { PALETTE, VIEW } from './palette';
@@ -51,7 +52,8 @@ export class WeatherView {
   ) {
     const n = hasDrift ? 0 : kind === 'rain' ? 55 : kind === 'storm' ? 90 : kind === 'snow' ? 90 : 0;
     for (let i = 0; i < n; i++) this.drops.push({ x: Math.random(), y: Math.random(), v: 0.6 + Math.random() * 0.6, r: 1 + Math.random() * 1.6, p: Math.random() * 6.28 });
-    this.eggs = rollSceneryEggs(Math.random, kind, mapW);
+    const hunt = seasonsOn().some((x) => x.season.id === 'egghunt');
+    this.eggs = rollSceneryEggs(Math.random, kind, mapW, hunt ? EGG_HUNT_BOOST : 1);
   }
 
   /** The tornado came through (SimEvent 'tornado'). */

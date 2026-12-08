@@ -561,6 +561,16 @@ export const PROMO_ITEMS: ShopItem[] = [
   { id: 'fx:champion', kind: 'fx', ref: 'champion', name: 'Champion’s salute', blurb: LAUNCH_CHAMPION_BLURB, rarity: 'legendary' },
   { id: 'arena:champion', kind: 'arena', ref: 'champion', name: 'Champion’s Arena', blurb: LAUNCH_CHAMPION_BLURB, rarity: 'legendary' },
   { id: 'music:champion', kind: 'music', ref: 'champion', name: 'Champion’s Fanfare', blurb: LAUNCH_CHAMPION_BLURB, rarity: 'legendary' },
+  // Event hats: free for finishing a match during the event (render/seasons.ts); never sold.
+  { id: 'hat:countdown', kind: 'hat', ref: 'countdown', name: 'Countdown party hat', blurb: 'New Year: finish a match during the event to keep it. Never sold.', rarity: 'epic' },
+  { id: 'hat:heartboppers', kind: 'hat', ref: 'heartboppers', name: 'Heart boppers', blurb: 'Valentine’s week: finish a match during the event to keep it. Never sold.', rarity: 'epic' },
+  { id: 'hat:blossomcrown', kind: 'hat', ref: 'blossomcrown', name: 'Blossom crown', blurb: 'Spring blossom: finish a match during the event to keep it. Never sold.', rarity: 'epic' },
+  { id: 'hat:sunvisor', kind: 'hat', ref: 'sunvisor', name: 'Sun visor', blurb: 'Summer holidays: finish a match during the event to keep it. Never sold.', rarity: 'epic' },
+  { id: 'hat:batbuddy', kind: 'hat', ref: 'batbuddy', name: 'Bat buddy', blurb: 'Spooky season: finish a match during the event to keep it. Never sold.', rarity: 'epic' },
+  { id: 'hat:earmuffs', kind: 'hat', ref: 'earmuffs', name: 'Earmuffs', blurb: 'Winter festival: finish a match during the event to keep it. Never sold.', rarity: 'epic' },
+  { id: 'hat:paintedegg', kind: 'hat', ref: 'paintedegg', name: 'Painted eggshell', blurb: 'Spring egg hunt: finish a match during the event to keep it. Never sold.', rarity: 'epic' },
+  { id: 'hat:lantern', kind: 'hat', ref: 'lantern', name: 'Paper lantern', blurb: 'Lunar New Year: finish a match during the event to keep it. Never sold.', rarity: 'epic' },
+  { id: 'hat:cake', kind: 'hat', ref: 'cake', name: 'Birthday cake', blurb: 'TardiGeddon’s birthday: finish a match during the event to keep it. Never sold.', rarity: 'epic' },
 ];
 
 /**

@@ -197,6 +197,9 @@ export function Layout({ children }: { children: ReactNode }) {
                 <Link to="/eggs">Easter eggs</Link>
               </li>
               <li>
+                <Link to="/events">Seasonal events</Link>
+              </li>
+              <li>
                 <Link to="/promo-codes">Promo codes</Link>
               </li>
               <li>

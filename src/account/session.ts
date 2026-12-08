@@ -5,7 +5,7 @@
 
 import type { TodayShown } from '../shop/goals';
 import { ARENAS, SURPRISE_ARENA } from '../render/arenas';
-import { currentSeason, seasonArenaOpen } from '../render/seasons';
+import { currentSeason, eventHatsNow, seasonArenaOpen } from '../render/seasons';
 import type { UnspentRow } from '../shop/japan';
 import type { UsageReport } from '../usage/catalog';
 import { serverUrl, setTicketSource } from '../net/client';
@@ -229,16 +229,44 @@ function set(next: MeResponse | null): void {
   for (const fn of listeners) fn();
 }
 
+/** A list of item ids kept in this device's storage. */
+function storedList(key: string): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(key) ?? '[]') as unknown;
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Event hats kept on this device (finished a match during an event; render/seasons.ts). */
+const EVENT_KEY = 'tardigeddon.eventItems';
+
 /** Items owned by the last signed-in player on this device (works offline). */
 export function ownedItems(): string[] {
-  // Plus the looks everyone has (EVERYONE_ITEMS), signed in or not.
-  if (me) return withEveryone(me.owned);
+  // Plus the looks everyone has (EVERYONE_ITEMS), signed in or not, and event hats kept here.
+  const mine = me ? me.owned : storedList(OWNED_KEY);
+  const kept = storedList(EVENT_KEY).filter((x) => !mine.includes(x));
+  return withEveryone([...mine, ...kept]);
+}
+
+/**
+ * A match finished: during a seasonal event its hat is the player's to keep.
+ * Kept on this device for everyone (hot-seat and signed-out play too); the
+ * server gives it to accounts for their CPU and online matches. Returns the
+ * hats newly kept, for the "yours to keep" banner.
+ */
+export function keepEventHats(now: Date = new Date()): string[] {
+  const owned = ownedItems();
+  const fresh = eventHatsNow(now).filter((x) => !owned.includes(x));
+  if (fresh.length === 0) return [];
   try {
-    const v = JSON.parse(localStorage.getItem(OWNED_KEY) ?? '[]') as unknown;
-    return withEveryone(Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+    localStorage.setItem(EVENT_KEY, JSON.stringify([...storedList(EVENT_KEY), ...fresh]));
   } catch {
-    return withEveryone([]);
+    /* private mode: shown this once */
   }
+  for (const fn of listeners) fn();
+  return fresh;
 }
 
 /**

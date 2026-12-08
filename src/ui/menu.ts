@@ -17,7 +17,7 @@ import { openTeamEditor } from './teamEditor';
 import { arenaLabel, openLooks } from './looks';
 import { findEgg } from './eggs';
 import { Tickles } from '../eggRules';
-import { currentSeason, seasonEnds } from '../render/seasons';
+import { currentSeason, seasonEndDate, seasonEnds } from '../render/seasons';
 import { arenaTheme } from '../render/arenas';
 import { renderDashboard } from './dashboard';
 import { account, wearFace, wearHat, wearSkin } from '../account/session';
@@ -31,6 +31,7 @@ import { mapStyleName } from '../sim/terrain/generate';
 import { lang, t } from '../i18n/i18n';
 import { newsUnread } from '../news/feed';
 import { usage } from '../usage/usage';
+import { eventPerks } from './drops';
 
 export interface MatchSetup {
   /** One entry per team: true = CPU, false = human. */
@@ -457,8 +458,9 @@ export function buildLobby(
     const p = root.querySelector<HTMLElement>('.hero-season')!;
     p.hidden = false;
     // The end date in the player's language (English keeps its own short form).
-    const ends = lang() === 'en' ? seasonEnds(season) : new Date(2000, season.to[0] - 1, season.to[1]).toLocaleDateString(lang(), { day: 'numeric', month: 'short' });
+    const ends = lang() === 'en' ? seasonEnds(season) : seasonEndDate(season).toLocaleDateString(lang(), { day: 'numeric', month: 'short', timeZone: 'UTC' });
     p.textContent = `${season.emoji} ${t('{season}! The {world} world is free until {date}.', { season: t(season.name), world: t(arenaTheme(season.arena).name), date: ends })}`;
+    p.title = eventPerks(season.hat);
   }
   // The map of the week (maps/rotation.ts): comes up more often, and it's the Daily challenge's map.
   const weekMap = root.querySelector<HTMLElement>('.week-map')!;

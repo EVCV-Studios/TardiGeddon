@@ -17,6 +17,7 @@ import { createHash, randomInt } from 'node:crypto';
 import { GIFTS_PER_DAY, GIFT_ALPHABET, GIFT_MESSAGES, SHOP_ITEMS, bundle, bundlePrice, coinPack, giftable, normaliseGiftCode, packTotal, shopItem, supporterPack } from '../src/shop/catalog';
 import type { GiftSent, SalesReport } from '../src/account/session';
 import { sanitiseControls, type Controls } from '../src/input/controls';
+import { eventHatsNow, slimeMultiplier } from '../src/render/seasons';
 import { DEFAULT_JPY_PER_GBP, JAPAN_ALERTS, JAPAN_LIMIT_YEN, japanLevelsReached, japanYen, type UnspentRow } from '../src/shop/japan';
 
 export async function migrate(db: Pool): Promise<void> {
@@ -493,9 +494,11 @@ export function slimeFor(r: { mode: 'online' | 'cpu'; won: boolean; popped: numb
  * always pay; games against the CPU are reported by the game, so they're
  * capped per day. Returns the Slime actually given.
  */
-export async function earnSlime(db: Pool, r: { userId: string; mode: 'online' | 'cpu'; slime?: 'online' | 'cpu'; won: boolean; popped: number }): Promise<number> {
+export async function earnSlime(db: Pool, r: { userId: string; mode: 'online' | 'cpu'; slime?: 'online' | 'cpu'; won: boolean; popped: number }, now: Date = new Date()): Promise<number> {
   const rate = r.slime ?? r.mode;
-  const want = slimeFor({ ...r, mode: rate });
+  // Double Slime during a seasonal event (render/seasons.ts), the CPU day's cap too.
+  const times = slimeMultiplier(now);
+  const want = slimeFor({ ...r, mode: rate }) * times;
   if (rate === 'online') {
     await credit(db, r.userId, 0, want);
     return want;
@@ -513,7 +516,7 @@ export async function earnSlime(db: Pool, r: { userId: string; mode: 'online' | 
       return 0;
     }
     const used = row.rows[0].today ? row.rows[0].used : 0;
-    const give = Math.max(0, Math.min(want, CPU_SLIME_PER_DAY - used));
+    const give = Math.max(0, Math.min(want, CPU_SLIME_PER_DAY * times - used));
     await c.query('UPDATE wallet SET slime = slime + $2::int, cpu_slime_day = current_date, cpu_slime_today = $3::int WHERE user_id = $1', [
       r.userId,
       give,
@@ -527,6 +530,22 @@ export async function earnSlime(db: Pool, r: { userId: string; mode: 'online' | 
   } finally {
     c.release();
   }
+}
+
+/**
+ * A finished match during a seasonal event: the player keeps that event's hat
+ * (render/seasons.ts; free, never sold). Returns the items newly given.
+ */
+export async function grantEventHats(db: Pool, userId: string, now: Date = new Date()): Promise<string[]> {
+  const given: string[] = [];
+  for (const item of eventHatsNow(now)) {
+    const r = await db.query(
+      `INSERT INTO inventory (user_id, item, source) SELECT $1, $2, 'event' WHERE EXISTS (SELECT 1 FROM "user" WHERE id = $1) ON CONFLICT DO NOTHING`,
+      [userId, item],
+    );
+    if (r.rowCount) given.push(item);
+  }
+  return given;
 }
 
 export type UnlockResult = 'ok' | 'owned' | 'unknown' | 'poor' | 'needs';

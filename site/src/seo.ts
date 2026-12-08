@@ -12,6 +12,7 @@ import { MAP_STYLES } from '../../src/sim/terrain/generate';
 import { LANGS } from '../../src/i18n/i18n';
 import { MAX_TEAMS } from '../../src/sim/rosters';
 import { EGGS } from '../../src/eggs';
+import { SEASONS } from '../../src/render/seasons';
 import { SITE_URL } from './config';
 import { LEGAL_PAGES } from './legal';
 import { PROMO } from './promo';
@@ -90,6 +91,12 @@ export const PAGES: Record<string, PageMeta> = {
     description: `There are ${EGGS.length} easter eggs hidden in TardiGeddon. Here are the riddles that lead to them, with no answers. Can you find them all?`,
     ...HOME_IMAGE,
     crumb: 'Easter eggs',
+  },
+  '/events': {
+    title: 'TardiGeddon Seasonal Events: Dates, Worlds and Free Hats',
+    description: `The ${SEASONS.length} seasonal events in TardiGeddon and when they run: double Slime, an event world and a free hat to keep for finishing a match.`,
+    ...HOME_IMAGE,
+    crumb: 'Events',
   },
   '/press': {
     title: 'TardiGeddon Press Kit: Fact Sheet, Logo, Screenshots',

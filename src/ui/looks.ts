@@ -6,7 +6,7 @@
 import { usage } from '../usage/usage';
 import { keepPlaceAfter } from './scroll';
 import { ARENAS, SURPRISE_ARENA, arenaTheme } from '../render/arenas';
-import { currentSeason, seasonArenaOpen } from '../render/seasons';
+import { SEASONS, seasonArenaOpen } from '../render/seasons';
 import { TRACKS } from '../audio/music';
 import { SOUND_PACKS } from '../audio/sfx';
 import { canUse, itemFor, promoItem, type ItemKind } from '../shop/catalog';
@@ -96,7 +96,7 @@ export function openLooks(host: HTMLElement, onShop: () => void, onChange: () =>
     [
       { id: SURPRISE_ARENA, name: t('Surprise me'), art: SURPRISE_ART },
       // Seasonal worlds show (free) only while their event is on.
-      ...ARENAS.filter((a) => seasonArenaOpen(a.id)).map((a) => ({ id: a.id, name: a.season ? `${currentSeason()?.emoji ?? ''} ${t(a.name)}` : t(a.name), art: arenaSvg(a.id) })),
+      ...ARENAS.filter((a) => seasonArenaOpen(a.id)).map((a) => ({ id: a.id, name: a.season ? `${SEASONS.find((s) => s.id === a.season)?.emoji ?? ''} ${t(a.name)}` : t(a.name), art: arenaSvg(a.id) })),
     ],
     chosenArena,
     chooseArena,
