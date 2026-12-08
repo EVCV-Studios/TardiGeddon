@@ -4,7 +4,7 @@
 // the game's renderer to download.
 
 import { shown } from './render/palette';
-import { account, myUnlockedWeapons, refreshAccount, reportCpuMatch, wearArena, wearMusic, wearSounds, wornLooks } from './account/session';
+import { account, myUnlockedWeapons, ownedItems, refreshAccount, reportCpuMatch, wearArena, wearMusic, wearSounds, wornLooks } from './account/session';
 import { MatchTally } from './stats/tally';
 import { MedalWatch } from './stats/medals';
 import { champion, recordWin } from './stats/series';
@@ -58,6 +58,8 @@ import { noteMatchForReview } from './review';
 import { cpuForm, noteCpuResult } from './ai/form';
 import { flushUsage, setUsagePlace, usage, usageError } from './usage/usage';
 import type { USAGE_MODES } from './usage/catalog';
+import { canUse } from './shop/catalog';
+import { EMOTES } from './render/emotes';
 
 const TICK_MS = 1000 / TICK_RATE;
 /** Phones: how long after the last touch the game drops to 30 frames a second. */
@@ -233,7 +235,11 @@ export class Match {
     // Online: names of players you've blocked are hidden from you.
     this.hideBlocked();
     const onPlayers = this.net ? () => this.showPlayers() : undefined;
-    this.hud = new Hud(this.input, { onQuit: onMenu, onToggleMute: () => toggleAllSound(), muted: !anySound(), onPlayers }, touchMode);
+    // Emotes in real matches (not lessons, practice, races or the daily challenge; watchers just see them).
+    const s0 = this.state;
+    const canEmote = !this.coach && !this.challenge && !s0.practice && !s0.race && (this.net ? this.net.ls.you >= 0 : s0.teams.some((x) => !x.cpu));
+    const emotes = canEmote ? EMOTES.filter((e) => canUse('emote', e.id, ownedItems())) : [];
+    this.hud = new Hud(this.input, { onQuit: onMenu, onToggleMute: () => toggleAllSound(), muted: !anySound(), onPlayers, emotes, onEmote: (id) => this.sendEmote(id) }, touchMode);
     // This player's own match music and sound pack (only they hear them).
     useSoundPack(wearSounds());
     previewMusic(null);
@@ -300,9 +306,25 @@ export class Match {
           this.onNetStart?.(Lockstep.start(msg.seed, msg.scheme, msg.teams, msg.you));
           break;
         case 'error': this.hud.showBanner(t(msg.msg), 0xe04848, 3); break;
+        case 'emote':
+          // Not from anyone this player has blocked.
+          if (!isBlocked((this.lastRoom ?? net.client.room)?.slots[msg.team]?.pid)) this.renderer.emote(msg.team, msg.id);
+          break;
       }
     });
     net.client.onDrop = () => void this.reconnect();
+  }
+
+  /** Pop one of this player's emotes: online through the server (which checks it), else here over their team. */
+  private sendEmote(id: string): void {
+    if (this.net) {
+      this.net.client.send({ t: 'emote', id });
+      return;
+    }
+    const s = this.state;
+    // Hot seat: whoever's turn it is; against the CPU, the player's own team.
+    const team = s.teams[s.turn.teamIdx] && !s.teams[s.turn.teamIdx].cpu ? s.turn.teamIdx : s.teams.findIndex((x) => !x.cpu);
+    if (team >= 0) this.renderer.emote(team, id);
   }
 
   /** Lost the server: keep trying to get back into our slot. */

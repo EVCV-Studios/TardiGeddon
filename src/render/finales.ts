@@ -63,6 +63,16 @@ export const POPS: GraveDef[] = [
   { id: 'rainbow', name: 'Rainbow pop' },
 ];
 
+/** Medal frames: how the team's medal cards and own-goal splash look (ui/hud.ts, `.splash-<id>` in style.css). */
+export const SPLASHES: GraveDef[] = [
+  { id: 'classic', name: 'Plain badge' },
+  { id: 'stamp', name: 'Postage stamp' },
+  { id: 'gold', name: 'Gold rim' },
+  { id: 'sticker', name: 'Sticker' },
+  { id: 'comic', name: 'Comic pow' },
+  { id: 'neon', name: 'Neon badge' },
+];
+
 export function danceById(id: string | undefined): DanceDef {
   return DANCES.find((d) => d.id === id) ?? DANCES[0];
 }

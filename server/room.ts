@@ -17,6 +17,7 @@ import { tk } from '../src/i18n/tk';
 import { presetTeamName, safeTeamNames } from '../src/names';
 import { CpuPlayer } from '../src/ai/cpu';
 import { canUse } from '../src/shop/catalog';
+import { EMOTE_GAP, emoteById } from '../src/render/emotes';
 import { MatchTally } from '../src/stats/tally';
 import type { MatchResult } from './store';
 import { encodeWorld, syncHash } from '../src/net/snapshot';
@@ -89,6 +90,8 @@ interface Slot {
   pid?: string;
   /** Who this player has reported in this room (their slot tokens), so one report each. */
   reported: Set<string>;
+  /** When they last popped an emote (the room's clock), to hold them to EMOTE_GAP. */
+  emoteAt: number;
   cpu: boolean;
   member: Member | null;
   /** Account of the player who took this slot (kept if they drop out). */
@@ -133,6 +136,7 @@ export function cleanTeam(t: unknown, slot: number): LobbyTeam {
     rope: typeof v.rope === 'string' && /^[a-z]{1,16}$/.test(v.rope) ? v.rope : 'classic',
     trail: typeof v.trail === 'string' && /^[a-z]{1,16}$/.test(v.trail) ? v.trail : 'classic',
     tag: typeof v.tag === 'string' && /^[a-z]{1,16}$/.test(v.tag) ? v.tag : 'classic',
+    splash: typeof v.splash === 'string' && /^[a-z]{1,16}$/.test(v.splash) ? v.splash : 'classic',
     names,
     charge: CHARGE_STYLES.find((c) => c === v.charge) ?? 'normal',
   };
@@ -144,7 +148,7 @@ export function cleanTeam(t: unknown, slot: number): LobbyTeam {
  */
 export function wearableTeam<T>(t: T, owned: readonly string[]): T {
   if (!t || typeof t !== 'object') return t;
-  const { hat, skin, aim, fx, dance, grave, face, oops, party, pop, chute, rope, trail, tag } = t as { hat?: unknown; skin?: unknown; aim?: unknown; fx?: unknown; dance?: unknown; grave?: unknown; face?: unknown; oops?: unknown; party?: unknown; pop?: unknown; chute?: unknown; rope?: unknown; trail?: unknown; tag?: unknown };
+  const { hat, skin, aim, fx, dance, grave, face, oops, party, pop, chute, rope, trail, tag, splash } = t as { hat?: unknown; skin?: unknown; aim?: unknown; fx?: unknown; dance?: unknown; grave?: unknown; face?: unknown; oops?: unknown; party?: unknown; pop?: unknown; chute?: unknown; rope?: unknown; trail?: unknown; tag?: unknown; splash?: unknown };
   let out = t;
   if (typeof hat === 'string' && !canUse('hat', hat, owned)) out = { ...out, hat: 'beanie' };
   if (typeof skin === 'string' && !canUse('skin', skin, owned)) out = { ...out, skin: 'classic' };
@@ -160,6 +164,7 @@ export function wearableTeam<T>(t: T, owned: readonly string[]): T {
   if (typeof rope === 'string' && !canUse('rope', rope, owned)) out = { ...out, rope: 'classic' };
   if (typeof trail === 'string' && !canUse('trail', trail, owned)) out = { ...out, trail: 'classic' };
   if (typeof tag === 'string' && !canUse('tag', tag, owned)) out = { ...out, tag: 'classic' };
+  if (typeof splash === 'string' && !canUse('splash', splash, owned)) out = { ...out, splash: 'classic' };
   return out;
 }
 
@@ -366,6 +371,15 @@ export class Room {
       case 'leave':
         this.leave(member);
         break;
+      case 'emote': {
+        // Only during a match, only a known emote the player owns, and not too often.
+        if (!this.state || typeof msg.id !== 'string' || !emoteById(msg.id) || !canUse('emote', msg.id, slot.owned ?? [])) break;
+        const now = this.now();
+        if (now - slot.emoteAt < EMOTE_GAP * 1000 - 250) break;
+        slot.emoteAt = now;
+        this.broadcast({ t: 'emote', team: idx, id: msg.id });
+        break;
+      }
       case 'report': {
         const target = this.slots[msg.idx];
         if (!target || target === slot || target.cpu || slot.reported.has(target.token)) break;
@@ -488,7 +502,7 @@ export class Room {
       used.add(alt);
       return alt;
     });
-    const slot: Slot = { team, typed, reported: new Set(), cpu, member: null, token: randomToken(), queue: [], held: 0, absent: 0, timedOutAt: -1 };
+    const slot: Slot = { team, typed, reported: new Set(), emoteAt: -Infinity, cpu, member: null, token: randomToken(), queue: [], held: 0, absent: 0, timedOutAt: -1 };
     this.slots.push(slot);
     return slot;
   }
@@ -503,7 +517,7 @@ export class Room {
     this.scheme = { ...cleanScheme(rawScheme), unlocked: unlocked.filter((id) => isWeaponId(id) && WEAPONS[id].locked) };
     // The host picks the world everyone sees: a free one, or one they own.
     if (this.scheme.arena && !canUse('arena', this.scheme.arena, owned)) delete this.scheme.arena;
-    this.teams = this.slots.map((s) => ({ name: s.team.name, color: s.team.color, hat: s.team.hat, skin: s.team.skin, aim: s.team.aim, fx: s.team.fx, dance: s.team.dance, grave: s.team.grave, emblem: s.team.emblem, face: s.team.face, oops: s.team.oops, party: s.team.party, pop: s.team.pop, chute: s.team.chute, rope: s.team.rope, trail: s.team.trail, tag: s.team.tag, names: s.team.names, cpu: s.cpu, charge: s.cpu ? 'normal' : s.team.charge }));
+    this.teams = this.slots.map((s) => ({ name: s.team.name, color: s.team.color, hat: s.team.hat, skin: s.team.skin, aim: s.team.aim, fx: s.team.fx, dance: s.team.dance, grave: s.team.grave, emblem: s.team.emblem, face: s.team.face, oops: s.team.oops, party: s.team.party, pop: s.team.pop, chute: s.team.chute, rope: s.team.rope, trail: s.team.trail, tag: s.team.tag, splash: s.team.splash, names: s.team.names, cpu: s.cpu, charge: s.cpu ? 'normal' : s.team.charge }));
     const seed = (this.random() * 1e9) | 0;
     try {
       this.state = createWorld({ seed, teams: this.teams, scheme: { ...DEFAULT_SCHEME, ...this.scheme } });

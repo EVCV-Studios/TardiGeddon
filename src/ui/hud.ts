@@ -8,7 +8,8 @@ import { MEDALS, MEDAL_IDS, type Medal, type MedalId } from '../stats/medals';
 import { mascotSvg, oopsSvg } from './mascot';
 import { SERIES_WINS, champion } from '../stats/series';
 import { progressBlock, type LevelShown } from './levels';
-import { PARTIES } from '../render/finales';
+import { PARTIES, SPLASHES } from '../render/finales';
+import { EMOTE_GAP, type EmoteDef } from '../render/emotes';
 import { emblemSvg } from '../render/emblems';
 import { hiddenTeamsKey, teamLabel } from '../net/blocked';
 import { BTN_DOWN, BTN_FIRE, BTN_LEFT, BTN_RIGHT, BTN_UP, PRESS_JUMP, TICK_RATE, type WorldState } from '../sim/types';
@@ -30,6 +31,9 @@ export interface HudHooks {
   muted: boolean;
   /** Online: show the other players, to report or block them. */
   onPlayers?: () => void;
+  /** The emotes this player can pop (render/emotes.ts), and what to do with one. None: no emote button. */
+  emotes?: readonly EmoteDef[];
+  onEmote?: (id: string) => void;
 }
 
 /** Do the up/down (aim) controls do anything with this weapon? */
@@ -58,6 +62,11 @@ function seriesScore(s: WorldState, wins: readonly number[]): HTMLElement {
   }
   box.append(row);
   return box;
+}
+
+/** The team's medal frame as a CSS class (render/finales.ts SPLASHES; anything unknown is the plain badge). */
+function splashClass(id: string | undefined): string {
+  return SPLASHES.some((x) => x.id === id) ? id! : 'classic';
 }
 
 /** A medal's picture: an emoji, or for an own goal our own tardi hiding its eyes, in the team's looks. */
@@ -206,13 +215,17 @@ export class Hud {
     const muteBtn = el('button', 'hud-btn', hooks.muted ? '🔇' : '🔊');
     muteBtn.title = t('Sound on/off (music and volume: Settings)');
     muteBtn.onclick = () => (muteBtn.textContent = hooks.onToggleMute() ? '🔇' : '🔊');
-    top.append(menuBtn, this.wind, muteBtn);
+    // The buttons on the right sit together, so the wind stays in the middle.
+    const right = el('div', 'hud-top-right');
+    right.append(muteBtn);
+    top.append(menuBtn, this.wind, right);
+    if (hooks.emotes?.length && hooks.onEmote) right.append(this.emoteButton(hooks.emotes, hooks.onEmote));
     if (hooks.onPlayers) {
       const players = el('button', 'hud-btn', '👥');
       players.title = t('Players: report or block');
       players.setAttribute('aria-label', t('Players: report or block'));
       players.onclick = hooks.onPlayers;
-      top.append(players);
+      right.append(players);
     }
 
     this.weaponBtn.onclick = () => this.togglePanel();
@@ -493,10 +506,44 @@ export class Hud {
     box.insertBefore(block, box.querySelector('.gameover-tools') ?? box.querySelector('.gameover-go'));
   }
 
+  /** The 😀 button: a tray of the player's emotes, then a short wait before the next. */
+  private emoteButton(emotes: readonly EmoteDef[], onEmote: (id: string) => void): HTMLElement {
+    const wrap = el('div', 'emote-wrap');
+    const btn = el('button', 'hud-btn', '😀');
+    btn.title = t('Emotes');
+    btn.setAttribute('aria-label', t('Emotes'));
+    btn.setAttribute('aria-expanded', 'false');
+    const tray = el('div', 'emote-tray');
+    tray.style.gridTemplateColumns = `repeat(${Math.min(3, emotes.length)}, 64px)`;
+    tray.hidden = true;
+    const close = () => {
+      tray.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+    };
+    for (const e of emotes) {
+      const b = el('button', 'emote-pick');
+      b.append(el('span', 'emote-icon', e.icon), el('small', '', t(e.name)));
+      b.setAttribute('aria-label', t(e.name));
+      b.onclick = () => {
+        close();
+        onEmote(e.id);
+        btn.disabled = true;
+        setTimeout(() => (btn.disabled = false), EMOTE_GAP * 1000);
+      };
+      tray.append(b);
+    }
+    btn.onclick = () => {
+      tray.hidden = !tray.hidden;
+      btn.setAttribute('aria-expanded', String(!tray.hidden));
+    };
+    wrap.append(btn, tray);
+    return wrap;
+  }
+
   /** A medal just earned: a card under the clock, one at a time (an own goal gets the big splash instead). */
   showMedal(id: MedalId, team: WorldState['teams'][number]): void {
     if (id === 'owngoal') return this.splash(id, team);
-    const card = el('div', 'medal-pop');
+    const card = el('div', `medal-pop splash-${splashClass(team.splash)}`);
     card.setAttribute('role', 'status');
     card.dataset.medal = id;
     card.style.setProperty('--team', hex(shown(team.color)));
@@ -515,7 +562,7 @@ export class Hud {
    */
   private splash(id: MedalId, team: WorldState['teams'][number]): void {
     this.root.querySelector('.medal-splash')?.remove();
-    const box = el('div', 'medal-splash');
+    const box = el('div', `medal-splash splash-${splashClass(team.splash)}`);
     box.setAttribute('role', 'status');
     box.style.setProperty('--team', hex(shown(team.color)));
     box.append(medalIcon(id, team, 'splash-icon'), el('b', 'splash-title', t(MEDALS[id].name)), el('small', 'splash-team', `${teamSymbol(team.color)}${teamLabel(team)}`));

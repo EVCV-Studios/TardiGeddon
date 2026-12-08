@@ -8,8 +8,8 @@ import { HATS } from '../render/hats';
 import { canUse, itemFor, promoItem } from '../shop/catalog';
 import { SKINS } from '../render/skins';
 import { AIM_STYLES, FX_STYLES } from '../render/cosmetics';
-import { aimSvg, chuteSvg, danceSvg, fxSvg, graveSvg, partySvg, popSvg, ropeSvg, tagSvg, trailSvg } from './cosmeticArt';
-import { DANCES, GRAVES, PARTIES, POPS } from '../render/finales';
+import { aimSvg, chuteSvg, danceSvg, fxSvg, graveSvg, partySvg, popSvg, ropeSvg, splashArt, tagSvg, trailSvg } from './cosmeticArt';
+import { DANCES, GRAVES, PARTIES, POPS, SPLASHES } from '../render/finales';
 import { FACES, OOPS_POSES } from '../render/faces';
 import { CHUTES, ROPES, TAGS, TRAILS } from '../render/gear';
 import { renderEmblemBuilder } from './emblemBuilder';
@@ -54,6 +54,7 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
   if (!canUse('rope', draft.rope, ownedItems())) draft.rope = 'classic';
   if (!canUse('trail', draft.trail, ownedItems())) draft.trail = 'classic';
   if (!canUse('tag', draft.tag, ownedItems())) draft.tag = 'classic';
+  if (!canUse('splash', draft.splash, ownedItems())) draft.splash = 'classic';
 
   const overlay = el('div', 'editor-overlay');
   const box = el('div', 'editor');
@@ -83,6 +84,7 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
   const ropes = el('div', 'editor-hats');
   const trails = el('div', 'editor-hats');
   const tags = el('div', 'editor-hats');
+  const splashes = el('div', 'editor-hats');
   const emblem = el('div', 'emblem-builder');
   const hatHint = el('p', 'account-note');
   const names = el('div', 'editor-tardis');
@@ -116,7 +118,7 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
     const owned = ownedItems();
     // Shop items are only advertised when accounts are on.
     const shopOn = account().me !== null;
-    const pick = (box: HTMLElement, kind: 'hat' | 'skin' | 'aim' | 'fx' | 'dance' | 'grave' | 'face' | 'oops' | 'party' | 'pop' | 'chute' | 'rope' | 'trail' | 'tag', list: { id: string; name: string }[], current: string, set: (id: string) => void) => {
+    const pick = (box: HTMLElement, kind: 'hat' | 'skin' | 'aim' | 'fx' | 'dance' | 'grave' | 'face' | 'oops' | 'party' | 'pop' | 'chute' | 'rope' | 'trail' | 'tag' | 'splash', list: { id: string; name: string }[], current: string, set: (id: string) => void) => {
       box.innerHTML = '';
       for (const it of list) {
         const locked = !canUse(kind, it.id, owned);
@@ -144,6 +146,8 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
                 ? trailSvg(it.id, draft.color)
               : kind === 'tag'
                 ? tagSvg(it.id, draft.color, draft.hat, draft.skin, draft.face)
+              : kind === 'splash'
+                ? splashArt(it.id, draft.color)
               : kind === 'dance'
                 ? danceSvg(it.id, draft.color, draft.hat, draft.skin)
               : kind === 'grave'
@@ -180,6 +184,7 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
     pick(ropes, 'rope', ROPES, draft.rope, (id) => (draft.rope = id));
     pick(trails, 'trail', TRAILS, draft.trail, (id) => (draft.trail = id));
     pick(tags, 'tag', TAGS, draft.tag, (id) => (draft.tag = id));
+    pick(splashes, 'splash', SPLASHES, draft.splash, (id) => (draft.splash = id));
     renderEmblemBuilder(emblem, draft.emblem, (e) => {
       draft.emblem = e;
       refresh();
@@ -238,6 +243,7 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
       rope: draft.rope,
       trail: draft.trail,
       tag: draft.tag,
+      splash: draft.splash,
       names: draft.names.map((n) => cleanName(n, TARDI_NAME_MAX)),
     });
     close();
@@ -276,6 +282,8 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
     trails,
     el('h3', '', t('Name tag')),
     tags,
+    el('h3', '', t('Medal frame')),
+    splashes,
     el('h3', '', t('Victory dance')),
     dances,
     el('h3', '', t('Victory confetti')),

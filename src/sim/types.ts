@@ -283,6 +283,8 @@ export interface Team {
   /** Shot trail and name tag looks (render/gear.ts; cosmetic only). */
   trail: string;
   tag: string;
+  /** Medal frame (render/finales.ts SPLASHES; cosmetic only). */
+  splash: string;
   /**
    * How Fire charges a throw for this team's players (Settings → Controls):
    * at half speed ('slow'), and/or going back down from full power instead of

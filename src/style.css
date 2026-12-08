@@ -161,6 +161,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   pointer-events: none;
 }
 .hud-top > * { pointer-events: auto; }
+.hud-top-right { display: flex; gap: 8px; align-items: center; }
 .hud-wind {
   display: flex;
   align-items: center;
@@ -2603,6 +2604,50 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .gameover-medals { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
 .gameover-medals li { display: flex; align-items: center; gap: 4px; padding: 2px 10px 2px 6px; border: 2px solid var(--ink); border-left: 8px solid var(--team); border-radius: 99px; background: var(--surface); font-size: 13px; font-weight: 800; }
 .medal-team { color: var(--team); }
+/* Medal frames (shop: render/finales.ts SPLASHES): the medal cards and the big own-goal splash. */
+.medal-pop.splash-stamp { background: #fff8ec; color: #2b1b24; border: 3px dashed var(--team); border-radius: 3px; outline: 4px solid #fff8ec; box-shadow: 0 0 0 7px #1b1016, 0 9px 0 #1b1016; rotate: -2deg; margin: 6px; }
+.medal-splash.splash-stamp .splash-icon { border-radius: 8px; border: 4px dashed var(--team); box-shadow: 0 0 0 5px #fff8ec, 0 0 0 9px #1b1016, 0 13px 0 #1b1016; rotate: -4deg; }
+.medal-pop.splash-gold { background: linear-gradient(#fff6d6, #ffe39a); color: #4a3206; border-color: #8a6410; border-left-color: #e0b23a; box-shadow: 0 4px 0 #8a6410, inset 0 0 0 2px #fff2b0; }
+.medal-splash.splash-gold .splash-icon { background: radial-gradient(circle at 35% 30%, #fff6d6, #ffd84a 70%); border-color: #8a6410; box-shadow: 0 5px 0 #8a6410, 0 0 0 7px #e0b23a, 0 0 0 10px #fff2b0, 0 0 26px 8px rgba(255, 216, 74, .55); }
+.medal-splash.splash-gold .splash-title { color: #ffd84a; }
+.medal-pop.splash-sticker { background: linear-gradient(135deg, #fff 0 84%, #d9d2c6 84%); color: #2b1b24; border: 4px solid #fff; border-left: 10px solid var(--team); border-radius: 18px; box-shadow: 0 0 0 3px #1b1016, 3px 6px 0 rgba(0, 0, 0, .35); rotate: 3deg; margin: 4px; }
+.medal-splash.splash-sticker .splash-icon { background: #fff; border: 7px solid #fff; box-shadow: 0 0 0 3px #1b1016, 0 0 0 9px var(--team), 0 0 0 12px #1b1016, 6px 10px 0 12px rgba(0, 0, 0, .3); rotate: 7deg; }
+.medal-pop.splash-comic { background: radial-gradient(circle, rgba(224, 72, 72, .25) 1.2px, transparent 1.6px) 0 0 / 6px 6px, #ffd84a; color: #2b1b24; border-radius: 4px; rotate: -1.5deg; }
+.medal-pop.splash-comic .medal-words b { color: #e04848; -webkit-text-stroke: 1px #1b1016; paint-order: stroke fill; }
+.medal-splash.splash-comic .splash-icon { border: 0; border-radius: 0; box-shadow: none; background: #ffd84a; clip-path: polygon(50% 0, 61% 30%, 93% 14%, 75% 43%, 100% 56%, 70% 64%, 82% 96%, 53% 77%, 30% 100%, 31% 70%, 0 72%, 22% 50%, 4% 24%, 36% 30%); filter: drop-shadow(0 5px 0 #1b1016); width: clamp(110px, 30vh, 190px); }
+.medal-splash.splash-comic .splash-title { color: #fff; background: none; text-shadow: 5px 5px 0 var(--team), 7px 7px 0 #1b1016; transform: rotate(-7deg); }
+.medal-pop.splash-neon { background: #1b1016; color: #fff; border: 2px solid var(--team); border-left-width: 6px; box-shadow: 0 0 12px var(--team), inset 0 0 8px var(--team); }
+.medal-pop.splash-neon .medal-words b { color: #fff; text-shadow: 0 0 8px var(--team); }
+.medal-splash.splash-neon .splash-icon { background: #1b1016; border: 3px solid var(--team); box-shadow: 0 0 22px 4px var(--team), inset 0 0 16px var(--team); }
+.medal-splash.splash-neon .splash-title { color: #fff; -webkit-text-stroke: 2px var(--team); text-shadow: 0 0 16px var(--team), 0 0 4px #fff; background: none; }
+/* The 😀 emote button and its tray in a match. */
+.emote-wrap { position: relative; display: flex; }
+.emote-tray { position: absolute; top: calc(100% + 6px); right: 0; display: grid; grid-template-columns: repeat(3, 64px); gap: 4px; padding: 6px; background: var(--paper); border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); z-index: 6; pointer-events: auto; }
+.emote-tray[hidden] { display: none; }
+.emote-pick { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 2px; border: 2px solid var(--ink); border-radius: 10px; background: var(--surface); color: var(--text); cursor: pointer; font: inherit; }
+.emote-pick .emote-icon { font-size: 24px; line-height: 1.1; }
+.emote-pick small { font-size: 10px; font-weight: 800; line-height: 1.1; text-align: center; }
+.emote-pick:hover, .emote-pick:focus-visible { background: #ffd84a; color: #2b1b24; }
+/* Emote bubbles in the shop (render/emotes.ts; in matches Pixi draws them). */
+.emote-art { display: inline-flex; flex-direction: column; align-items: center; padding: 4px 12px 3px; background: #fff; color: #2b1b24; border: 2px solid #1b1016; border-radius: 12px; box-shadow: 0 3px 0 #1b1016; position: relative; }
+.emote-art::after { content: ''; position: absolute; bottom: -7px; left: 50%; width: 10px; height: 10px; background: #fff; border: solid #1b1016; border-width: 0 2px 2px 0; transform: translateX(-50%) rotate(45deg); }
+.emote-art .emote-icon { font-size: 28px; line-height: 1.1; display: inline-block; }
+.emote-art small { font-weight: 800; font-size: 11px; }
+.emote-wave .emote-icon { animation: emote-wave 1s ease-in-out infinite; transform-origin: 70% 80%; }
+.emote-shake .emote-icon { animation: emote-shake .5s ease-in-out infinite; }
+.emote-bounce .emote-icon { animation: emote-bounce .7s ease-in-out infinite; }
+.emote-spin .emote-icon { animation: emote-spin 1.6s linear infinite; }
+@keyframes emote-wave { 50% { transform: rotate(-22deg); } }
+@keyframes emote-shake { 25% { transform: translateX(-3px) rotate(-6deg); } 75% { transform: translateX(3px) rotate(6deg); } }
+@keyframes emote-bounce { 50% { transform: translateY(-5px) scale(1.1); } }
+@keyframes emote-spin { to { transform: rotateY(360deg); } }
+@media (prefers-reduced-motion: reduce) { .emote-art .emote-icon { animation: none; } }
+/* The same frames as little pictures in the team editor and the shop. */
+.splash-art { display: grid; place-items: center; width: 100%; height: 100%; min-height: 54px; }
+.splash-art .medal-pop { animation: none; padding: 3px 9px 3px 6px; gap: 5px; margin: 0; white-space: nowrap; }
+.splash-art .medal-icon { font-size: 18px; }
+.splash-art .medal-words b { font-size: 14px; }
+.splash-art .medal-words small { font-size: 9px; }
 .series { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .series-title { margin: 0; font-family: var(--title); font-size: 20px; }
 .series-teams { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }

@@ -382,9 +382,13 @@ export function wearTag(tag: string | undefined): string {
   return tag && canUse('tag', tag, ownedItems()) ? tag : 'classic';
 }
 
+export function wearSplash(splash: string | undefined): string {
+  return splash && canUse('splash', splash, ownedItems()) ? splash : 'classic';
+}
+
 /** A saved team's looks as worn in a match: anything this device hasn't unlocked swapped for the free one. */
-export function wornLooks(p: { hat: string; skin: string; aim: string; fx: string; dance: string; grave: string; emblem: string; face?: string; oops?: string; party?: string; pop?: string; chute?: string; rope?: string; trail?: string; tag?: string }) {
-  return { hat: wearHat(p.hat), skin: wearSkin(p.skin), aim: wearAim(p.aim), fx: wearFx(p.fx), dance: wearDance(p.dance), grave: wearGrave(p.grave), emblem: p.emblem, face: wearFace(p.face), oops: wearOops(p.oops), party: wearParty(p.party), pop: wearPop(p.pop), chute: wearChute(p.chute), rope: wearRope(p.rope), trail: wearTrail(p.trail), tag: wearTag(p.tag) };
+export function wornLooks(p: { hat: string; skin: string; aim: string; fx: string; dance: string; grave: string; emblem: string; face?: string; oops?: string; party?: string; pop?: string; chute?: string; rope?: string; trail?: string; tag?: string; splash?: string }) {
+  return { hat: wearHat(p.hat), skin: wearSkin(p.skin), aim: wearAim(p.aim), fx: wearFx(p.fx), dance: wearDance(p.dance), grave: wearGrave(p.grave), emblem: p.emblem, face: wearFace(p.face), oops: wearOops(p.oops), party: wearParty(p.party), pop: wearPop(p.pop), chute: wearChute(p.chute), rope: wearRope(p.rope), trail: wearTrail(p.trail), tag: wearTag(p.tag), splash: wearSplash(p.splash) };
 }
 
 /** Season weapons the signed-in player has unlocked (switched on in the matches they start). */

@@ -8,6 +8,7 @@ import { hex } from '../render/palette';
 import { musicTrack } from '../audio/music';
 import { soundPack } from '../audio/sfx';
 import { mascotSvg } from './mascot';
+import { EMOTES } from '../render/emotes';
 import { t } from '../i18n/i18n';
 
 const INK = '#2b1b24';
@@ -422,4 +423,15 @@ export function tagSvg(id: string, teamColor = 0xe04848, hat = 'beanie', skin = 
     + `<text x="0" y="${y1 - 3.5}" text-anchor="middle" font-family="Luckiest Guy, Arial Black, sans-serif" font-size="10.5" fill="${fill}" stroke="${stroke}" stroke-width="${w}" paint-order="stroke" stroke-linejoin="round">Tardi</text>`
     + mascotSvg(teamColor, hat, skin, face).replace('<svg ', '<svg x="-16" y="-9" width="34" height="26" ')
     + `</svg>`;
+}
+
+/** A medal card in the medal frame look (render/finales.ts SPLASHES; `.splash-<id>` in style.css). */
+export function splashArt(id: string, teamColor = 0xe04848): string {
+  return `<div class="splash-art" aria-hidden="true"><div class="medal-pop splash-${id}" style="--team:${hex(teamColor)}"><span class="medal-icon">💥</span><span class="medal-words"><b>${t('Big hit')}</b></span></div></div>`;
+}
+
+/** An emote's bubble (render/emotes.ts; popped over a tardi by Renderer.emote). */
+export function emoteArt(id: string): string {
+  const e = EMOTES.find((x) => x.id === id) ?? EMOTES[0];
+  return `<div class="emote-art emote-${e.anim ?? 'pop'}" aria-hidden="true"><span class="emote-icon">${e.icon}</span><small>${t(e.name)}</small></div>`;
 }

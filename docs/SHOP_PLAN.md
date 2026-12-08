@@ -59,11 +59,15 @@ team data, `isLookId`-style checks on the server for untrusted input).
 8. **Name tags** (`tag`) — built (9 Dec 2026; `drawTag`/`tagText`). Free:
    Plain. Slime: Speech bubble. Coins: Wooden sign, Ribbon, Neon, Gold plate.
    High contrast keeps its own black-edged letters on every plate.
-9. **Medal splash** (`splash`): the badge frame round medals and the own-goal
-   splash: plain (free), gold rim, stamp, sticker.
-10. **Emotes** (`emote`): a quick reaction button in matches (online too) that
-    pops a bubble over the team's tardi: free 👍 and 😂; coins for animated
-    ones (laugh, cry, salute, "GG"). Limited to one every few seconds.
+9. **Medal splash** (`splash`) — built (9 Dec 2026; `.splash-<id>` in
+   style.css, `SPLASHES` in render/finales.ts). Free: Plain badge. Slime:
+   Postage stamp. Coins: Gold rim, Sticker, Comic pow, Neon badge.
+10. **Emotes** (`emote`) — built (9 Dec 2026; `render/emotes.ts`,
+    `Renderer.emote`, the 😀 tray in the HUD). Not a team look: every owned
+    emote is in the tray. Free: 👍 Nice!, 😂 Ha ha!. Slime: 👋 Hello!. Coins:
+    GG!, Noooo!, Respect., On fire!, Mind blown!, Bow down! (spinning crown).
+    Online the server passes on only known, owned emotes, one per
+    `EMOTE_GAP` (4 s); blocked players' emotes are never shown.
 
 Only-you looks, cheaper:
 
