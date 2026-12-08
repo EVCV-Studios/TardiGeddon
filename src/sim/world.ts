@@ -588,10 +588,12 @@ function handleControls(s: WorldState, input: InputFrame, events: SimEvent[]): v
     } else if (cmd.t === 'aim') {
       if (!t.rope) {
         turn.aim = Math.max(-AIM_MAX, Math.min(AIM_MAX, Math.round(cmd.aim)));
-        if (!turn.charging && (cmd.facing === 1 || cmd.facing === -1)) t.facing = cmd.facing;
+        if ((!turn.charging || cmd.p !== undefined) && (cmd.facing === 1 || cmd.facing === -1)) t.facing = cmd.facing;
       }
+      if (cmd.p !== undefined) dragCap(turn, cmd.p);
     } else if (cmd.t === 'power') {
-      if (turn.charging) turn.power = Math.max(0, Math.min(turn.power, Math.round(cmd.p)));
+      // Only a drag says this while still holding (online, letting go says it too).
+      dragCap(turn, cmd.p);
     } else if (cmd.t === 'skip') {
       endTurnNow(s);
       return;
@@ -910,6 +912,16 @@ function spawnProjectile(
  * most `maxTicks`. Reads the world only (the shot is a throwaway copy), so
  * the view can draw the shot-path guide (Scheme.aimGuide).
  */
+/**
+ * A drag is throwing: never past the power the finger asks for, and never
+ * off by itself at full power (it goes when the finger lets go).
+ */
+function dragCap(turn: WorldState['turn'], p: number): void {
+  if (!turn.charging) return;
+  turn.power = Math.max(0, Math.min(turn.power, Math.round(p)));
+  turn.fullHold = 0;
+}
+
 export function predictPath(
   s: WorldState,
   weapon: string,

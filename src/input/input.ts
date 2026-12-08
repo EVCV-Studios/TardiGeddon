@@ -22,6 +22,8 @@ export class InputCollector {
   private dragCharge = false;
   private dragPower: number | null = null;
   private dragEnding = false;
+  /** Let go of a drag throw: the frame that lets go still says the power the finger asked for. */
+  private dragRelease: number | null = null;
   /** Set by the game each frame: the weapon in hand charges (so tap-to-fire applies). */
   chargeWeapon = false;
 
@@ -82,6 +84,7 @@ export class InputCollector {
       return;
     }
     this.dragCharge = false;
+    this.dragRelease = this.dragPower;
     this.dragPower = null;
   }
 
@@ -96,6 +99,7 @@ export class InputCollector {
     this.dragCharge = false;
     this.dragPower = null;
     this.dragEnding = false;
+    this.dragRelease = null;
   }
 
   /** The shot went off (or the turn moved on): a tapped-on charge is over. */
@@ -104,6 +108,7 @@ export class InputCollector {
     this.dragCharge = false;
     this.dragPower = null;
     this.dragEnding = false;
+    this.dragRelease = null;
   }
 
   /** Build the frame for the next tick and clear one-shot inputs. */
@@ -114,9 +119,16 @@ export class InputCollector {
     this.latched = 0;
     const f: InputFrame = { held, pressed: this.pressed };
     let cmd = this.cmds.shift();
-    // With nothing else to say, keep telling the sim the most the throw may charge to.
-    if (!cmd && this.dragCharge && this.dragPower !== null) {
-      cmd = { t: 'power', p: this.dragPower };
+    // Every frame of a drag throw tells the sim the most it may charge to: the
+    // charge runs a step ahead of the finger, and at full it would go off by itself.
+    const cap = this.dragCharge ? this.dragPower : this.dragRelease;
+    this.dragRelease = null;
+    let capped = false;
+    if (cap !== null && (!cmd || cmd.t === 'aim')) {
+      cmd = cmd ? { ...cmd, p: cap } : { t: 'power', p: cap };
+      capped = true;
+    }
+    if (capped && this.dragCharge) {
       if (this.dragEnding) {
         // This frame still holds Fire at no power; the next lets go.
         this.dragEnding = false;

@@ -17,7 +17,11 @@ export type Command =
   | { t: 'fuse'; s: number }
   | { t: 'target'; x: number; y: number }
   /** Set the aim directly (drag-to-aim on touch screens, and online when ▲▼ are let go). */
-  | { t: 'aim'; facing: number; aim: number }
+  /**
+   * `p`, sent while a drag is throwing: the most the throw may charge to
+   * (like `power`), and it may turn round and won't go off by itself at full.
+   */
+  | { t: 'aim'; facing: number; aim: number; p?: number }
   /**
    * Sent with letting go of Fire online: the power the player saw. The
    * server's charge runs ahead of the player's screen by the connection's

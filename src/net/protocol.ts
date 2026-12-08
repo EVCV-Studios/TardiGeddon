@@ -125,7 +125,9 @@ export function cleanFrame(raw: unknown): InputFrame {
   if (c.t === 'weapon' && typeof c.id === 'string' && isWeaponId(c.id)) f.cmd = { t: 'weapon', id: c.id };
   else if (c.t === 'fuse' && finite(c.s)) f.cmd = { t: 'fuse', s: c.s as number };
   else if (c.t === 'target' && finite(c.x) && finite(c.y)) f.cmd = { t: 'target', x: Math.round(c.x as number), y: Math.round(c.y as number) };
-  else if (c.t === 'aim' && finite(c.aim) && (c.facing === 1 || c.facing === -1)) f.cmd = { t: 'aim', facing: c.facing, aim: c.aim as number };
+  else if (c.t === 'aim' && finite(c.aim) && (c.facing === 1 || c.facing === -1)) {
+    f.cmd = finite(c.p) ? { t: 'aim', facing: c.facing, aim: c.aim as number, p: c.p as number } : { t: 'aim', facing: c.facing, aim: c.aim as number };
+  }
   else if (c.t === 'power' && finite(c.p)) f.cmd = { t: 'power', p: c.p as number };
   else if (c.t === 'skip') f.cmd = { t: 'skip' };
   return f;

@@ -1,6 +1,6 @@
 // Aiming by dragging, made visible: on a touch screen a ring round the tardi
 // whose turn it is (with "Drag to aim" until the player has done it once), and
-// while dragging a line to the finger with the angle and the last shot's power
+// while dragging a line to the finger (for a thrown weapon, the curve it would fly) with the angle and the last shot's power
 // written above it, clear of the finger.
 
 import { Container, Graphics, Text } from 'pixi.js';
@@ -41,6 +41,10 @@ export interface AimScene {
   degrees: number;
   /** Power of this team's last throw, 0..1000, if this weapon is thrown and it has thrown before. */
   lastPower: number | null;
+  /** Where a thrown weapon would fly from this drag (world units), drawn in place of a straight line. */
+  arc: { x: number; y: number }[] | null;
+  /** The match's guide is the short one: the arc fades out along the way. */
+  arcFades: boolean;
   /** The finger or pointer dragging to aim, in world units. */
   drag: { x: number; y: number } | null;
   /** A touch screen: show where to grab. */
@@ -98,9 +102,20 @@ export class TouchAimView {
     if (a.drag) {
       const { x, y } = a.drag;
       const line = a.laser ?? a.color;
-      // The drag line is drawn like the game draws everything: ink outline, flat colour on top.
-      g.moveTo(a.x, a.y).lineTo(x, y).stroke({ width: 6 * k, color: PALETTE.outline, alpha: 0.5, cap: 'round' });
-      g.moveTo(a.x, a.y).lineTo(x, y).stroke({ width: 3 * k, color: line, alpha: 0.95, cap: 'round' });
+      if (a.arc && a.arc.length) {
+        // The real flight: a faint tether to the finger, then dots along the curve.
+        g.moveTo(a.x, a.y).lineTo(x, y).stroke({ width: 2 * k, color: line, alpha: 0.35, cap: 'round' });
+        const n = a.arc.length;
+        a.arc.forEach((q, i) => {
+          const al = a.arcFades ? 1 - (0.7 * i) / n : 1;
+          const r = (i === n - 1 ? 5 : 3.4) * k;
+          g.circle(q.x, q.y, r).fill({ color: line, alpha: al }).stroke({ width: 1.6 * k, color: PALETTE.outline, alpha: al });
+        });
+      } else {
+        // The drag line is drawn like the game draws everything: ink outline, flat colour on top.
+        g.moveTo(a.x, a.y).lineTo(x, y).stroke({ width: 6 * k, color: PALETTE.outline, alpha: 0.5, cap: 'round' });
+        g.moveTo(a.x, a.y).lineTo(x, y).stroke({ width: 3 * k, color: line, alpha: 0.95, cap: 'round' });
+      }
       if (a.fire) {
         // The cancel ring: let go inside it and nothing is thrown.
         const r = a.cancelPx * k;
