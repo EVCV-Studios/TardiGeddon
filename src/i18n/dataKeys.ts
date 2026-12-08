@@ -11,7 +11,7 @@ import { ARENAS } from '../render/arenas';
 import { AIM_STYLES, FX_STYLES } from '../render/cosmetics';
 import { DANCES, GRAVES, PARTIES, POPS } from '../render/finales';
 import { FACES, OOPS_POSES } from '../render/faces';
-import { CHUTES, ROPES } from '../render/gear';
+import { CHUTES, ROPES, TAGS, TRAILS } from '../render/gear';
 import { HATS } from '../render/hats';
 import { SEASONS } from '../render/seasons';
 import { SKINS } from '../render/skins';
@@ -38,6 +38,8 @@ export function DATA_KEYS(): string[] {
     ...POPS,
     ...CHUTES,
     ...ROPES,
+    ...TRAILS,
+    ...TAGS,
     ...HATS,
     ...SEASONS,
     ...SKINS,

@@ -18,7 +18,7 @@
  * music: the soundtrack you hear in matches; sound: how your sound effects
  * sound (only you hear them).
  */
-export type ItemKind = 'hat' | 'skin' | 'aim' | 'fx' | 'dance' | 'grave' | 'face' | 'oops' | 'party' | 'pop' | 'chute' | 'rope' | 'arena' | 'music' | 'sound' | 'weapon';
+export type ItemKind = 'hat' | 'skin' | 'aim' | 'fx' | 'dance' | 'grave' | 'face' | 'oops' | 'party' | 'pop' | 'chute' | 'rope' | 'trail' | 'tag' | 'arena' | 'music' | 'sound' | 'weapon';
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
 
 export interface ShopItem {
@@ -114,6 +114,12 @@ const chute = (ref: string, name: string, blurb: string, rarity: Rarity, price: 
 });
 const rope = (ref: string, name: string, blurb: string, rarity: Rarity, price: { coins?: number; slime?: number }): ShopItem => ({
   id: `rope:${ref}`, kind: 'rope', ref, name, blurb, rarity, ...price,
+});
+const trail = (ref: string, name: string, blurb: string, rarity: Rarity, price: { coins?: number; slime?: number }): ShopItem => ({
+  id: `trail:${ref}`, kind: 'trail', ref, name, blurb, rarity, ...price,
+});
+const tag = (ref: string, name: string, blurb: string, rarity: Rarity, price: { coins?: number; slime?: number }): ShopItem => ({
+  id: `tag:${ref}`, kind: 'tag', ref, name, blurb, rarity, ...price,
 });
 const arena = (ref: string, name: string, blurb: string, rarity: Rarity, coins: number): ShopItem => ({
   id: `arena:${ref}`, kind: 'arena', ref, name, blurb, rarity, coins,
@@ -275,6 +281,19 @@ export const SHOP_ITEMS: ShopItem[] = [
   rope('liquorice', 'Liquorice', 'Red and black and twisty.', 'rare', { coins: 500 }),
   rope('rainbow', 'Rainbow rope', 'Every colour, all the way up.', 'epic', { coins: 1000 }),
   rope('gold', 'Gold chain', 'Swinging in style.', 'legendary', { coins: 1500 }),
+  // Shot trails: what your shots leave behind them as they fly. Everyone sees them. Team dots are free; the bubble trail is earned with Slime.
+  trail('bubbles', 'Bubble trail', 'Every shot leaves a stream of bubbles.', 'common', { slime: 400 }),
+  trail('sparkles', 'Sparkles', 'A twinkle behind every shot.', 'common', { coins: 400 }),
+  trail('hearts', 'Heart trail', 'Sending love. Explosively.', 'rare', { coins: 600 }),
+  trail('notes', 'Music notes', 'Your shots, singing all the way.', 'rare', { coins: 700 }),
+  trail('rainbow', 'Rainbow trail', 'A rainbow arc behind every shot.', 'epic', { coins: 1000 }),
+  trail('comet', 'Comet', 'A blazing tail of fire and sparks.', 'legendary', { coins: 1500 }),
+  // Name tags: how the names over your tardigrades look. Everyone sees them. Plain is free; the speech bubble is earned with Slime.
+  tag('bubble', 'Speech bubble', 'Your names in a comic speech bubble.', 'common', { slime: 300 }),
+  tag('wood', 'Wooden sign', 'Hand-painted on a little plank.', 'common', { coins: 300 }),
+  tag('ribbon', 'Ribbon', 'A banner in your team’s colour.', 'rare', { coins: 600 }),
+  tag('neon', 'Neon', 'Glowing in your team’s colour.', 'epic', { coins: 900 }),
+  tag('gold', 'Gold plate', 'Engraved in gold, as it should be.', 'legendary', { coins: 1500 }),
   // Arena themes: the world you play in. Only you see your arena. Coins.
   arena('sunset', 'Sunset Shore', 'Battle under a warm orange sky.', 'rare', 800),
   arena('autumn', 'Autumn Woods', 'Crunchy orange leaves on every hill.', 'rare', 800),

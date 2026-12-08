@@ -46,6 +46,67 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-09-trails-tags',
+    date: '2026-12-09',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'Shot trails and name tags',
+        body: [
+          'Two more team looks, in ✎ Customise team and the Shop.',
+          '- Shot trails: Team dots are free; the Bubble trail is earned with Slime; Sparkles, Heart trail, Music notes, Rainbow trail and Comet are for coins.',
+          '- Name tags: Plain is free; the Speech bubble is earned with Slime; Wooden sign, Ribbon, Neon and Gold plate are for coins.',
+          '- Everyone in the match sees them, online too. Looks only: every shot flies exactly the same.',
+        ],
+      },
+      es: {
+        title: 'Estelas de disparo y etiquetas de nombre',
+        body: [
+          'Dos looks más para tu equipo, en ✎ Personalizar equipo y en la Tienda.',
+          '- Estelas: los Puntos del equipo son gratis; la Estela de burbujas se gana con Slime; Destellos, Estela de corazones, Notas musicales, Estela arcoíris y Cometa son con monedas.',
+          '- Etiquetas de nombre: Liso es gratis; el Bocadillo se gana con Slime; Cartel de madera, Cinta, Neón y Placa de oro son con monedas.',
+          '- Todos en la partida los ven, también online. Solo son looks: todos los disparos vuelan exactamente igual.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Rastros de tiro e etiquetas de nome',
+        body: [
+          'Mais dois visuais para o seu time, em ✎ Personalizar time e na Loja.',
+          '- Rastros: os Pontos da equipe são grátis; o Rastro de bolhas se ganha com Slime; Brilhos, Rastro de corações, Notas musicais, Rastro arco-íris e Cometa são com moedas.',
+          '- Etiquetas de nome: Liso é grátis; o Balão de fala se ganha com Slime; Placa de madeira, Faixa, Neon e Placa de ouro são com moedas.',
+          '- Todos na partida veem, online também. São só visuais: todo tiro voa exatamente igual.',
+        ],
+      },
+      de: {
+        title: 'Schussspuren und Namensschilder',
+        body: [
+          'Zwei weitere Team-Looks, unter ✎ Team anpassen und im Shop.',
+          '- Schussspuren: Teampunkte sind gratis; die Blasenspur gibt es für Slime; Glitzer, Herzchenspur, Musiknoten, Regenbogenspur und Komet gibt es für Münzen.',
+          '- Namensschilder: Schlicht ist gratis; die Sprechblase gibt es für Slime; Holzschild, Band, Neon und Goldschild gibt es für Münzen.',
+          '- Alle im Match sehen sie, auch online. Nur Looks: Jeder Schuss fliegt genau gleich.',
+        ],
+      },
+      fr: {
+        title: 'Traînées de tir et étiquettes de nom',
+        body: [
+          'Deux looks de plus pour ton équipe, dans ✎ Personnaliser l’équipe et dans la Boutique.',
+          '- Traînées : les Points d’équipe sont gratuits ; la Traînée de bulles se gagne avec du Slime ; Paillettes, Traînée de cœurs, Notes de musique, Traînée arc-en-ciel et Comète sont contre des pièces.',
+          '- Étiquettes de nom : Uni est gratuit ; la Bulle de BD se gagne avec du Slime ; Panneau en bois, Ruban, Néon et Plaque dorée sont contre des pièces.',
+          '- Tout le monde dans la partie les voit, en ligne aussi. Ce ne sont que des looks : tous les tirs volent exactement pareil.',
+        ],
+      },
+      ja: {
+        title: '弾の軌跡とネームタグ',
+        body: [
+          'チームの見た目がさらに2つ。「✎ チームをカスタマイズ」とショップで。',
+          '- 弾の軌跡：チームの点は無料、バブルの軌跡はスライムで、キラキラ・ハートの軌跡・音符・虹の軌跡・ほうき星はコインで。',
+          '- ネームタグ：無地は無料、ふきだしはスライムで、木の看板・リボン・ネオン・金のプレートはコインで。',
+          '- 試合の全員に見えます（オンラインでも）。見た目だけで、弾の飛び方はまったく同じです。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-09-chutes-ropes',
     date: '2026-12-09',
     kind: 'update',

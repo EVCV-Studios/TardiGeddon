@@ -209,7 +209,7 @@ export class GameRenderer {
         if (t.y < state.waterY && t.x > 0 && t.x < state.terrain.w) this.markers.addChild(grave === 'classic' ? makeHusk(t.x, t.y, color) : makeGrave(t.x, t.y, color, grave));
         continue;
       }
-      const v = new TardiView(t, shown(state.teams[t.team].color), state.teams[t.team].hat, state.teams[t.team].skin, state.teams[t.team].dance, teamSymbol(state.teams[t.team].color), state.teams[t.team].face ?? 'classic', state.teams[t.team].chute ?? 'classic');
+      const v = new TardiView(t, shown(state.teams[t.team].color), state.teams[t.team].hat, state.teams[t.team].skin, state.teams[t.team].dance, teamSymbol(state.teams[t.team].color), state.teams[t.team].face ?? 'classic', state.teams[t.team].chute ?? 'classic', state.teams[t.team].tag ?? 'classic');
       this.tardiViews.set(t.id, v);
       this.entities.addChild(v.root);
     }
@@ -713,7 +713,7 @@ export class GameRenderer {
       let v = this.tardiViews.get(t.id);
       if (!v && t.alive && !this.dying.has(t.id)) {
         // Back again (endless practice targets): a fresh view.
-        v = new TardiView(t, shown(s.teams[t.team].color), s.teams[t.team].hat, s.teams[t.team].skin, s.teams[t.team].dance, teamSymbol(s.teams[t.team].color), s.teams[t.team].face ?? 'classic', s.teams[t.team].chute ?? 'classic');
+        v = new TardiView(t, shown(s.teams[t.team].color), s.teams[t.team].hat, s.teams[t.team].skin, s.teams[t.team].dance, teamSymbol(s.teams[t.team].color), s.teams[t.team].face ?? 'classic', s.teams[t.team].chute ?? 'classic', s.teams[t.team].tag ?? 'classic');
         this.tardiViews.set(t.id, v);
         this.entities.addChild(v.root);
       }
@@ -1000,7 +1000,7 @@ export class GameRenderer {
         const p = flying.get(trail.id);
         // A shot in the air reaches right up to where it's drawn; a landed one fades back.
         const tip = p ? this.lerpPos(p.id, p.x, p.y, alpha) : trail.end;
-        drawTrail(g, trail, tip, p ? 1 : 0.75, shown(s.teams[trail.team]?.color ?? 0xffffff), this.shots.current.length <= 8);
+        drawTrail(g, trail, tip, p ? 1 : 0.75, shown(s.teams[trail.team]?.color ?? 0xffffff), this.shots.current.length <= 8, s.teams[trail.team]?.trail ?? 'classic');
       }
     }
     // The last shot helps aiming, so a match with no shot-path guide (Pro) leaves it out.
@@ -2137,17 +2137,67 @@ function dots(g: Graphics, x0: number, y0: number, x1: number, y1: number, gap: 
  * growing towards the shot. At most MAX_BEADS a trail, so a cluster stays cheap.
  */
 const MAX_BEADS = 28;
-function drawTrail(g: Graphics, trail: Trail, tip: { x: number; y: number } | null, strength: number, color: number, detail: boolean): void {
+/** One bead of a shot trail in the team's trail look (render/gear.ts TRAILS); k is 0 at the tail, 1 at the shot. */
+function trailBead(g: Graphics, style: string, x: number, y: number, i: number, k: number, a: number, color: number, detail: boolean): void {
+  const ink = PALETTE.outline;
+  switch (style) {
+    case 'bubbles': {
+      const r = 2.5 + 3.5 * k + (i % 3) * 0.8;
+      const bx = x + Math.sin(i * 1.7) * 3;
+      g.circle(bx, y, r).fill({ color: mixColor(color, 0xffffff, 0.6), alpha: a * 0.25 }).stroke({ width: 1.4, color: mixColor(color, 0xffffff, 0.35), alpha: a });
+      if (detail) g.circle(bx - r * 0.35, y - r * 0.35, r * 0.25).fill({ color: 0xffffff, alpha: a });
+      return;
+    }
+    case 'sparkles': {
+      const r = 3 + 4 * k;
+      g.star(x, y, 4, r, r * 0.38, i * 0.5).fill({ color: i % 2 ? 0xffffff : mixColor(color, 0xffffff, 0.3), alpha: a }).stroke({ width: 1, color: ink, alpha: a * 0.7 });
+      return;
+    }
+    case 'hearts': {
+      const r = 2.4 + 2.6 * k;
+      g.moveTo(x, y + r * 1.1)
+        .bezierCurveTo(x - r * 1.9, y - r * 0.2, x - r * 0.9, y - r * 1.6, x, y - r * 0.55)
+        .bezierCurveTo(x + r * 0.9, y - r * 1.6, x + r * 1.9, y - r * 0.2, x, y + r * 1.1)
+        .fill({ color: i % 2 ? 0xff6f9c : color, alpha: a })
+        .stroke({ width: 1.2, color: ink, alpha: a * 0.9 });
+      return;
+    }
+    case 'notes': {
+      const r = 2 + 1.6 * k;
+      const c = i % 2 ? color : 0xffffff;
+      g.moveTo(x + r * 0.9, y).lineTo(x + r * 0.9, y - r * 3.2).lineTo(x + r * 2.2, y - r * 2.4).stroke({ width: 1.6, color: ink, alpha: a });
+      g.ellipse(x, y, r * 1.15, r * 0.85).fill({ color: c, alpha: a }).stroke({ width: 1.2, color: ink, alpha: a });
+      return;
+    }
+    case 'rainbow': {
+      const r = 2 + 3 * k;
+      g.circle(x, y, r).fill({ color: RAINBOW[i % RAINBOW.length], alpha: a }).stroke({ width: 1.2, color: ink, alpha: a * 0.9 });
+      return;
+    }
+    case 'comet': {
+      const r = 1.5 + 6 * k * k;
+      g.circle(x, y, r * 1.8).fill({ color: 0xff6a1e, alpha: a * 0.3 });
+      g.circle(x, y, r).fill({ color: 0xffb02e, alpha: a * 0.9 });
+      g.circle(x, y, r * 0.5).fill({ color: 0xfff3b0, alpha: a });
+      if (detail && i % 2) g.circle(x + Math.sin(i * 2.3) * (r + 4), y + Math.cos(i * 1.9) * (r + 4), 1.2).fill({ color: 0xffd84a, alpha: a });
+      return;
+    }
+    default: {
+      const r = 2 + 3 * k;
+      g.circle(x, y, r).fill({ color, alpha: a }).stroke({ width: 1.3, color: ink, alpha: a * 0.9 });
+      if (detail && r > 3) g.circle(x - r * 0.3, y - r * 0.3, r * 0.28).fill({ color: 0xffffff, alpha: a * 0.9 });
+    }
+  }
+}
+
+function drawTrail(g: Graphics, trail: Trail, tip: { x: number; y: number } | null, strength: number, color: number, detail: boolean, style = 'classic'): void {
   const pts = tip ? [...trail.points, tip] : trail.points;
   if (pts.length < 2) return;
   const stride = Math.max(1, Math.ceil(pts.length / MAX_BEADS));
   const last = pts.length - 1;
   for (let i = last % stride; i <= last; i += stride) {
     const k = i / last;
-    const r = 2 + 3 * k;
-    const a = (0.3 + 0.7 * k) * strength;
-    g.circle(pts[i].x, pts[i].y, r).fill({ color, alpha: a }).stroke({ width: 1.3, color: PALETTE.outline, alpha: a * 0.9 });
-    if (detail && r > 3) g.circle(pts[i].x - r * 0.3, pts[i].y - r * 0.3, r * 0.28).fill({ color: 0xffffff, alpha: a * 0.9 });
+    trailBead(g, style, pts[i].x, pts[i].y, i, k, (0.3 + 0.7 * k) * strength, color, detail);
   }
 }
 

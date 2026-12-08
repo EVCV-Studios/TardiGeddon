@@ -6,7 +6,7 @@ import { AIM_STYLES, FX_STYLES, aimStyle, fxStyle, rainbowAt } from '../src/rend
 import { ARENAS, arenaTheme } from '../src/render/arenas';
 import { DANCES, GRAVES, PARTIES, POPS } from '../src/render/finales';
 import { FACES, OOPS_POSES } from '../src/render/faces';
-import { CHUTES, ROPES } from '../src/render/gear';
+import { CHUTES, ROPES, TAGS, TRAILS } from '../src/render/gear';
 import { SEASONS, currentSeason, seasonArenaOpen, seasonEnds } from '../src/render/seasons';
 import { defaultEmblem, emblemSvg, isEmblem, parseEmblem, randomEmblem } from '../src/render/emblems';
 import { TRACKS } from '../src/audio/music';
@@ -35,6 +35,8 @@ describe('shop catalogue', () => {
       // The leaf and plain silk are free.
       chute: CHUTES.map((c) => c.id).filter((id) => id !== 'classic'),
       rope: ROPES.map((r) => r.id).filter((id) => id !== 'classic'),
+      trail: TRAILS.map((r) => r.id).filter((id) => id !== 'classic'),
+      tag: TAGS.map((r) => r.id).filter((id) => id !== 'classic'),
       arena: ARENAS.map((a) => a.id),
       // The menu theme and the standard tracks are free.
       music: TRACKS.map((t) => t.id).filter((id) => id !== 'menu' && id !== 'classic'),

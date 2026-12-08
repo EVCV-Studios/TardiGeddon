@@ -354,3 +354,72 @@ export function ropeSvg(id: string, teamColor = 0xe04848, hat = 'beanie', skin =
     + `<g transform="rotate(-25 14 16)">${mascotSvg(teamColor, hat, skin, face).replace('<svg ', '<svg x="-2" y="6" width="32" height="24" ')}</g>`
     + `</svg>`;
 }
+
+/** A shot arcing across in the shot trail look (render/gear.ts TRAILS; drawn in render/renderer.ts trailBead). */
+export function trailSvg(id: string, teamColor = 0xe04848): string {
+  const c = hex(teamColor);
+  const pts = Array.from({ length: 9 }, (_, i) => {
+    const u = i / 8;
+    return [-32 + 60 * u, 18 - 52 * u + 40 * u * u, u] as const;
+  });
+  const bead = (x: number, y: number, k: number, i: number): string => {
+    const f = (n: number) => n.toFixed(1);
+    switch (id) {
+      case 'bubbles': {
+        const r = 2.5 + 3.5 * k + (i % 3) * 0.8;
+        return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${c}" fill-opacity=".2" stroke="${c}" stroke-width="1.4"/><circle cx="${f(x - r * 0.35)}" cy="${f(y - r * 0.35)}" r="${f(r * 0.25)}" fill="#fff"/>`;
+      }
+      case 'sparkles': {
+        const r = 3 + 4 * k;
+        const q = r * 0.38;
+        return `<path d="M${f(x)} ${f(y - r)} L${f(x + q)} ${f(y - q)} L${f(x + r)} ${f(y)} L${f(x + q)} ${f(y + q)} L${f(x)} ${f(y + r)} L${f(x - q)} ${f(y + q)} L${f(x - r)} ${f(y)} L${f(x - q)} ${f(y - q)}Z" fill="${i % 2 ? '#fff' : c}" stroke="${INK}" stroke-width="1"/>`;
+      }
+      case 'hearts': {
+        const r = 2.4 + 2.6 * k;
+        return `<path d="M${f(x)} ${f(y + r * 1.1)} C${f(x - r * 1.9)} ${f(y - r * 0.2)} ${f(x - r * 0.9)} ${f(y - r * 1.6)} ${f(x)} ${f(y - r * 0.55)} C${f(x + r * 0.9)} ${f(y - r * 1.6)} ${f(x + r * 1.9)} ${f(y - r * 0.2)} ${f(x)} ${f(y + r * 1.1)}Z" fill="${i % 2 ? '#ff6f9c' : c}" stroke="${INK}" stroke-width="1.2"/>`;
+      }
+      case 'notes': {
+        const r = 2 + 1.6 * k;
+        return `<path d="M${f(x + r * 0.9)} ${f(y)} V${f(y - r * 3.2)} L${f(x + r * 2.2)} ${f(y - r * 2.4)}" fill="none" stroke="${INK}" stroke-width="1.6"/><ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(r * 1.15)}" ry="${f(r * 0.85)}" fill="${i % 2 ? c : '#fff'}" stroke="${INK}" stroke-width="1.2"/>`;
+      }
+      case 'rainbow':
+        return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(2 + 3 * k)}" fill="${hex(RAINBOW[i % RAINBOW.length])}" stroke="${INK}" stroke-width="1.2"/>`;
+      case 'comet': {
+        const r = 1.5 + 6 * k * k;
+        return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 1.8)}" fill="#ff6a1e" fill-opacity=".3"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="#ffb02e"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.5)}" fill="#fff3b0"/>`;
+      }
+      default: {
+        const r = 2 + 3 * k;
+        return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${c}" stroke="${INK}" stroke-width="1.3"/>`;
+      }
+    }
+  };
+  return `<svg viewBox="-40 -30 80 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`
+    + `<path d="M-40 30 Q-34 20 -26 26 T-12 24 V30Z" fill="#8a7a6a" stroke="${INK}" stroke-width="1.4"/>`
+    + pts.map(([x, y, k], i) => bead(x, y, 0.3 + 0.7 * k, i)).join('')
+    + `<circle cx="31" cy="4" r="4.2" fill="#3a3036" stroke="${INK}" stroke-width="1.4"/>`
+    + `</svg>`;
+}
+
+/** A name in the name tag look (render/gear.ts TAGS; drawn in render/tardiView.ts drawTag). */
+export function tagSvg(id: string, teamColor = 0xe04848, hat = 'beanie', skin = 'classic', face = 'classic'): string {
+  const c = hex(teamColor);
+  const [x0, x1, y0, y1] = [-30, 30, -27, -11];
+  const m = (y0 + y1) / 2;
+  const plates: Record<string, string> = {
+    bubble: `<rect x="${x0}" y="${y0}" width="60" height="16" rx="6" fill="#fff" stroke="${INK}" stroke-width="1.6"/><path d="M-4 ${y1 - 0.6} L0 ${y1 + 5} L4 ${y1 - 0.6}" fill="#fff" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/><path d="M-3.4 ${y1 - 0.9} H3.4" stroke="#fff" stroke-width="1.6"/>`,
+    wood: `<rect x="${x0}" y="${y0}" width="60" height="16" fill="#a8703c" stroke="#4a2a14" stroke-width="1.6"/><path d="M${x0 + 3} ${y0 + 5} H${x1 - 3} M${x0 + 3} ${y0 + 11} H${x1 - 3}" stroke="#7a4a22" stroke-width=".8"/><circle cx="${x0 + 2.6}" cy="${m}" r="1.1" fill="#3a3036"/><circle cx="${x1 - 2.6}" cy="${m}" r="1.1" fill="#3a3036"/>`,
+    ribbon: `<path d="M${x0 - 7} ${y0 + 2} H${x0 + 2} V${y1 + 2} H${x0 - 7} L${x0 - 4} ${m + 2}Z M${x1 + 7} ${y0 + 2} H${x1 - 2} V${y1 + 2} H${x1 + 7} L${x1 + 4} ${m + 2}Z" fill="${c}" stroke="${INK}" stroke-width="1.4"/><path d="M${x0 - 7} ${y0 + 2} H${x0 + 2} V${y1 + 2} H${x0 - 7} L${x0 - 4} ${m + 2}Z M${x1 + 7} ${y0 + 2} H${x1 - 2} V${y1 + 2} H${x1 + 7} L${x1 + 4} ${m + 2}Z" fill="#000" fill-opacity=".3"/><rect x="${x0}" y="${y0}" width="60" height="16" fill="${c}" stroke="${INK}" stroke-width="1.6"/>`,
+    neon: `<rect x="${x0 - 2}" y="${y0 - 2}" width="64" height="20" rx="7" fill="none" stroke="${c}" stroke-opacity=".3" stroke-width="5"/><rect x="${x0}" y="${y0}" width="60" height="16" rx="5" fill="#1b1016" fill-opacity=".85" stroke="${c}" stroke-width="1.6"/>`,
+    gold: `<rect x="${x0}" y="${y0}" width="60" height="16" rx="3" fill="#e0b23a" stroke="#7a5a12" stroke-width="1.6"/><path d="M${x0 + 3} ${y0 + 2} H${x1 - 3}" stroke="#fff2b0"/><circle cx="${x0 + 2.8}" cy="${m}" r="1" fill="#7a5a12"/><circle cx="${x1 - 2.8}" cy="${m}" r="1" fill="#7a5a12"/>`,
+  };
+  const text: Record<string, [string, string, number]> = {
+    bubble: [c, INK, 2], wood: ['#fff3d6', '#4a2a14', 3], ribbon: ['#fff', INK, 3], neon: ['#fff', c, 2], gold: ['#5a3a06', '#fff2b0', 2],
+  };
+  const [fill, stroke, w] = text[id] ?? [c, INK, 3];
+  return `<svg viewBox="-40 -30 80 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`
+    + (plates[id] ?? '')
+    + `<text x="0" y="${y1 - 3.5}" text-anchor="middle" font-family="Luckiest Guy, Arial Black, sans-serif" font-size="10.5" fill="${fill}" stroke="${stroke}" stroke-width="${w}" paint-order="stroke" stroke-linejoin="round">Tardi</text>`
+    + mascotSvg(teamColor, hat, skin, face).replace('<svg ', '<svg x="-16" y="-9" width="34" height="26" ')
+    + `</svg>`;
+}

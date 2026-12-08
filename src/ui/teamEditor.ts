@@ -8,10 +8,10 @@ import { HATS } from '../render/hats';
 import { canUse, itemFor, promoItem } from '../shop/catalog';
 import { SKINS } from '../render/skins';
 import { AIM_STYLES, FX_STYLES } from '../render/cosmetics';
-import { aimSvg, chuteSvg, danceSvg, fxSvg, graveSvg, partySvg, popSvg, ropeSvg } from './cosmeticArt';
+import { aimSvg, chuteSvg, danceSvg, fxSvg, graveSvg, partySvg, popSvg, ropeSvg, tagSvg, trailSvg } from './cosmeticArt';
 import { DANCES, GRAVES, PARTIES, POPS } from '../render/finales';
 import { FACES, OOPS_POSES } from '../render/faces';
-import { CHUTES, ROPES } from '../render/gear';
+import { CHUTES, ROPES, TAGS, TRAILS } from '../render/gear';
 import { renderEmblemBuilder } from './emblemBuilder';
 import { priceLabel } from './shop';
 import { account, ownedItems } from '../account/session';
@@ -52,6 +52,8 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
   if (!canUse('pop', draft.pop, ownedItems())) draft.pop = 'classic';
   if (!canUse('chute', draft.chute, ownedItems())) draft.chute = 'classic';
   if (!canUse('rope', draft.rope, ownedItems())) draft.rope = 'classic';
+  if (!canUse('trail', draft.trail, ownedItems())) draft.trail = 'classic';
+  if (!canUse('tag', draft.tag, ownedItems())) draft.tag = 'classic';
 
   const overlay = el('div', 'editor-overlay');
   const box = el('div', 'editor');
@@ -79,6 +81,8 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
   const pops = el('div', 'editor-hats');
   const chutes = el('div', 'editor-hats');
   const ropes = el('div', 'editor-hats');
+  const trails = el('div', 'editor-hats');
+  const tags = el('div', 'editor-hats');
   const emblem = el('div', 'emblem-builder');
   const hatHint = el('p', 'account-note');
   const names = el('div', 'editor-tardis');
@@ -112,7 +116,7 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
     const owned = ownedItems();
     // Shop items are only advertised when accounts are on.
     const shopOn = account().me !== null;
-    const pick = (box: HTMLElement, kind: 'hat' | 'skin' | 'aim' | 'fx' | 'dance' | 'grave' | 'face' | 'oops' | 'party' | 'pop' | 'chute' | 'rope', list: { id: string; name: string }[], current: string, set: (id: string) => void) => {
+    const pick = (box: HTMLElement, kind: 'hat' | 'skin' | 'aim' | 'fx' | 'dance' | 'grave' | 'face' | 'oops' | 'party' | 'pop' | 'chute' | 'rope' | 'trail' | 'tag', list: { id: string; name: string }[], current: string, set: (id: string) => void) => {
       box.innerHTML = '';
       for (const it of list) {
         const locked = !canUse(kind, it.id, owned);
@@ -136,6 +140,10 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
                 ? chuteSvg(it.id, draft.color, draft.hat, draft.skin, draft.face)
               : kind === 'rope'
                 ? ropeSvg(it.id, draft.color, draft.hat, draft.skin, draft.face)
+              : kind === 'trail'
+                ? trailSvg(it.id, draft.color)
+              : kind === 'tag'
+                ? tagSvg(it.id, draft.color, draft.hat, draft.skin, draft.face)
               : kind === 'dance'
                 ? danceSvg(it.id, draft.color, draft.hat, draft.skin)
               : kind === 'grave'
@@ -170,6 +178,8 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
     pick(pops, 'pop', POPS, draft.pop, (id) => (draft.pop = id));
     pick(chutes, 'chute', CHUTES, draft.chute, (id) => (draft.chute = id));
     pick(ropes, 'rope', ROPES, draft.rope, (id) => (draft.rope = id));
+    pick(trails, 'trail', TRAILS, draft.trail, (id) => (draft.trail = id));
+    pick(tags, 'tag', TAGS, draft.tag, (id) => (draft.tag = id));
     renderEmblemBuilder(emblem, draft.emblem, (e) => {
       draft.emblem = e;
       refresh();
@@ -226,6 +236,8 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
       pop: draft.pop,
       chute: draft.chute,
       rope: draft.rope,
+      trail: draft.trail,
+      tag: draft.tag,
       names: draft.names.map((n) => cleanName(n, TARDI_NAME_MAX)),
     });
     close();
@@ -260,6 +272,10 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
     chutes,
     el('h3', '', t('Rope')),
     ropes,
+    el('h3', '', t('Shot trail')),
+    trails,
+    el('h3', '', t('Name tag')),
+    tags,
     el('h3', '', t('Victory dance')),
     dances,
     el('h3', '', t('Victory confetti')),

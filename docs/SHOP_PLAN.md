@@ -53,10 +53,12 @@ team data, `isLookId`-style checks on the server for untrusted input).
    Jellyfish. All fall exactly alike.
 6. **Rope** (`rope`) — built (9 Dec 2026; `drawRope`). Free: Silk. Slime:
    Slime string. Coins: Vine, Liquorice, Rainbow rope, Gold chain.
-7. **Shot trails** (`trail`): none (free), sparkles, bubbles, smoke rings,
-   music notes. Drawn behind the team's shots only.
-8. **Name tags** (`tag`): the frame and font of the team's name tags over
-   their tardis: plain (free), wood sign, neon, comic speech bubble, gold.
+7. **Shot trails** (`trail`) — built (9 Dec 2026; `trailBead` in the renderer).
+   Free: Team dots. Slime: Bubble trail. Coins: Sparkles, Heart trail, Music
+   notes, Rainbow trail, Comet. Shown while Settings → trails is on (default).
+8. **Name tags** (`tag`) — built (9 Dec 2026; `drawTag`/`tagText`). Free:
+   Plain. Slime: Speech bubble. Coins: Wooden sign, Ribbon, Neon, Gold plate.
+   High contrast keeps its own black-edged letters on every plate.
 9. **Medal splash** (`splash`): the badge frame round medals and the own-goal
    splash: plain (free), gold rim, stamp, sticker.
 10. **Emotes** (`emote`): a quick reaction button in matches (online too) that

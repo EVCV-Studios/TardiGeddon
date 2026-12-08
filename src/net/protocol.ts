@@ -33,6 +33,9 @@ export interface LobbyTeam {
   /** Parachute and rope looks (shop cosmetics). */
   chute?: string;
   rope?: string;
+  /** Shot trail and name tag looks (shop cosmetics). */
+  trail?: string;
+  tag?: string;
   /** Tardi names (cleaned up by the server). */
   names: string[];
   /** How Fire charges this player's throws (Settings → Controls; Team.charge). */
