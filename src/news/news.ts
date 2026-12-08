@@ -46,6 +46,67 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-09-confetti-pops',
+    date: '2026-12-09',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'Victory confetti and last pops',
+        body: [
+          'Two more looks for your team, in ✎ Customise team and the Shop.',
+          '- Victory confetti: what rains over everyone’s screen when your team wins. Confetti is free; Bubbles is earned with Slime; Moss leaves, Shooting stars, Hearts, Rainbow ribbons and Tiny tardis (your own tardigrades, raining down) are for coins.',
+          '- Last pops: how your tardigrades go when they’re knocked out. Puff is free; Bubble burst is earned with Slime; Flower burst, Little ghost, Seeing stars and Rainbow pop are for coins.',
+          '- Everyone in the match sees them, online too. Looks only.',
+        ],
+      },
+      es: {
+        title: 'Confeti de victoria y últimos pops',
+        body: [
+          'Dos looks más para tu equipo, en ✎ Personalizar equipo y en la Tienda.',
+          '- Confeti de victoria: lo que llueve en la pantalla de todos cuando gana tu equipo. El confeti es gratis; Burbujas se gana con Slime; Hojas de musgo, Estrellas fugaces, Corazones, Cintas arcoíris y Tardis diminutos (tus propios tardígrados lloviendo) son con monedas.',
+          '- Últimos pops: cómo se despiden tus tardígrados al quedar fuera de combate. Puf es gratis; Estallido de burbujas se gana con Slime; Estallido de flores, Fantasmita, Ver estrellas y Pop arcoíris son con monedas.',
+          '- Todos en la partida los ven, también online. Solo son looks.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Confete da vitória e últimos pops',
+        body: [
+          'Mais dois visuais para sua equipe, em ✎ Personalizar time e na Loja.',
+          '- Confete da vitória: o que chove na tela de todo mundo quando sua equipe vence. Confete é grátis; Bolhas se ganha com Slime; Folhas de musgo, Estrelas cadentes, Corações, Fitas arco-íris e Tardis minúsculos (seus próprios tardígrados caindo do céu) são com moedas.',
+          '- Últimos pops: como seus tardígrados saem quando são nocauteados. Puf é grátis; Estouro de bolhas se ganha com Slime; Estouro de flores, Fantasminha, Vendo estrelas e Pop arco-íris são com moedas.',
+          '- Todos na partida veem, online também. São só visuais.',
+        ],
+      },
+      de: {
+        title: 'Siegeskonfetti und letzte Plopps',
+        body: [
+          'Zwei weitere Looks für dein Team, unter ✎ Team anpassen und im Shop.',
+          '- Siegeskonfetti: was bei allen über den Bildschirm regnet, wenn dein Team gewinnt. Konfetti ist gratis; Blasen gibt es für Slime; Moosblätter, Sternschnuppen, Herzen, Regenbogenbänder und Winzige Tardis (deine eigenen Bärtierchen, die vom Himmel regnen) gibt es für Münzen.',
+          '- Letzte Plopps: wie deine Bärtierchen gehen, wenn sie K.o. sind. Puff ist gratis; Blasenplatzer gibt es für Slime; Blütenregen, Kleines Gespenst, Sterne sehen und Regenbogen-Plopp gibt es für Münzen.',
+          '- Alle im Match sehen sie, auch online. Nur Looks.',
+        ],
+      },
+      fr: {
+        title: 'Confettis de victoire et derniers pops',
+        body: [
+          'Deux looks de plus pour ton équipe, dans ✎ Personnaliser l’équipe et dans la Boutique.',
+          '- Confettis de victoire : ce qui pleut sur l’écran de tout le monde quand ton équipe gagne. Les confettis sont gratuits ; Bulles se gagne avec du Slime ; Feuilles de mousse, Étoiles filantes, Cœurs, Rubans arc-en-ciel et Mini tardis (tes propres tardigrades qui tombent du ciel) sont contre des pièces.',
+          '- Derniers pops : comment tes tardigrades partent quand ils sont K.-O. Pouf est gratuit ; Éclat de bulles se gagne avec du Slime ; Éclat de fleurs, Petit fantôme, Voir des étoiles et Pop arc-en-ciel sont contre des pièces.',
+          '- Tout le monde dans la partie les voit, en ligne aussi. Ce ne sont que des looks.',
+        ],
+      },
+      ja: {
+        title: '勝利の紙吹雪と最後のポン',
+        body: [
+          'チームの見た目がさらに2つ、「✎ チームをカスタマイズ」とショップに登場。',
+          '- 勝利の紙吹雪：チームが勝った時、みんなの画面に降ってくるもの。紙吹雪は無料、シャボン玉はスライムで、コケの葉っぱ・流れ星・ハート・にじのリボン・ちびクマムシ（自分のクマムシが降ってくる）はコインで。',
+          '- 最後のポン：クマムシがノックアウトされた時の退場のしかた。ポフッは無料、シャボン玉パチンはスライムで、花びらパッ・小さなおばけ・目に星・にじのポンはコインで。',
+          '- 試合の全員に見えます（オンラインでも）。見た目だけです。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-09-faces-own-goals',
     date: '2026-12-09',
     kind: 'update',

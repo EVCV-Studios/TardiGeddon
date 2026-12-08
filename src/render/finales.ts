@@ -42,6 +42,27 @@ export const GRAVES: GraveDef[] = [
   { id: 'champion', name: 'Champion’s monument' },
 ];
 
+/** Victory confetti: what rains over the whole screen when the team wins (ui/hud.ts celebrate). */
+export const PARTIES: GraveDef[] = [
+  { id: 'classic', name: 'Confetti' },
+  { id: 'bubbles', name: 'Bubbles' },
+  { id: 'leaves', name: 'Moss leaves' },
+  { id: 'stars', name: 'Shooting stars' },
+  { id: 'hearts', name: 'Hearts' },
+  { id: 'ribbons', name: 'Rainbow ribbons' },
+  { id: 'tardis', name: 'Tiny tardis' },
+];
+
+/** Last pop: how a tardi goes when it's knocked out, before its gravestone (render/renderer.ts pop). */
+export const POPS: GraveDef[] = [
+  { id: 'classic', name: 'Puff' },
+  { id: 'bubbles', name: 'Bubble burst' },
+  { id: 'flower', name: 'Flower burst' },
+  { id: 'ghost', name: 'Little ghost' },
+  { id: 'stars', name: 'Seeing stars' },
+  { id: 'rainbow', name: 'Rainbow pop' },
+];
+
 export function danceById(id: string | undefined): DanceDef {
   return DANCES.find((d) => d.id === id) ?? DANCES[0];
 }

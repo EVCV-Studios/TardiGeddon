@@ -27,6 +27,9 @@ export interface LobbyTeam {
   /** Face and own-goal pose (shop cosmetics). */
   face?: string;
   oops?: string;
+  /** Victory confetti and last pop (shop cosmetics). */
+  party?: string;
+  pop?: string;
   /** Tardi names (cleaned up by the server). */
   names: string[];
   /** How Fire charges this player's throws (Settings → Controls; Team.charge). */

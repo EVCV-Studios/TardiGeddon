@@ -18,7 +18,7 @@
  * music: the soundtrack you hear in matches; sound: how your sound effects
  * sound (only you hear them).
  */
-export type ItemKind = 'hat' | 'skin' | 'aim' | 'fx' | 'dance' | 'grave' | 'face' | 'oops' | 'arena' | 'music' | 'sound' | 'weapon';
+export type ItemKind = 'hat' | 'skin' | 'aim' | 'fx' | 'dance' | 'grave' | 'face' | 'oops' | 'party' | 'pop' | 'arena' | 'music' | 'sound' | 'weapon';
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
 
 export interface ShopItem {
@@ -102,6 +102,12 @@ const face = (ref: string, name: string, blurb: string, rarity: Rarity, price: {
 });
 const oops = (ref: string, name: string, blurb: string, rarity: Rarity, coins: number): ShopItem => ({
   id: `oops:${ref}`, kind: 'oops', ref, name, blurb, rarity, coins,
+});
+const party = (ref: string, name: string, blurb: string, rarity: Rarity, price: { coins?: number; slime?: number }): ShopItem => ({
+  id: `party:${ref}`, kind: 'party', ref, name, blurb, rarity, ...price,
+});
+const pop = (ref: string, name: string, blurb: string, rarity: Rarity, price: { coins?: number; slime?: number }): ShopItem => ({
+  id: `pop:${ref}`, kind: 'pop', ref, name, blurb, rarity, ...price,
 });
 const arena = (ref: string, name: string, blurb: string, rarity: Rarity, coins: number): ShopItem => ({
   id: `arena:${ref}`, kind: 'arena', ref, name, blurb, rarity, coins,
@@ -238,6 +244,19 @@ export const SHOP_ITEMS: ShopItem[] = [
   oops('flag', 'White flag', 'We surrender. To ourselves.', 'rare', 500),
   oops('leaf', 'Hide under a leaf', 'If they can’t see you, it didn’t happen.', 'rare', 600),
   oops('whistle', 'Wasn’t me', 'Whistling. Looking at the sky. Totally innocent.', 'epic', 900),
+  // Victory confetti: what rains over everyone's screen when your team wins. Confetti is free; Bubbles is earned with Slime.
+  party('bubbles', 'Bubbles', 'A pond’s worth of bubbles for the winners.', 'rare', { slime: 500 }),
+  party('leaves', 'Moss leaves', 'A gentle green shower. Very tardigrade.', 'common', { coins: 400 }),
+  party('stars', 'Shooting stars', 'The sky falls in gold.', 'rare', { coins: 600 }),
+  party('hearts', 'Hearts', 'Winning, with love.', 'rare', { coins: 700 }),
+  party('ribbons', 'Rainbow ribbons', 'Long curly ribbons in every colour.', 'epic', { coins: 1000 }),
+  party('tardis', 'Tiny tardis', 'It’s raining tardigrades. In your team’s looks.', 'legendary', { coins: 1500 }),
+  // Last pops: how your tardigrades go when they're knocked out. Everyone sees them. Puff is free; Bubble burst is earned with Slime.
+  pop('bubbles', 'Bubble burst', 'Bloop. Off it floats.', 'common', { slime: 400 }),
+  pop('flower', 'Flower burst', 'Goes out in a shower of petals.', 'common', { coins: 300 }),
+  pop('ghost', 'Little ghost', 'A tiny ghost floats away. Boo.', 'rare', { coins: 600 }),
+  pop('stars', 'Seeing stars', 'Knocked out, cartoon style.', 'rare', { coins: 800 }),
+  pop('rainbow', 'Rainbow pop', 'Goes out in every colour at once.', 'epic', { coins: 1200 }),
   // Arena themes: the world you play in. Only you see your arena. Coins.
   arena('sunset', 'Sunset Shore', 'Battle under a warm orange sky.', 'rare', 800),
   arena('autumn', 'Autumn Woods', 'Crunchy orange leaves on every hill.', 'rare', 800),

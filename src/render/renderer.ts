@@ -42,7 +42,7 @@ interface Particle {
   color: number;
   kind: 'flash' | 'smoke' | 'debris' | 'spark' | 'confetti' | 'ring';
   /** Bits thrown out by explosion effects and aim styles (shop cosmetics). */
-  shape?: 'heart' | 'star' | 'coin' | 'snow' | 'bit' | 'crown';
+  shape?: BitShape;
   /** Gravity per 60 fps frame. */
   grav?: number;
 }
@@ -522,18 +522,59 @@ export class GameRenderer {
   }
 
   /** End of a comedy death: pop, leave a husk. */
-  private pop(id: number, x: number, y: number, color: number, grave = 'classic'): void {
+  private pop(id: number, x: number, y: number, color: number, grave = 'classic', style = 'classic'): void {
     this.dying.delete(id);
     this.tardiViews.get(id)?.root.destroy({ children: true });
     this.tardiViews.delete(id);
-    this.spawnExplosion(x, y, 12);
-    for (let i = 0; i < 10; i++) {
-      const a = Math.random() * Math.PI * 2;
-      this.particles.push({ x, y, vx: Math.cos(a) * 2.5, vy: Math.sin(a) * 2.5 - 1.5, life: 0.9, max: 0.9, r: 2 + Math.random() * 2, color, kind: 'debris' });
-    }
-    this.floatText(tr(tk('POP!')), x, y - 20, 0xffffff);
+    this.lastPop(x, y, color, style);
     this.markers.addChild(grave === 'classic' ? makeHusk(x, y, color) : makeGrave(x, y, color, grave));
     this.onSound?.('pop');
+  }
+
+  /** How a knocked-out tardi goes: the team's last pop (a shop look, render/finales.ts POPS). */
+  private lastPop(x: number, y: number, color: number, style: string): void {
+    const burst = (n: number, speed: number, make: (vx: number, vy: number, i: number) => Particle) => {
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const v = speed * (0.5 + Math.random() * 0.7);
+        this.particles.push(make(Math.cos(a) * v, Math.sin(a) * v, i));
+      }
+    };
+    const ring = (c: number) => this.particles.push({ x, y, vx: 0, vy: 0, life: 0.4, max: 0.4, r: 22, color: c, kind: 'ring' });
+    let word = tk('POP!');
+    switch (style) {
+      case 'bubbles':
+        ring(0x9fdcff);
+        burst(16, 1.6, (vx, vy) => ({ x, y, vx, vy: vy - 1, life: 1.4 + Math.random() * 0.6, max: 2, r: 2 + Math.random() * 3, color: 0x9fdcff, kind: 'spark', shape: 'bubble', grav: -0.03 }));
+        word = tk('BLOOP!');
+        break;
+      case 'flower': {
+        ring(0xff9ec7);
+        const petals = [0xff9ec7, 0xffd84a, 0xffffff, 0xff7ac0];
+        burst(18, 2.6, (vx, vy, i) => ({ x, y, vx, vy: vy - 1.5, life: 1.3 + Math.random() * 0.5, max: 1.8, r: 2.5 + Math.random() * 1.5, color: petals[i % petals.length], kind: 'spark', shape: 'petal', grav: 0.06 }));
+        break;
+      }
+      case 'ghost':
+        for (let i = 0; i < 6; i++) this.particles.push({ x: x + (Math.random() - 0.5) * 14, y, vx: 0, vy: -0.3, life: 0.8, max: 0.8, r: 5 + Math.random() * 3, color: 0xdfe6ee, kind: 'smoke' });
+        this.particles.push({ x, y: y - 4, vx: 0.15, vy: -0.55, life: 2.4, max: 2.4, r: 11, color: 0xffffff, kind: 'spark', shape: 'ghost' });
+        word = tk('BOO!');
+        break;
+      case 'stars':
+        ring(0xffd84a);
+        burst(9, 1.8, (vx, vy) => ({ x, y: y - 6, vx, vy: vy - 0.8, life: 1.2 + Math.random() * 0.4, max: 1.6, r: 3 + Math.random() * 2, color: 0xffd84a, kind: 'spark', shape: 'star', grav: 0.02 }));
+        word = tk('KO!');
+        break;
+      case 'rainbow': {
+        this.spawnExplosion(x, y, 12);
+        const colours = [0xff5a5a, 0xffa53a, 0xffe14a, 0x5ad46a, 0x4aa8ff, 0x9b6bff];
+        burst(24, 3, (vx, vy, i) => ({ x, y, vx, vy: vy - 1.5, life: 0.9 + Math.random() * 0.4, max: 1.3, r: 2 + Math.random() * 2, color: colours[i % colours.length], kind: 'debris' }));
+        break;
+      }
+      default:
+        this.spawnExplosion(x, y, 12);
+        burst(10, 2.5, (vx, vy) => ({ x, y, vx, vy: vy - 1.5, life: 0.9, max: 0.9, r: 2 + Math.random() * 2, color, kind: 'debris' }));
+    }
+    this.floatText(tr(word), x, y - 20, 0xffffff);
   }
 
   /** Confetti in the winners' colour. */
@@ -679,7 +720,7 @@ export class GameRenderer {
       if (!v) continue;
       if (this.dying.has(t.id) && t.alive) {
         // Back again (the tutorial) before it finished curling up: pop where it lay; a fresh view comes next frame.
-        this.pop(t.id, v.root.x, v.root.y, shown(s.teams[t.team].color), s.teams[t.team].grave);
+        this.pop(t.id, v.root.x, v.root.y, shown(s.teams[t.team].color), s.teams[t.team].grave, s.teams[t.team].pop);
         continue;
       }
       if (!t.alive && !this.dying.has(t.id)) {
@@ -698,7 +739,7 @@ export class GameRenderer {
       const ghost = s.race !== null && t.id !== active?.id && s.turn.phase !== 'gameover';
       v.root.alpha = ghost ? 0.35 : 1;
       v.update(t, p.x, p.y, this.time, t.id === active?.id && s.turn.phase !== 'settle', dyingSince === undefined && !ghost);
-      if (dyingSince !== undefined && v.dying >= 1) this.pop(t.id, p.x, p.y, shown(this.state.teams[t.team].color), this.state.teams[t.team].grave);
+      if (dyingSince !== undefined && v.dying >= 1) this.pop(t.id, p.x, p.y, shown(this.state.teams[t.team].color), this.state.teams[t.team].grave, this.state.teams[t.team].pop);
     }
     this.unstackLabels();
     // Tardigrades taken out of the world (endless practice clears popped targets).
@@ -1650,7 +1691,9 @@ function barColor(style: AimStyle, f: number, t: number, i: number, time: number
 }
 
 /** A little shape thrown out by effects: a heart, a star, a coin, a snowflake or a scrap of confetti. */
-function drawBit(g: Graphics, shape: 'heart' | 'star' | 'coin' | 'snow' | 'bit' | 'crown', x: number, y: number, r: number, color: number, alpha: number, spin: number): void {
+type BitShape = 'heart' | 'star' | 'coin' | 'snow' | 'bit' | 'crown' | 'bubble' | 'petal' | 'ghost';
+
+function drawBit(g: Graphics, shape: BitShape, x: number, y: number, r: number, color: number, alpha: number, spin: number): void {
   const O = PALETTE.outline;
   if (shape === 'heart') {
     g.moveTo(x, y + r)
@@ -1672,6 +1715,21 @@ function drawBit(g: Graphics, shape: 'heart' | 'star' | 'coin' | 'snow' | 'bit' 
     g.ellipse(x, y, w, r).fill({ color, alpha }).stroke({ width: 1.2, color: O, alpha });
   } else if (shape === 'snow') {
     g.circle(x, y, r).fill({ color, alpha });
+  } else if (shape === 'bubble') {
+    g.circle(x, y, r).fill({ color, alpha: alpha * 0.25 }).stroke({ width: 1.2, color, alpha });
+    g.circle(x - r * 0.35, y - r * 0.35, r * 0.25).fill({ color: 0xffffff, alpha });
+  } else if (shape === 'petal') {
+    // A petal tumbling: it narrows and widens as it turns.
+    g.ellipse(x, y, r * Math.max(0.3, Math.abs(Math.cos(spin * 3))), r * 0.55).fill({ color, alpha }).stroke({ width: 0.8, color: O, alpha: alpha * 0.6 });
+  } else if (shape === 'ghost') {
+    // A little ghost, wobbling as it floats up.
+    const w = Math.sin(spin * 5) * r * 0.12;
+    g.moveTo(x - r, y + r).lineTo(x - r, y - r * 0.2).arc(x, y - r * 0.2, r, Math.PI, 0).lineTo(x + r, y + r)
+      .lineTo(x + r * 0.5, y + r * 0.7 + w).lineTo(x, y + r + w).lineTo(x - r * 0.5, y + r * 0.7 - w).closePath()
+      .fill({ color: 0xffffff, alpha: alpha * 0.92 }).stroke({ width: 1.3, color: O, alpha });
+    g.circle(x - r * 0.35, y - r * 0.25, r * 0.16).fill({ color: O, alpha });
+    g.circle(x + r * 0.35, y - r * 0.25, r * 0.16).fill({ color: O, alpha });
+    g.ellipse(x, y + r * 0.2, r * 0.18, r * 0.24).fill({ color: O, alpha });
   } else if (shape === 'crown') {
     g.poly(crownShape(x, y, r * 0.8)).fill({ color, alpha }).stroke({ width: 1, color: O, alpha: alpha * 0.8 });
   } else {

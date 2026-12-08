@@ -355,9 +355,18 @@ export function wearOops(oops: string | undefined): string {
   return oops && canUse('oops', oops, ownedItems()) ? oops : 'classic';
 }
 
+/** Likewise for victory confetti and last pops. */
+export function wearParty(party: string | undefined): string {
+  return party && canUse('party', party, ownedItems()) ? party : 'classic';
+}
+
+export function wearPop(pop: string | undefined): string {
+  return pop && canUse('pop', pop, ownedItems()) ? pop : 'classic';
+}
+
 /** A saved team's looks as worn in a match: anything this device hasn't unlocked swapped for the free one. */
-export function wornLooks(p: { hat: string; skin: string; aim: string; fx: string; dance: string; grave: string; emblem: string; face?: string; oops?: string }) {
-  return { hat: wearHat(p.hat), skin: wearSkin(p.skin), aim: wearAim(p.aim), fx: wearFx(p.fx), dance: wearDance(p.dance), grave: wearGrave(p.grave), emblem: p.emblem, face: wearFace(p.face), oops: wearOops(p.oops) };
+export function wornLooks(p: { hat: string; skin: string; aim: string; fx: string; dance: string; grave: string; emblem: string; face?: string; oops?: string; party?: string; pop?: string }) {
+  return { hat: wearHat(p.hat), skin: wearSkin(p.skin), aim: wearAim(p.aim), fx: wearFx(p.fx), dance: wearDance(p.dance), grave: wearGrave(p.grave), emblem: p.emblem, face: wearFace(p.face), oops: wearOops(p.oops), party: wearParty(p.party), pop: wearPop(p.pop) };
 }
 
 /** Season weapons the signed-in player has unlocked (switched on in the matches they start). */

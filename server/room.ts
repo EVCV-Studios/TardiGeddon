@@ -127,6 +127,8 @@ export function cleanTeam(t: unknown, slot: number): LobbyTeam {
     emblem: isEmblem(v.emblem) ? v.emblem : defaultEmblem(slot),
     face: typeof v.face === 'string' && /^[a-z]{1,16}$/.test(v.face) ? v.face : 'classic',
     oops: typeof v.oops === 'string' && /^[a-z]{1,16}$/.test(v.oops) ? v.oops : 'classic',
+    party: typeof v.party === 'string' && /^[a-z]{1,16}$/.test(v.party) ? v.party : 'classic',
+    pop: typeof v.pop === 'string' && /^[a-z]{1,16}$/.test(v.pop) ? v.pop : 'classic',
     names,
     charge: CHARGE_STYLES.find((c) => c === v.charge) ?? 'normal',
   };
@@ -138,7 +140,7 @@ export function cleanTeam(t: unknown, slot: number): LobbyTeam {
  */
 export function wearableTeam<T>(t: T, owned: readonly string[]): T {
   if (!t || typeof t !== 'object') return t;
-  const { hat, skin, aim, fx, dance, grave, face, oops } = t as { hat?: unknown; skin?: unknown; aim?: unknown; fx?: unknown; dance?: unknown; grave?: unknown; face?: unknown; oops?: unknown };
+  const { hat, skin, aim, fx, dance, grave, face, oops, party, pop } = t as { hat?: unknown; skin?: unknown; aim?: unknown; fx?: unknown; dance?: unknown; grave?: unknown; face?: unknown; oops?: unknown; party?: unknown; pop?: unknown };
   let out = t;
   if (typeof hat === 'string' && !canUse('hat', hat, owned)) out = { ...out, hat: 'beanie' };
   if (typeof skin === 'string' && !canUse('skin', skin, owned)) out = { ...out, skin: 'classic' };
@@ -148,6 +150,8 @@ export function wearableTeam<T>(t: T, owned: readonly string[]): T {
   if (typeof grave === 'string' && !canUse('grave', grave, owned)) out = { ...out, grave: 'classic' };
   if (typeof face === 'string' && !canUse('face', face, owned)) out = { ...out, face: 'classic' };
   if (typeof oops === 'string' && !canUse('oops', oops, owned)) out = { ...out, oops: 'classic' };
+  if (typeof party === 'string' && !canUse('party', party, owned)) out = { ...out, party: 'classic' };
+  if (typeof pop === 'string' && !canUse('pop', pop, owned)) out = { ...out, pop: 'classic' };
   return out;
 }
 
@@ -491,7 +495,7 @@ export class Room {
     this.scheme = { ...cleanScheme(rawScheme), unlocked: unlocked.filter((id) => isWeaponId(id) && WEAPONS[id].locked) };
     // The host picks the world everyone sees: a free one, or one they own.
     if (this.scheme.arena && !canUse('arena', this.scheme.arena, owned)) delete this.scheme.arena;
-    this.teams = this.slots.map((s) => ({ name: s.team.name, color: s.team.color, hat: s.team.hat, skin: s.team.skin, aim: s.team.aim, fx: s.team.fx, dance: s.team.dance, grave: s.team.grave, emblem: s.team.emblem, face: s.team.face, oops: s.team.oops, names: s.team.names, cpu: s.cpu, charge: s.cpu ? 'normal' : s.team.charge }));
+    this.teams = this.slots.map((s) => ({ name: s.team.name, color: s.team.color, hat: s.team.hat, skin: s.team.skin, aim: s.team.aim, fx: s.team.fx, dance: s.team.dance, grave: s.team.grave, emblem: s.team.emblem, face: s.team.face, oops: s.team.oops, party: s.team.party, pop: s.team.pop, names: s.team.names, cpu: s.cpu, charge: s.cpu ? 'normal' : s.team.charge }));
     const seed = (this.random() * 1e9) | 0;
     try {
       this.state = createWorld({ seed, teams: this.teams, scheme: { ...DEFAULT_SCHEME, ...this.scheme } });

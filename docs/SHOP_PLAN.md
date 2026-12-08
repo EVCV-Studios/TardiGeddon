@@ -42,13 +42,12 @@ team data, `isLookId`-style checks on the server for untrusted input).
    Cool shades. More later.
 2. **Own-goal poses** (`oops`) — built (9 Dec 2026). Free: Can't look.
    Coins: Facepalm, White flag, Hide under a leaf, Wasn't me.
-3. **Victory confetti** (`party`): what rains over the screen when the team
-   wins (now full screen with a close-up on the dance, so it's worth buying).
-   Free: confetti. Slime: bubbles. Coins: moss leaves, stars, fireworks,
-   rainbow ribbons, tiny tardis.
-4. **Last pop** (`pop`): how a tardi goes when it's knocked out, beside the
-   grave. Free: the puff. Coins: a flower, a bubble burst, a little ghost,
-   a cartoon "X_X" with stars.
+3. **Victory confetti** (`party`) — built (9 Dec 2026; `Hud.celebrate`).
+   Free: Confetti. Slime: Bubbles. Coins: Moss leaves, Shooting stars, Hearts,
+   Rainbow ribbons, Tiny tardis (the team's own tardi, raining down).
+4. **Last pop** (`pop`) — built (9 Dec 2026; `lastPop` in the renderer).
+   Free: Puff. Slime: Bubble burst. Coins: Flower burst, Little ghost,
+   Seeing stars, Rainbow pop.
 5. **Parachutes** (`chute`): leaf (free), umbrella, balloon bunch, jellyfish,
    paper plane. Same fall speed for all.
 6. **Rope** (`rope`): plain (free), spider silk, liquorice, vine, rainbow.

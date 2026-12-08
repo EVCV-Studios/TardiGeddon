@@ -5,9 +5,10 @@ import { fireSwitches } from './fireSwitches';
 import { saveControls } from '../account/session';
 import type { TeamTally } from '../stats/tally';
 import { MEDALS, MEDAL_IDS, type Medal, type MedalId } from '../stats/medals';
-import { oopsSvg } from './mascot';
+import { mascotSvg, oopsSvg } from './mascot';
 import { SERIES_WINS, champion } from '../stats/series';
 import { progressBlock, type LevelShown } from './levels';
+import { PARTIES } from '../render/finales';
 import { emblemSvg } from '../render/emblems';
 import { hiddenTeamsKey, teamLabel } from '../net/blocked';
 import { BTN_DOWN, BTN_FIRE, BTN_LEFT, BTN_RIGHT, BTN_UP, PRESS_JUMP, TICK_RATE, type WorldState } from '../sim/types';
@@ -533,20 +534,63 @@ export class Hud {
    */
   celebrate(team: WorldState['teams'][number]): void {
     this.root.querySelector('.confetti-rain')?.remove();
-    const rain = el('div', 'confetti-rain');
+    // The team's victory confetti (a shop look, render/finales.ts PARTIES).
+    const style = PARTIES.some((p) => p.id === team.party) ? team.party : 'classic';
+    const rain = el('div', `confetti-rain party-${style}`);
     rain.setAttribute('aria-hidden', 'true');
-    const colors = [hex(shown(team.color)), '#ffd84a', '#ffffff', '#ff7ac0', '#7cc4ff'];
-    const n = VIEW.calm ? 40 : 110;
+    const teamColour = hex(shown(team.color));
+    const colours: Record<string, string[]> = {
+      classic: [teamColour, '#ffd84a', '#ffffff', '#ff7ac0', '#7cc4ff'],
+      bubbles: ['#bfe8ff', '#e6f6ff', '#9fdcff'],
+      leaves: ['#5fbf3f', '#3e9a2c', '#8fd65a', '#2e7a22'],
+      stars: ['#ffd84a', '#fff3a0', '#ffffff', '#ffb52e'],
+      hearts: ['#ff5a7a', '#ff8fb0', teamColour, '#ffffff'],
+      ribbons: ['#ff5a5a', '#ffa53a', '#ffe14a', '#5ad46a', '#4aa8ff', '#9b6bff'],
+      tardis: [teamColour],
+    };
+    const pick = colours[style] ?? colours.classic;
+    const few = style === 'tardis' ? 0.35 : style === 'ribbons' ? 0.5 : 1;
+    const n = Math.round((VIEW.calm ? 40 : 110) * few);
+    const tardi = style === 'tardis' ? mascotSvg(shown(team.color), team.hat, team.skin, team.face ?? 'classic') : '';
     for (let i = 0; i < n; i++) {
       const bit = el('i');
       const second = i % 2 === 1;
+      const colour = pick[i % pick.length];
       bit.style.left = `${Math.random() * 100}%`;
-      bit.style.background = colors[i % colors.length];
-      bit.style.width = `${6 + Math.random() * 5}px`;
-      bit.style.height = `${9 + Math.random() * 7}px`;
-      if (i % 5 === 0) bit.style.borderRadius = '50%';
+      let w = 6 + Math.random() * 5;
+      let h = 9 + Math.random() * 7;
+      let spin = 540 + Math.random() * 720;
+      if (style === 'bubbles') {
+        w = h = 10 + Math.random() * 18;
+        bit.style.borderColor = colour;
+      } else if (style === 'leaves' || style === 'stars') {
+        w = h = 12 + Math.random() * 8;
+        bit.style.background = colour;
+        spin = 180 + Math.random() * 360;
+      } else if (style === 'hearts') {
+        w = h = 14 + Math.random() * 10;
+        bit.style.color = colour;
+        bit.style.fontSize = `${w}px`;
+        bit.textContent = '♥';
+        spin = 60 + Math.random() * 120;
+      } else if (style === 'ribbons') {
+        w = 4 + Math.random() * 2;
+        h = 28 + Math.random() * 26;
+        bit.style.background = colour;
+        spin = 360 + Math.random() * 360;
+      } else if (style === 'tardis') {
+        w = 34 + Math.random() * 14;
+        h = w * 0.75;
+        bit.innerHTML = tardi;
+        spin = 40 + Math.random() * 80;
+      } else {
+        bit.style.background = colour;
+        if (i % 5 === 0) bit.style.borderRadius = '50%';
+      }
+      bit.style.width = `${w}px`;
+      bit.style.height = `${h}px`;
       bit.style.setProperty('--drift', `${(Math.random() - 0.5) * 120}px`);
-      bit.style.setProperty('--spin', `${(Math.random() < 0.5 ? -1 : 1) * (540 + Math.random() * 720)}deg`);
+      bit.style.setProperty('--spin', `${(Math.random() < 0.5 ? -1 : 1) * spin}deg`);
       bit.style.animationDuration = `${3 + Math.random() * 2.5}s`;
       bit.style.animationDelay = `${(second ? 1.8 : 0) + Math.random() * 1.6}s`;
       rain.append(bit);

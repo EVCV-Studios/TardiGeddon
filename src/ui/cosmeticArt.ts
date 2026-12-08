@@ -8,6 +8,7 @@ import { hex } from '../render/palette';
 import { musicTrack } from '../audio/music';
 import { soundPack } from '../audio/sfx';
 import { mascotSvg } from './mascot';
+import { t } from '../i18n/i18n';
 
 const INK = '#2b1b24';
 let uid = 0;
@@ -244,4 +245,57 @@ export function graveSvg(id: string, teamColor = 0xe04848): string {
     founder: `<path d="M0 -8 V-20" stroke="#3a8a28" stroke-width="2.5"/><ellipse cx="-5" cy="-20" rx="5" ry="3" fill="#5aa83a" stroke="${INK}" stroke-width="1.5"/><ellipse cx="5" cy="-23" rx="5" ry="3" fill="#5aa83a" stroke="${INK}" stroke-width="1.5"/><rect x="-14" y="-8" width="28" height="28" rx="4" fill="#ffd84a" stroke="${INK}" stroke-width="2.5"/><text x="0" y="5" font-size="7" font-weight="900" text-anchor="middle" fill="${INK}">FOUNDER</text><rect x="-8" y="12" width="16" height="4" rx="2" fill="${c}"/>`,
   };
   return `<svg viewBox="-40 -30 80 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${ground}<g stroke-linejoin="round">${art[id] ?? art.classic}</g></svg>`;
+}
+
+/** Spots for falling bits in the pictures below (fixed, so a picture never changes). */
+const SPOTS: [number, number, number][] = [
+  [-32, -22, 20], [-18, -12, -35], [-4, -24, 50], [12, -16, -15], [28, -24, 30],
+  [-26, 2, 70], [-8, 0, -60], [24, -2, 10], [34, 8, -40], [-36, 12, 25], [6, -4, 80],
+];
+
+/** Victory confetti (render/finales.ts PARTIES): your tardi cheering under it. */
+export function partySvg(id: string, teamColor = 0xe04848, hat = 'beanie', skin = 'classic', face = 'classic'): string {
+  const c = hex(teamColor);
+  const bit = (x: number, y: number, turn: number, i: number): string => {
+    switch (id) {
+      case 'bubbles':
+        return `<circle cx="${x}" cy="${y + 6}" r="${3 + (i % 3)}" fill="#e6f6ff" fill-opacity=".5" stroke="#7cc4ff" stroke-width="1.4"/><circle cx="${x - 1}" cy="${y + 5}" r="1" fill="#fff"/>`;
+      case 'leaves':
+        return `<path d="M${x - 4} ${y} Q${x} ${y - 6} ${x + 4} ${y} Q${x} ${y + 6} ${x - 4} ${y} Z" fill="${['#5fbf3f', '#3e9a2c', '#8fd65a'][i % 3]}" stroke="${INK}" stroke-width="1" transform="rotate(${turn} ${x} ${y})"/>`;
+      case 'stars':
+        return star(x, y, 3.6, ['#ffd84a', '#fff3a0', '#ffb52e'][i % 3], turn / 60);
+      case 'hearts':
+        return heart(x, y, 3.2, ['#ff5a7a', '#ff8fb0', c][i % 3]);
+      case 'ribbons':
+        return `<path d="M${x} ${y - 7} q4 3 0 7 q-4 3 0 7" fill="none" stroke="${hex(RAINBOW[i % RAINBOW.length])}" stroke-width="2.4" stroke-linecap="round"/>`;
+      case 'tardis':
+        return i % 2 ? '' : mascotSvg(teamColor, hat, skin, face).replace('<svg ', `<svg x="${x - 8}" y="${y - 6}" width="16" height="12" `);
+      default:
+        return `<rect x="${x - 1.6}" y="${y - 2.6}" width="3.2" height="5.2" fill="${[c, '#ffd84a', '#7cc4ff', '#ff7ac0'][i % 4]}" transform="rotate(${turn} ${x} ${y})"/>`;
+    }
+  };
+  return `<svg viewBox="-40 -30 80 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`
+    + `<g transform="translate(0 14)">${mascotSvg(teamColor, hat, skin, face).replace('<svg ', '<svg x="-18" y="-16" width="36" height="27" ')}</g>`
+    + SPOTS.map(([x, y, turn], i) => bit(x, y, turn, i)).join('')
+    + `</svg>`;
+}
+
+/** A last pop (render/finales.ts POPS): the burst a knocked-out tardi goes in, with its word. */
+export function popSvg(id: string, teamColor = 0xe04848): string {
+  const c = hex(teamColor);
+  const around = (n: number, r: number, f: (x: number, y: number, i: number) => string) =>
+    Array.from({ length: n }, (_, i) => {
+      const a = (i / n) * Math.PI * 2 + 0.3;
+      return f(Math.cos(a) * r, Math.sin(a) * r * 0.8 + 4, i);
+    }).join('');
+  const word = (w: string) => `<text x="0" y="-16" font-size="12" font-weight="900" text-anchor="middle" fill="#fff" stroke="${INK}" stroke-width="3" paint-order="stroke">${w}</text>`;
+  const art: Record<string, string> = {
+    classic: `<circle cx="0" cy="4" r="11" fill="#ffb13b" opacity=".85"/><circle cx="0" cy="4" r="6" fill="#fff3c4"/>` + around(8, 20, (x, y) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${c}" stroke="${INK}" stroke-width="1"/>`) + word(t('POP!')),
+    bubbles: around(9, 18, (x, y, i) => `<circle cx="${x}" cy="${y - 4}" r="${3 + (i % 3)}" fill="#e6f6ff" fill-opacity=".5" stroke="#7cc4ff" stroke-width="1.6"/>`) + `<circle cx="0" cy="4" r="8" fill="#e6f6ff" fill-opacity=".5" stroke="#7cc4ff" stroke-width="2"/>` + word(t('BLOOP!')),
+    flower: around(10, 18, (x, y, i) => `<ellipse cx="${x}" cy="${y}" rx="4" ry="2.4" fill="${['#ff9ec7', '#ffd84a', '#ffffff', '#ff7ac0'][i % 4]}" stroke="${INK}" stroke-width="1" transform="rotate(${i * 36} ${x} ${y})"/>`) + `<circle cx="0" cy="4" r="4" fill="#ffd84a" stroke="${INK}" stroke-width="1.2"/>` + word(t('POP!')),
+    ghost: `<path d="M-10 18 V2 Q-10 -10 0 -10 Q10 -10 10 2 V18 l-3.4 -3.4 l-3.3 3.4 l-3.3 -3.4 l-3.3 3.4 l-3.3 -3.4 Z" fill="#f4f6fb" stroke="${INK}" stroke-width="2"/><circle cx="-3.5" cy="1" r="1.8" fill="${INK}"/><circle cx="3.5" cy="1" r="1.8" fill="${INK}"/><ellipse cx="0" cy="7" rx="1.8" ry="2.4" fill="${INK}"/>` + word(t('BOO!')),
+    stars: around(6, 18, (x, y, i) => star(x, y - 2, 4.4, i % 2 ? '#fff3a0' : '#ffd84a', i)) + word(t('KO!')),
+    rainbow: `<circle cx="0" cy="4" r="9" fill="#fff3c4"/>` + around(12, 20, (x, y, i) => `<circle cx="${x}" cy="${y}" r="2.8" fill="${hex(RAINBOW[i % RAINBOW.length])}" stroke="${INK}" stroke-width="1"/>`) + word(t('POP!')),
+  };
+  return `<svg viewBox="-40 -30 80 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${art[id] ?? art.classic}</svg>`;
 }

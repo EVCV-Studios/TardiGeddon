@@ -274,6 +274,9 @@ export interface Team {
   /** Face (its own reactions) and own-goal pose (render/faces.ts; cosmetic only). */
   face: string;
   oops: string;
+  /** Victory confetti and last pop (render/finales.ts; cosmetic only). */
+  party: string;
+  pop: string;
   /**
    * How Fire charges a throw for this team's players (Settings → Controls):
    * at half speed ('slow'), and/or going back down from full power instead of
