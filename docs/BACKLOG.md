@@ -66,6 +66,11 @@ Agreed 8 Dec 2026 and built (News `2026-12-09-map-rotation`):
   every listed egg can still be triggered, so a later change can't silently
   remove one, and a new one is a small addition.
 
+Done 8 Dec 2026: all seven eggs listed and checked (`docs/EASTER_EGGS.md`);
+only the tornado is mentioned on social media. Triggers moved into
+`src/eggRules.ts`, one test per egg in `tests/eggs.test.ts`, shipped ids kept
+by `KEEP`.
+
 ## 5. Seasons, holidays and events that switch themselves
 
 The owner wants seasonal looks, holidays and special events to turn on and off

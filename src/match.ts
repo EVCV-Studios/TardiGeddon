@@ -3,6 +3,7 @@
 // imports it when the first match starts), so the menu doesn't wait for
 // the game's renderer to download.
 
+import { eggForEvent, eggForNames } from './eggRules';
 import { shown } from './render/palette';
 import { account, myUnlockedWeapons, ownedItems, wearHud, refreshAccount, reportCpuMatch, wearArena, wearMusic, wearSounds, wornLooks } from './account/session';
 import { MatchTally } from './stats/tally';
@@ -277,7 +278,8 @@ export class Match {
     // Easter eggs found in a match get a banner.
     onEggFound((text) => this.hud.showBanner(text, 0xffd84a, 3));
     // Named after the tardigrade that went to space?
-    if (this.state.tardis.some((x) => !this.state.teams[x.team].cpu && /^milnesium$/i.test(x.name.trim()))) findEgg('milnesium');
+    const named = eggForNames(this.state.tardis.filter((x) => !this.state.teams[x.team].cpu).map((x) => x.name));
+    if (named) findEgg(named);
     this.announceMap();
     app.ticker.add(this.tickerFn);
     if (touchMode) for (const ev of CALM_EVENTS) window.addEventListener(ev, this.poke, { capture: true, passive: true });
@@ -740,6 +742,9 @@ export class Match {
     let hurt = false; // one voice per batch of damage
     for (const e of events) {
       this.captions.say(captionFor(e));
+      // A tardigrade swimming for it, or the tornado (src/eggRules.ts).
+      const egg = eggForEvent(e);
+      if (egg) findEgg(egg);
       switch (e.t) {
         case 'explosion': sfx.explosion(e.r); break;
         case 'fire':
@@ -766,7 +771,6 @@ export class Match {
           break;
         case 'waterRise': sfx.splash(); break;
         case 'tornado':
-          findEgg('tornado');
           sfx.suddenDeath();
           this.hud.showBanner(t('🌪️ TORNADO!'), 0xffffff, 2.5);
           break;
@@ -781,10 +785,7 @@ export class Match {
         case 'drown': sfx.gargle(); break;
         case 'swim':
           if (e.out) sfx.jump();
-          else {
-            findEgg('swimmer');
-            sfx.splash();
-          }
+          else sfx.splash();
           break;
         case 'finish': {
           sfx.collect();
