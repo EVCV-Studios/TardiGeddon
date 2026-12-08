@@ -9,7 +9,7 @@ import { CPU_SKILLS } from '../ai/skills';
 import { TIERS } from '../stats/rank';
 import { ARENAS } from '../render/arenas';
 import { AIM_STYLES, FX_STYLES } from '../render/cosmetics';
-import { DANCES, GRAVES } from '../render/finales';
+import { DANCES, GRAVES, PARTIES, POPS } from '../render/finales';
 import { FACES, OOPS_POSES } from '../render/faces';
 import { HATS } from '../render/hats';
 import { SEASONS } from '../render/seasons';
@@ -33,6 +33,8 @@ export function DATA_KEYS(): string[] {
     ...GRAVES,
     ...FACES,
     ...OOPS_POSES,
+    ...PARTIES,
+    ...POPS,
     ...HATS,
     ...SEASONS,
     ...SKINS,

@@ -8,8 +8,8 @@ import { HATS } from '../render/hats';
 import { canUse, itemFor, promoItem } from '../shop/catalog';
 import { SKINS } from '../render/skins';
 import { AIM_STYLES, FX_STYLES } from '../render/cosmetics';
-import { aimSvg, danceSvg, fxSvg, graveSvg } from './cosmeticArt';
-import { DANCES, GRAVES } from '../render/finales';
+import { aimSvg, danceSvg, fxSvg, graveSvg, partySvg, popSvg } from './cosmeticArt';
+import { DANCES, GRAVES, PARTIES, POPS } from '../render/finales';
 import { FACES, OOPS_POSES } from '../render/faces';
 import { renderEmblemBuilder } from './emblemBuilder';
 import { priceLabel } from './shop';
@@ -47,6 +47,8 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
   if (!canUse('grave', draft.grave, ownedItems())) draft.grave = 'classic';
   if (!canUse('face', draft.face, ownedItems())) draft.face = 'classic';
   if (!canUse('oops', draft.oops, ownedItems())) draft.oops = 'classic';
+  if (!canUse('party', draft.party, ownedItems())) draft.party = 'classic';
+  if (!canUse('pop', draft.pop, ownedItems())) draft.pop = 'classic';
 
   const overlay = el('div', 'editor-overlay');
   const box = el('div', 'editor');
@@ -70,6 +72,8 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
   const graves = el('div', 'editor-hats');
   const faces = el('div', 'editor-hats');
   const oopses = el('div', 'editor-hats');
+  const parties = el('div', 'editor-hats');
+  const pops = el('div', 'editor-hats');
   const emblem = el('div', 'emblem-builder');
   const hatHint = el('p', 'account-note');
   const names = el('div', 'editor-tardis');
@@ -103,7 +107,7 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
     const owned = ownedItems();
     // Shop items are only advertised when accounts are on.
     const shopOn = account().me !== null;
-    const pick = (box: HTMLElement, kind: 'hat' | 'skin' | 'aim' | 'fx' | 'dance' | 'grave' | 'face' | 'oops', list: { id: string; name: string }[], current: string, set: (id: string) => void) => {
+    const pick = (box: HTMLElement, kind: 'hat' | 'skin' | 'aim' | 'fx' | 'dance' | 'grave' | 'face' | 'oops' | 'party' | 'pop', list: { id: string; name: string }[], current: string, set: (id: string) => void) => {
       box.innerHTML = '';
       for (const it of list) {
         const locked = !canUse(kind, it.id, owned);
@@ -119,6 +123,10 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
                 ? mascotSvg(draft.color, draft.hat, draft.skin, it.id)
               : kind === 'oops'
                 ? oopsSvg(draft.color, draft.hat, draft.skin, it.id)
+              : kind === 'party'
+                ? partySvg(it.id, draft.color, draft.hat, draft.skin, draft.face)
+              : kind === 'pop'
+                ? popSvg(it.id, draft.color)
               : kind === 'dance'
                 ? danceSvg(it.id, draft.color, draft.hat, draft.skin)
               : kind === 'grave'
@@ -149,6 +157,8 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
     pick(graves, 'grave', GRAVES, draft.grave, (id) => (draft.grave = id));
     pick(faces, 'face', FACES, draft.face, (id) => (draft.face = id));
     pick(oopses, 'oops', OOPS_POSES, draft.oops, (id) => (draft.oops = id));
+    pick(parties, 'party', PARTIES, draft.party, (id) => (draft.party = id));
+    pick(pops, 'pop', POPS, draft.pop, (id) => (draft.pop = id));
     renderEmblemBuilder(emblem, draft.emblem, (e) => {
       draft.emblem = e;
       refresh();
@@ -201,6 +211,8 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
       emblem: draft.emblem,
       face: draft.face,
       oops: draft.oops,
+      party: draft.party,
+      pop: draft.pop,
       names: draft.names.map((n) => cleanName(n, TARDI_NAME_MAX)),
     });
     close();
@@ -233,6 +245,10 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
     effects,
     el('h3', '', t('Victory dance')),
     dances,
+    el('h3', '', t('Victory confetti')),
+    parties,
+    el('h3', '', t('Last pop')),
+    pops,
     el('h3', '', t('Gravestone')),
     graves,
     el('h3', '', t('Own goal')),

@@ -4,7 +4,7 @@ import { HATS } from '../src/render/hats';
 import { SKINS } from '../src/render/skins';
 import { AIM_STYLES, FX_STYLES, aimStyle, fxStyle, rainbowAt } from '../src/render/cosmetics';
 import { ARENAS, arenaTheme } from '../src/render/arenas';
-import { DANCES, GRAVES } from '../src/render/finales';
+import { DANCES, GRAVES, PARTIES, POPS } from '../src/render/finales';
 import { FACES, OOPS_POSES } from '../src/render/faces';
 import { SEASONS, currentSeason, seasonArenaOpen, seasonEnds } from '../src/render/seasons';
 import { defaultEmblem, emblemSvg, isEmblem, parseEmblem, randomEmblem } from '../src/render/emblems';
@@ -28,6 +28,9 @@ describe('shop catalogue', () => {
       // Classic and Sleepy faces and the first own-goal pose are free.
       face: FACES.map((f) => f.id).filter((id) => id !== 'classic' && id !== 'sleepy'),
       oops: OOPS_POSES.map((p) => p.id).filter((id) => id !== 'classic'),
+      // Plain confetti and the puff are free.
+      party: PARTIES.map((p) => p.id).filter((id) => id !== 'classic'),
+      pop: POPS.map((p) => p.id).filter((id) => id !== 'classic'),
       arena: ARENAS.map((a) => a.id),
       // The menu theme and the standard tracks are free.
       music: TRACKS.map((t) => t.id).filter((id) => id !== 'menu' && id !== 'classic'),
