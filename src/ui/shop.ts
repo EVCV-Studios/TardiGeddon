@@ -15,7 +15,7 @@ import { giftName, giftsTab, newGiftsState, openGiftDialog, type GiftsState } fr
 import { loadProfiles, saveProfiles, updateProfile } from './teams';
 import { legalLink, withNodes } from './account';
 import { WEAPONS } from '../sim/weapons';
-import { BUNDLES, COIN_PACKS, SHOP_ITEMS, SUPPORTER_PACKS, SUPPORTER_SALE, giftable, bundlePrice, bundleValue, shopItem, promoItem, coinValue, formatNumber, formatPrice, packTotal, pencePerCoin, type Bundle, type CoinPack, type ShopItem, type SupporterPack } from '../shop/catalog';
+import { BUNDLES, COIN_PACKS, SHOP_ITEMS, SUPPORTER_PACKS, SUPPORTER_SALE, canBuy, giftable, bundlePrice, bundleValue, shopItem, promoItem, coinValue, formatNumber, formatPrice, packTotal, pencePerCoin, type Bundle, type CoinPack, type ShopItem, type SupporterPack } from '../shop/catalog';
 import { isNativeApp } from '../native';
 import { appStoreName, storePrices } from '../shop/storeBilling';
 import { ageSignal, coinRules, onAgeSignalStale, type AgeSignal } from '../shop/ageSignals';
@@ -284,6 +284,20 @@ function stage(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
     action.append(el('span', 'shop-price', priceLabel(item)), b);
     return box;
   }
+  if (!canBuy(item, me.owned)) {
+    // A gold version: an upgrade for someone who has the plain one.
+    const base = shopItem(item.requires ?? '');
+    action.append(el('span', 'shop-short', t('{price} · get the {name} first', { price: priceLabel(item), name: base ? t(base.name) : '' })));
+    if (base) {
+      const go = el('button', 'hud-btn', t('Show me'));
+      go.onclick = () => {
+        state.preview = base;
+        ctx.rerender();
+      };
+      action.append(go);
+    }
+    return box;
+  }
   if (!affordable(item, me)) {
     if (item.coins !== undefined) {
       action.append(el('span', 'shop-short', t('{price} · you need {n} more coins', { price: priceLabel(item), n: formatNumber(item.coins - me.wallet.coins) })));
@@ -368,13 +382,15 @@ function giftButton(me: MeResponse, ctx: HubContext, state: ShopState, id: strin
 
 function bundleArt(b: Bundle): string {
   const team = loadProfiles()[0];
-  const ref = (kind: string, fallback: string) => b.items.map(shopItem).find((i) => i?.kind === kind)?.ref ?? fallback;
-  const aim = b.items.map(shopItem).find((i) => i?.kind === 'aim');
-  const fx = b.items.map(shopItem).find((i) => i?.kind === 'fx');
-  const arena = b.items.map(shopItem).find((i) => i?.kind === 'arena');
-  return `<span class="bundle-art">${arena ? `<span class="bundle-arena">${arenaSvg(arena.ref)}</span>` : ''}<span class="bundle-main">${mascotSvg(team.color, ref('hat', wearHat(team.hat)), ref('skin', wearSkin(team.skin)))}</span>${
-    aim ? `<span class="bundle-chip">${aimSvg(aim.ref, team.color)}</span>` : ''
-  }${fx ? `<span class="bundle-chip">${fxSvg(fx.ref)}</span>` : ''}</span>`;
+  const items = b.items.map(shopItem).filter((i): i is ShopItem => !!i);
+  const ref = (kind: string, fallback: string) => items.find((i) => i.kind === kind)?.ref ?? fallback;
+  const arena = items.find((i) => i.kind === 'arena');
+  // Up to two more of the set's looks beside the tardi (aim and blast first, as before).
+  const order = ['aim', 'fx', 'dance', 'party', 'trail', 'tag', 'splash', 'grave', 'pop', 'chute', 'rope', 'oops'];
+  const chips = items.filter((i) => order.includes(i.kind)).sort((x, y) => order.indexOf(x.kind) - order.indexOf(y.kind)).slice(0, 2);
+  return `<span class="bundle-art">${arena ? `<span class="bundle-arena">${arenaSvg(arena.ref)}</span>` : ''}<span class="bundle-main">${mascotSvg(team.color, ref('hat', wearHat(team.hat)), ref('skin', wearSkin(team.skin)), ref('face', wearFace(team.face)))}</span>${chips
+    .map((i) => `<span class="bundle-chip">${itemArt(i)}</span>`)
+    .join('')}</span>`;
 }
 
 function bundleGrid(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {

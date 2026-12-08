@@ -85,7 +85,13 @@ animated hat, a shimmering skin, a dance with an extra move). They are
 separate ids (`hat:crown-gold`), so the server's ownership check stays the
 same; the shop shows them under the plain one.
 
-**Team sets** bundle a hat, skin, face, dance and confetti at about 20% off
+Built (9 Dec 2026) for hats: `GOLD_HATS` in render/hats.ts (ten hats, ids
+`gold<hat>`, cast in gold with sparkles, twinkling in matches), sold with
+`ShopItem.requires`; the server refuses them until the plain hat is owned,
+and they can't be gifted. Other kinds can follow the same pattern.
+
+**Team sets** (built 9 Dec 2026: Party Animal, Haunted, Too Cool, Back to
+Nature, Champion; `bundle:*set` in the catalog) bundle a hat, skin, face, dance and confetti at about 20% off
 the parts. They are normal coin items, on sale all year.
 
 ## Building it

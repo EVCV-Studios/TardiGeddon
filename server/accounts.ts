@@ -971,6 +971,7 @@ export async function createAccounts(
     if (!item) return json(res, 400, { error: tk('No such item.') });
     const r = await unlockItem(db, user.id, item.id);
     if (r === 'owned') return json(res, 409, { error: tk('You already have that.') });
+    if (r === 'needs') return json(res, 409, { error: tk('Get the plain one first: the gold version is an upgrade.') });
     if (r === 'poor') return json(res, 402, { error: item.coins !== undefined ? tk('Not enough coins.') : tk('Not enough Slime yet: keep playing!') });
     json(res, 200, { ok: true });
   }

@@ -313,6 +313,18 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     expect((await post('/api/shop/unlock', { item: 'hat:party' }, cookie)).status).toBe(402);
   });
 
+  it('sells a gold hat only to someone who owns the plain one, and never as a gift', async () => {
+    const { cookie, id } = await signUp('gold@example.com');
+    expect(await sendWebhook('checkout.session.completed', paid('cs_gold1', id, 'coins:1000'))).toBe(200);
+    expect((await post('/api/shop/unlock', { item: 'hat:goldwizard' }, cookie)).status).toBe(409); // no wizard hat yet
+    expect((await me(cookie)).wallet.coins).toBe(1150); // nothing taken
+    expect((await post('/api/shop/unlock', { item: 'hat:wizard' }, cookie)).status).toBe(200);
+    expect((await post('/api/shop/unlock', { item: 'hat:goldwizard' }, cookie)).status).toBe(200);
+    const m = await me(cookie);
+    expect(m.wallet.coins).toBe(1150 - 200 - 600);
+    expect([...m.owned].sort()).toEqual(['hat:goldwizard', 'hat:wizard']);
+  });
+
   it('sells bundles at their discount, charging only for the looks you are missing, all at once', async () => {
     const { cookie, id } = await signUp('bundles@example.com');
     // Not enough coins: nothing changes.

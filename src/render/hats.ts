@@ -586,6 +586,61 @@ export const HATS: HatDef[] = [
   },
 ];
 
+/**
+ * Gold versions (shop "upgrades"): the same hat cast in gold, with sparkles,
+ * sold once the plain one is owned (ShopItem.requires). Each sits right after
+ * its plain hat. In matches they also twinkle (render/tardiView.ts).
+ */
+export const GOLD_HATS: [base: string, name: string][] = [
+  ['wizard', 'Golden wizard hat'],
+  ['pirate', 'Golden pirate hat'],
+  ['viking', 'Golden Viking helmet'],
+  ['cowboy', 'Golden cowboy hat'],
+  ['ninja', 'Golden ninja headband'],
+  ['knight', 'Golden knight helmet'],
+  ['witch', 'Golden witch hat'],
+  ['unicorn', 'Golden unicorn horn'],
+  ['astronaut', 'Golden space helmet'],
+  ['dragon', 'Golden dragon hood'],
+];
+
+/** The gold version's id: plain letters, so it passes the online team checks. */
+export const goldHatId = (base: string): string => `gold${base}`;
+
+/** Is this a gold version of a hat? */
+export function isGoldHat(id: string): boolean {
+  return GOLD_HATS.some(([base]) => goldHatId(base) === id);
+}
+
+const GOLDEN: Partial<Record<Fill, Fill>> = { ink: 'ink', black: 'ink', glass: 'glass', white: 'cream', cream: 'cream', gold: 'amber', team: 'gold' };
+
+/** A small four-pointed sparkle. */
+function sparkle(x: number, y: number, r: number): Shape {
+  const q = r * 0.3;
+  return { k: 'poly', pts: [x, y - r, x + q, y - q, x + r, y, x + q, y + q, x, y + r, x - q, y + q, x - r, y, x - q, y - q], fill: 'white' };
+}
+
+function goldHat(base: HatDef, name: string): HatDef {
+  const shapes: Shape[] = base.shapes.map((s) => ({ ...s, fill: GOLDEN[s.fill] ?? (s.fill === 'amber' ? 'amber' : 'gold') }) as Shape);
+  // A hat with no colour of its own (the black pirate hat): its first dark part turns gold.
+  if (!shapes.some((s) => s.fill === 'gold')) {
+    const dark = shapes.findIndex((s) => s.fill === 'ink');
+    if (dark >= 0) shapes[dark] = { ...shapes[dark], fill: 'gold' } as Shape;
+  }
+  // Sparkles near the top corners of the hat.
+  const ys = base.shapes.flatMap((s) => (s.k === 'poly' ? s.pts.filter((_, i) => i % 2 === 1) : [s.y - s.r]));
+  const xs = base.shapes.flatMap((s) => (s.k === 'poly' ? s.pts.filter((_, i) => i % 2 === 0) : [s.x - s.r, s.x + s.r]));
+  const top = Math.min(...ys);
+  const [left, right] = [Math.min(...xs), Math.max(...xs)];
+  shapes.push(sparkle(right * 0.75, top + 0.35, 0.32), sparkle(left * 0.6, top + 0.75, 0.22));
+  return { id: goldHatId(base.id), name, shapes };
+}
+
+for (const [base, name] of GOLD_HATS) {
+  const at = HATS.findIndex((h) => h.id === base);
+  if (at >= 0) HATS.splice(at + 1, 0, goldHat(HATS[at], name));
+}
+
 export function hatById(id: string): HatDef {
   return HATS.find((h) => h.id === id) ?? HATS[0];
 }
