@@ -174,7 +174,7 @@ export function showOnline(
     }
     const team = myTeam();
     const who = el('div', 'online-me');
-    who.innerHTML = mascotSvg(shown(team.color), team.hat, team.skin);
+    who.innerHTML = mascotSvg(shown(team.color), team.hat, team.skin, team.face);
     const name = el('span', 'online-me-name', team.name);
     name.style.color = hex(team.color);
     who.append(name);
@@ -280,7 +280,7 @@ export function showOnline(
     card.dataset.screen = 'queue';
     card.append(el('h1', 'title-small', t('Quick play')));
     const spin = el('div', 'queue-spin');
-    spin.innerHTML = mascotSvg(shown(myTeam().color), myTeam().hat, myTeam().skin);
+    spin.innerHTML = mascotSvg(shown(myTeam().color), myTeam().hat, myTeam().skin, myTeam().face);
     card.append(spin, el('p', 'online-note', waiting > 1 ? t('{n} players waiting… starting soon!', { n: waiting }) : t('Looking for players…')), el('div', 'queue-time', '0:00'));
     const stats = account().me?.user ? account().me?.stats : null;
     if (stats?.ratedGames) {
@@ -330,7 +330,7 @@ export function showOnline(
       const row = el('div', 'lobby-slot' + (s.connected ? '' : ' gone'));
       row.style.setProperty('--team', hex(shown(s.team.color)));
       const pic = el('span', 'lobby-pic');
-      pic.innerHTML = mascotSvg(shown(s.team.color), s.team.hat, s.team.skin);
+      pic.innerHTML = mascotSvg(shown(s.team.color), s.team.hat, s.team.skin, s.team.face);
       const name = el('span', 'lobby-name', slotName(s)); // player text: never innerHTML
       const tag = el('span', 'lobby-tag', s.cpu ? t('🤖 CPU') : s.host ? t('👑 Host') : i === room.you ? t('You') : '👤');
       if (i === room.you && !s.cpu) tag.textContent = s.host ? t('👑 You') : t('You');

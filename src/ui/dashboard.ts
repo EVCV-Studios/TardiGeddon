@@ -6,7 +6,7 @@ import { mascotSvg } from './mascot';
 import { loadProfiles } from './teams';
 import { SHOP_ITEMS, formatNumber } from '../shop/catalog';
 import { WEAPONS } from '../sim/weapons';
-import { account, wearHat, wearSkin, type PlayerStats } from '../account/session';
+import { account, wearFace, wearHat, wearSkin, type PlayerStats } from '../account/session';
 import type { HubTab } from './hub';
 import { lang, t } from '../i18n/i18n';
 
@@ -68,7 +68,7 @@ export function renderDashboard(box: HTMLElement, go: (tab: HubTab) => void): vo
   head.setAttribute('aria-label', t('Open your account'));
   head.onclick = () => go('account');
   const pic = el('span', 'dash-pic');
-  pic.innerHTML = mascotSvg(team.color, wearHat(team.hat), wearSkin(team.skin));
+  pic.innerHTML = mascotSvg(team.color, wearHat(team.hat), wearSkin(team.skin), wearFace(team.face));
   const who = el('span', 'dash-who');
   who.append(el('span', 'dash-name', me.user.name));
   who.append(el('span', 'dash-streak', s.streak > 1 ? `🔥 ${t('{n} wins in a row', { n: s.streak })}` : tot.played === 1 ? t('1 game played') : t('{n} games played', { n: compact(tot.played) })));
@@ -115,7 +115,7 @@ export function renderDashboard(box: HTMLElement, go: (tab: HubTab) => void): vo
     art.innerHTML =
       next.kind === 'weapon'
         ? `<span class="shop-weapon-icon">${WEAPONS[next.ref]?.icon ?? '💥'}</span>`
-        : mascotSvg(team.color, next.kind === 'hat' ? next.ref : wearHat(team.hat), next.kind === 'skin' ? next.ref : wearSkin(team.skin));
+        : mascotSvg(team.color, next.kind === 'hat' ? next.ref : wearHat(team.hat), next.kind === 'skin' ? next.ref : wearSkin(team.skin), wearFace(team.face));
     const info = el('span', 'dash-goal-info');
     const have = me.wallet.slime;
     const ready = have >= next.slime!;

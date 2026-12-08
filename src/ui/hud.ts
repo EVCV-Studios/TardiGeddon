@@ -65,7 +65,7 @@ function medalIcon(id: MedalId, team: WorldState['teams'][number], cls: string):
   icon.setAttribute('aria-hidden', 'true');
   if (id === 'owngoal') {
     icon.classList.add('medal-art');
-    icon.innerHTML = oopsSvg(shown(team.color), team.hat, team.skin);
+    icon.innerHTML = oopsSvg(shown(team.color), team.hat, team.skin, team.oops ?? 'classic');
   } else icon.textContent = MEDALS[id].icon;
   return icon;
 }

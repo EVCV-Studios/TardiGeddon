@@ -5,6 +5,7 @@ import { SKINS } from '../src/render/skins';
 import { AIM_STYLES, FX_STYLES, aimStyle, fxStyle, rainbowAt } from '../src/render/cosmetics';
 import { ARENAS, arenaTheme } from '../src/render/arenas';
 import { DANCES, GRAVES } from '../src/render/finales';
+import { FACES, OOPS_POSES } from '../src/render/faces';
 import { SEASONS, currentSeason, seasonArenaOpen, seasonEnds } from '../src/render/seasons';
 import { defaultEmblem, emblemSvg, isEmblem, parseEmblem, randomEmblem } from '../src/render/emblems';
 import { TRACKS } from '../src/audio/music';
@@ -24,6 +25,9 @@ describe('shop catalogue', () => {
       // The first two dances and the husk and headstone are free.
       dance: DANCES.map((d) => d.id).filter((id) => id !== 'classic' && id !== 'wiggle'),
       grave: GRAVES.map((g) => g.id).filter((id) => id !== 'classic' && id !== 'stone'),
+      // Classic and Sleepy faces and the first own-goal pose are free.
+      face: FACES.map((f) => f.id).filter((id) => id !== 'classic' && id !== 'sleepy'),
+      oops: OOPS_POSES.map((p) => p.id).filter((id) => id !== 'classic'),
       arena: ARENAS.map((a) => a.id),
       // The menu theme and the standard tracks are free.
       music: TRACKS.map((t) => t.id).filter((id) => id !== 'menu' && id !== 'classic'),

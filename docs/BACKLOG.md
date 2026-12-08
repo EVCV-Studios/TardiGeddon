@@ -21,15 +21,12 @@ Take an item off when its pull request is merged.
   middle (`Hud.splash`) and the shooter's embarrassed face (`oops`).
 - **The shop expansion** (as much as possible a look to unlock; free, Slime
   and mostly coins): the plan, slot by slot, is in `docs/SHOP_PLAN.md`.
-- **Faces in the shop** (next; roadmap post `2026-12-08-faces-shop`): a face
-  slot like hats and skins, each face with its own five reactions, drawn in
-  both the match (`tardiView.ts`) and the menu art (`src/ui/mascot.ts`).
-  Strongest first: Derp, Cyclops, Sleepy, Sparkle. Grumpy needs a stronger
-  shape (brows get lost at match size). Looks only.
-- **Own-goal poses in the shop** (with the faces): the own goal shows our own
-  tardi hiding its eyes (`oopsSvg` in `src/ui/mascot.ts`), already in the
-  team's colour, hat and skin. Add other own-goal poses to buy (facepalm, hiding
-  under a leaf, a tiny white flag...), picked like dances and graves.
+- **Faces and own-goal poses in the shop**: built 9 Dec 2026 (News
+  `2026-12-09-faces-own-goals`). Faces (`render/faces.ts`, drawn by `drawFace`
+  in `tardiView.ts` and `faceSvg` in `ui/mascot.ts`): Classic and Sleepy free,
+  Cyclops for Slime, Derp, Grumpy, Sparkle and Cool shades for coins.
+  Own-goal poses (`oopsSvg`): Can't look free; Facepalm, White flag, Hide
+  under a leaf and Wasn't me for coins. Check them on a real phone.
 - **New app icon**: concepts B–H were drawn on 8 Dec 2026; the owner still
   has to pick one (D "peek" was suggested). `public/icon.svg`, then
   `node scripts/app-icons.mjs`.

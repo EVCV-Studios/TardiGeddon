@@ -271,6 +271,9 @@ export interface Team {
   dance: string;
   grave: string;
   emblem: string;
+  /** Face (its own reactions) and own-goal pose (render/faces.ts; cosmetic only). */
+  face: string;
+  oops: string;
   /**
    * How Fire charges a throw for this team's players (Settings → Controls):
    * at half speed ('slow'), and/or going back down from full power instead of

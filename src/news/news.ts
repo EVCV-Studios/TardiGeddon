@@ -46,6 +46,68 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-09-faces-own-goals',
+    date: '2026-12-09',
+    kind: 'update',
+    ships: '2026-12-08-faces-shop',
+    text: {
+      en: {
+        title: 'New faces and own-goal poses',
+        body: [
+          'Two new looks for your team, in ✎ Customise team and the Shop.',
+          '- Faces: Sleepy (free), Cyclops (for Slime), and Derp, Grumpy, Sparkle and Cool shades (for coins). Each face has its own reactions when aiming, hit, flying and winning.',
+          '- Own-goal poses: what fills everyone’s screen when your team hits itself. Can’t look is free; Facepalm, White flag, Hide under a leaf and Wasn’t me are in the Shop.',
+          '- Everyone in the match sees them, online too. Looks only: they never change how your team plays.',
+        ],
+      },
+      es: {
+        title: 'Nuevas caras y poses de autogol',
+        body: [
+          'Dos looks nuevos para tu equipo, en ✎ Personalizar equipo y en la Tienda.',
+          '- Caras: Dormilón (gratis), Cíclope (con Slime), y Bobo, Gruñón, Brillo y Gafas de sol (con monedas). Cada cara reacciona a su manera al apuntar, al recibir golpes, al volar y al ganar.',
+          '- Poses de autogol: lo que llena la pantalla de todos cuando tu equipo se da a sí mismo. No puedo mirar es gratis; Mano en la cara, Bandera blanca, Esconderse bajo una hoja y Yo no fui están en la Tienda.',
+          '- Todos en la partida los ven, también online. Solo son looks: nunca cambian cómo juega tu equipo.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Novos rostos e poses de gol contra',
+        body: [
+          'Dois visuais novos para sua equipe, em ✎ Personalizar time e na Loja.',
+          '- Rostos: Sonolento (grátis), Ciclope (com Slime), e Lesado, Ranzinza, Brilho e Óculos escuros (com moedas). Cada rosto reage do seu jeito ao mirar, ao ser atingido, ao voar e ao vencer.',
+          '- Poses de gol contra: o que enche a tela de todo mundo quando sua equipe acerta a si mesma. Não consigo olhar é grátis; Mão na testa, Bandeira branca, Escondido sob uma folha e Não fui eu estão na Loja.',
+          '- Todos na partida veem, online também. São só visuais: nunca mudam como sua equipe joga.',
+        ],
+      },
+      de: {
+        title: 'Neue Gesichter und Eigentor-Posen',
+        body: [
+          'Zwei neue Looks für dein Team, unter ✎ Team anpassen und im Shop.',
+          '- Gesichter: Schläfrig (gratis), Zyklop (für Slime) sowie Schielauge, Grummel, Funkel und Coole Sonnenbrille (für Münzen). Jedes Gesicht reagiert auf seine Art beim Zielen, bei Treffern, im Flug und beim Sieg.',
+          '- Eigentor-Posen: was bei allen den Bildschirm füllt, wenn dein Team sich selbst trifft. Kann nicht hinsehen ist gratis; Facepalm, Weiße Flagge, Unter einem Blatt verstecken und War ich nicht gibt es im Shop.',
+          '- Alle im Match sehen sie, auch online. Nur Looks: Sie ändern nie, wie dein Team spielt.',
+        ],
+      },
+      fr: {
+        title: 'Nouveaux visages et poses contre son camp',
+        body: [
+          'Deux nouveaux looks pour ton équipe, dans ✎ Personnaliser l’équipe et dans la Boutique.',
+          '- Visages : Endormi (gratuit), Cyclope (contre du Slime), et Ahuri, Grincheux, Pétillant et Lunettes de soleil (contre des pièces). Chaque visage réagit à sa façon quand il vise, est touché, vole et gagne.',
+          '- Poses contre son camp : ce qui remplit l’écran de tout le monde quand ton équipe se touche elle-même. Je regarde pas est gratuit ; Main sur le front, Drapeau blanc, Caché sous une feuille et C’est pas moi sont dans la Boutique.',
+          '- Tout le monde dans la partie les voit, en ligne aussi. Ce ne sont que des looks : ils ne changent jamais la façon dont ton équipe joue.',
+        ],
+      },
+      ja: {
+        title: '新しい顔とオウンゴールのポーズ',
+        body: [
+          'チームの新しい見た目が2つ、「✎ チームをカスタマイズ」とショップに登場。',
+          '- 顔：ねむたげ（無料）、ひとつ目（スライムで）、ぽかん顔・不機嫌・キラキラ・クールなサングラス（コインで）。どの顔も、ねらう時・当たった時・飛ばされた時・勝った時にそれぞれの表情を見せます。',
+          '- オウンゴールのポーズ：自分のチームに当ててしまった時、みんなの画面いっぱいに出るもの。「見てられない」は無料、「頭を抱える」「白旗」「葉っぱに隠れる」「ぼくじゃない」はショップで。',
+          '- 試合の全員に見えます（オンラインでも）。見た目だけで、チームの強さは変わりません。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-08-face-reactions',
     date: '2026-12-08',
     kind: 'update',

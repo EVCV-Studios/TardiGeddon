@@ -19,7 +19,7 @@ import { findEgg } from './eggs';
 import { currentSeason, seasonEnds } from '../render/seasons';
 import { arenaTheme } from '../render/arenas';
 import { renderDashboard } from './dashboard';
-import { account, wearHat, wearSkin } from '../account/session';
+import { account, wearFace, wearHat, wearSkin } from '../account/session';
 import type { HubTab } from './hub';
 import { tutorialSeen } from './learn';
 import { mountToday } from './today';
@@ -221,7 +221,7 @@ export function buildLobby(
       toggle.setAttribute('aria-label', cpu ? t('{name}: CPU (tap to switch)', { name: p.name }) : t('{name}: Human (tap to switch)', { name: p.name }));
       const pic = document.createElement('span');
       pic.className = 'slot-pic';
-      pic.innerHTML = mascotSvg(shown(p.color), wearHat(p.hat), wearSkin(p.skin));
+      pic.innerHTML = mascotSvg(shown(p.color), wearHat(p.hat), wearSkin(p.skin), wearFace(p.face));
       const name = document.createElement('span');
       name.className = 'slot-name';
       name.textContent = teamSymbol(p.color) + p.name; // player-entered text: never innerHTML
@@ -434,7 +434,7 @@ export function buildLobby(
   const heroTeam = root.querySelector<HTMLElement>('.hero-team')!;
   const renderHero = () => {
     const p = profiles[0];
-    mascot.innerHTML = mascotSvg(shown(p.color), wearHat(p.hat), wearSkin(p.skin));
+    mascot.innerHTML = mascotSvg(shown(p.color), wearHat(p.hat), wearSkin(p.skin), wearFace(p.face));
     heroTeam.textContent = t('Your team: {name}', { name: p.name }); // player-entered text: never innerHTML
     heroTeam.style.setProperty('--team', hex(shown(p.color)));
   };
