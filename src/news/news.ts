@@ -46,6 +46,67 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-09-chutes-ropes',
+    date: '2026-12-09',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'Parachutes and ropes',
+        body: [
+          'Your tools can have a look of their own now, in ✎ Customise team and the Shop.',
+          '- Parachutes: the Leaf is free; the Umbrella (in your team’s colour) is earned with Slime; Dandelion, Balloons, Toadstool and Jellyfish are for coins.',
+          '- Ropes: Silk is free; Slime string is earned with Slime; Vine, Liquorice, Rainbow rope and Gold chain are for coins.',
+          '- Everyone in the match sees them, online too. Looks only: every parachute falls and every rope swings exactly the same.',
+        ],
+      },
+      es: {
+        title: 'Paracaídas y cuerdas',
+        body: [
+          'Tus herramientas ya pueden tener su propio look, en ✎ Personalizar equipo y en la Tienda.',
+          '- Paracaídas: la Hoja es gratis; el Paraguas (del color de tu equipo) se gana con Slime; Diente de león, Globos, Seta venenosa y Medusa son con monedas.',
+          '- Cuerdas: la Seda es gratis; el Hilo de Slime se gana con Slime; Liana, Regaliz, Cuerda arcoíris y Cadena de oro son con monedas.',
+          '- Todos en la partida los ven, también online. Solo son looks: todos los paracaídas caen y todas las cuerdas se balancean exactamente igual.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Paraquedas e cordas',
+        body: [
+          'Suas ferramentas agora podem ter visual próprio, em ✎ Personalizar time e na Loja.',
+          '- Paraquedas: a Folha é grátis; o Guarda-chuva (na cor da sua equipe) se ganha com Slime; Dente-de-leão, Balões, Cogumelo e Água-viva são com moedas.',
+          '- Cordas: a Seda é grátis; o Fio de Slime se ganha com Slime; Cipó, Alcaçuz, Corda arco-íris e Corrente de ouro são com moedas.',
+          '- Todos na partida veem, online também. São só visuais: todo paraquedas cai e toda corda balança exatamente igual.',
+        ],
+      },
+      de: {
+        title: 'Fallschirme und Seile',
+        body: [
+          'Deine Werkzeuge können jetzt eigene Looks haben, unter ✎ Team anpassen und im Shop.',
+          '- Fallschirme: Das Blatt ist gratis; den Regenschirm (in deiner Teamfarbe) gibt es für Slime; Pusteblume, Luftballons, Fliegenpilz und Qualle gibt es für Münzen.',
+          '- Seile: Seide ist gratis; den Slime-Faden gibt es für Slime; Ranke, Lakritz, Regenbogenseil und Goldkette gibt es für Münzen.',
+          '- Alle im Match sehen sie, auch online. Nur Looks: Jeder Fallschirm fällt und jedes Seil schwingt genau gleich.',
+        ],
+      },
+      fr: {
+        title: 'Parachutes et cordes',
+        body: [
+          'Tes outils peuvent maintenant avoir leur propre look, dans ✎ Personnaliser l’équipe et dans la Boutique.',
+          '- Parachutes : la Feuille est gratuite ; le Parapluie (aux couleurs de ton équipe) se gagne avec du Slime ; Pissenlit, Ballons, Champignon et Méduse sont contre des pièces.',
+          '- Cordes : la Soie est gratuite ; le Fil de Slime se gagne avec du Slime ; Liane, Réglisse, Corde arc-en-ciel et Chaîne en or sont contre des pièces.',
+          '- Tout le monde dans la partie les voit, en ligne aussi. Ce ne sont que des looks : tous les parachutes tombent et toutes les cordes se balancent exactement pareil.',
+        ],
+      },
+      ja: {
+        title: 'パラシュートとロープ',
+        body: [
+          '道具にも自分だけの見た目を。「✎ チームをカスタマイズ」とショップで。',
+          '- パラシュート：葉っぱは無料、かさ（チームの色）はスライムで、タンポポ・風船・毒キノコ・クラゲはコインで。',
+          '- ロープ：シルクは無料、スライムの糸はスライムで、つる・リコリス・にじのロープ・金のくさりはコインで。',
+          '- 試合の全員に見えます（オンラインでも）。見た目だけで、パラシュートの落ち方もロープの揺れ方もまったく同じです。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-09-confetti-pops',
     date: '2026-12-09',
     kind: 'update',

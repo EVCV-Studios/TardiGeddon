@@ -48,9 +48,11 @@ team data, `isLookId`-style checks on the server for untrusted input).
 4. **Last pop** (`pop`) — built (9 Dec 2026; `lastPop` in the renderer).
    Free: Puff. Slime: Bubble burst. Coins: Flower burst, Little ghost,
    Seeing stars, Rainbow pop.
-5. **Parachutes** (`chute`): leaf (free), umbrella, balloon bunch, jellyfish,
-   paper plane. Same fall speed for all.
-6. **Rope** (`rope`): plain (free), spider silk, liquorice, vine, rainbow.
+5. **Parachutes** (`chute`) — built (9 Dec 2026; `drawChute`). Free: Leaf.
+   Slime: Umbrella (team colour). Coins: Dandelion, Balloons, Toadstool,
+   Jellyfish. All fall exactly alike.
+6. **Rope** (`rope`) — built (9 Dec 2026; `drawRope`). Free: Silk. Slime:
+   Slime string. Coins: Vine, Liquorice, Rainbow rope, Gold chain.
 7. **Shot trails** (`trail`): none (free), sparkles, bubbles, smoke rings,
    music notes. Drawn behind the team's shots only.
 8. **Name tags** (`tag`): the frame and font of the team's name tags over

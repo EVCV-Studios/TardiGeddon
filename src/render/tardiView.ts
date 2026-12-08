@@ -200,6 +200,76 @@ export function drawLeafChute(g: Graphics): void {
   for (const x of [-12, -4, 4, 12]) g.moveTo(x * 0.4, -36).lineTo(x, -30).stroke({ width: 0.9, color: 0x2e5a1c });
 }
 
+/**
+ * The team's parachute (render/gear.ts CHUTES), drawn above the tardi's origin.
+ * Looks only: they all fall exactly the same.
+ */
+export function drawChute(g: Graphics, id = 'classic', teamColor = 0xe04848): void {
+  const strings = () => g.moveTo(-8, -6).lineTo(-15, -26).moveTo(8, -6).lineTo(15, -26).moveTo(0, -8).lineTo(0, -28).stroke({ width: 1, color: O, alpha: 0.7 });
+  switch (id) {
+    case 'umbrella': {
+      // A handle up to an umbrella in the team colour, with darker panels.
+      g.moveTo(0, -4).lineTo(0, -44).stroke({ width: 1.6, color: O });
+      g.moveTo(0, -4).arc(-2.5, -4, 2.5, 0, Math.PI).stroke({ width: 1.6, color: O });
+      g.moveTo(-26, -30).quadraticCurveTo(0, -60, 26, -30);
+      for (let i = 0; i < 4; i++) g.quadraticCurveTo(19.5 - i * 13, -35, 13 - i * 13, -30);
+      g.closePath().fill(teamColor).stroke({ width: 1.6, color: O });
+      for (const x of [-13, 0, 13]) g.moveTo(0, -45).lineTo(x, -30).stroke({ width: 1, color: O, alpha: 0.45 });
+      g.circle(0, -45.5, 1.6).fill(O);
+      return;
+    }
+    case 'dandelion': {
+      // A dandelion seed head: a stem and a puff of white seeds.
+      g.moveTo(0, -6).quadraticCurveTo(2, -20, 0, -32).stroke({ width: 1.6, color: 0x5aa83a });
+      for (let i = 0; i <= 12; i++) {
+        const a = Math.PI + (i / 12) * Math.PI;
+        const [x, y] = [Math.cos(a) * 18, -34 + Math.sin(a) * 16];
+        g.moveTo(0, -34).lineTo(x, y).stroke({ width: 0.8, color: 0xcfd6dc });
+        g.circle(x, y, 2.4).fill(0xffffff).stroke({ width: 0.6, color: 0xb8c2cc });
+      }
+      g.circle(0, -34, 2.2).fill(0xc9a36a).stroke({ width: 0.8, color: O });
+      return;
+    }
+    case 'balloons': {
+      // Three balloons on strings: the team colour, yellow and sky blue.
+      const balls: [number, number, number][] = [[-11, -36, teamColor], [0, -46, 0xffd84a], [11, -36, 0x7cc4ff]];
+      for (const [x, y] of balls) g.moveTo(0, -6).quadraticCurveTo(x * 0.4, -18, x, y + 9).stroke({ width: 0.9, color: O, alpha: 0.7 });
+      for (const [x, y, c] of balls) {
+        g.ellipse(x, y, 7.5, 9).fill(c).stroke({ width: 1.4, color: O });
+        g.ellipse(x - 2.6, y - 3.2, 1.6, 2.6).fill({ color: 0xffffff, alpha: 0.7 });
+        g.poly([x - 1.5, y + 9.6, x + 1.5, y + 9.6, x, y + 8]).fill(c).stroke({ width: 0.8, color: O });
+      }
+      return;
+    }
+    case 'mushroom': {
+      // A spotty red toadstool cap.
+      strings();
+      g.moveTo(-26, -27).quadraticCurveTo(-24, -54, 0, -54).quadraticCurveTo(24, -54, 26, -27).quadraticCurveTo(0, -32, -26, -27).closePath();
+      g.fill(0xe04848).stroke({ width: 1.6, color: O });
+      for (const [x, y, r] of [[-13, -38, 3.6], [0, -46, 4.2], [13, -38, 3.6], [-4, -33, 2.4], [8, -31, 2.2]] as const) g.circle(x, y, r).fill(0xfff6e8);
+      return;
+    }
+    case 'jellyfish': {
+      // A see-through pink bell, its wavy tentacles holding on.
+      for (const x0 of [-14, -6, 2, 10]) {
+        g.moveTo(x0 + 2, -28);
+        for (let y = -28; y <= -8; y += 4) g.lineTo(x0 * 0.5 + 2 + Math.sin(y * 0.6 + x0) * 2.4, y);
+        g.stroke({ width: 1.3, color: 0xd76fb4, alpha: 0.9 });
+      }
+      g.moveTo(-22, -27).quadraticCurveTo(-22, -52, 0, -52).quadraticCurveTo(22, -52, 22, -27);
+      for (let i = 0; i < 4; i++) g.quadraticCurveTo(16.5 - i * 11, -23, 11 - i * 11, -27);
+      g.closePath().fill({ color: 0xf6a8d8, alpha: 0.85 }).stroke({ width: 1.6, color: O });
+      g.ellipse(-8, -42, 4, 2.4).fill({ color: 0xffffff, alpha: 0.55 });
+      g.circle(-5, -34, 1.3).fill(O);
+      g.circle(5, -34, 1.3).fill(O);
+      g.moveTo(-2, -31).quadraticCurveTo(0, -29.5, 2, -31).stroke({ width: 0.9, color: O });
+      return;
+    }
+    default:
+      drawLeafChute(g);
+  }
+}
+
 /** Cosmetic moods layered over the normal animation. */
 export type Mood = 'none' | 'dance' | 'teeter';
 
@@ -252,6 +322,8 @@ export class TardiView {
     private symbol = '',
     /** The team's face (render/faces.ts). */
     private faceId = 'classic',
+    /** The team's parachute (render/gear.ts). */
+    private chuteId = 'classic',
   ) {
     this.skin = skinById(skin);
     const g = new Graphics();
@@ -267,7 +339,7 @@ export class TardiView {
     // Lift the art so the claws rest on the physics circle's bottom.
     this.body.y = -2;
     this.root.addChild(this.body);
-    drawLeafChute(this.chute);
+    drawChute(this.chute, this.chuteId, teamColor);
     this.chute.visible = false;
     this.root.addChild(this.chute);
     const style = {

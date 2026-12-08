@@ -9,6 +9,7 @@ import { SKINS } from '../render/skins';
 import { AIM_STYLES, FX_STYLES } from '../render/cosmetics';
 import { DANCES, GRAVES, PARTIES, POPS } from '../render/finales';
 import { FACES, OOPS_POSES } from '../render/faces';
+import { CHUTES, ROPES } from '../render/gear';
 import { defaultEmblem, isEmblem } from '../render/emblems';
 
 export interface TeamProfile {
@@ -30,6 +31,9 @@ export interface TeamProfile {
   /** Victory confetti and last pop (render/finales.ts; shop cosmetics everyone sees). */
   party: string;
   pop: string;
+  /** Parachute and rope looks (render/gear.ts; shop cosmetics everyone sees). */
+  chute: string;
+  rope: string;
   /** Up to 4 tardi names; blanks fall back to the defaults. */
   names: string[];
 }
@@ -46,7 +50,7 @@ export function defaultTardiNames(slot: number): string[] {
 const DEFAULT_HATS = ['beanie', 'cap', 'tophat', 'flower', 'crown'];
 
 export function defaultProfile(slot: number): TeamProfile {
-  return { name: TEAM_NAMES[slot], color: TEAM_COLORS[slot], hat: DEFAULT_HATS[slot % DEFAULT_HATS.length], skin: 'classic', aim: 'classic', fx: 'classic', dance: 'classic', grave: 'classic', emblem: defaultEmblem(slot), face: 'classic', oops: 'classic', party: 'classic', pop: 'classic', names: ['', '', '', ''] };
+  return { name: TEAM_NAMES[slot], color: TEAM_COLORS[slot], hat: DEFAULT_HATS[slot % DEFAULT_HATS.length], skin: 'classic', aim: 'classic', fx: 'classic', dance: 'classic', grave: 'classic', emblem: defaultEmblem(slot), face: 'classic', oops: 'classic', party: 'classic', pop: 'classic', chute: 'classic', rope: 'classic', names: ['', '', '', ''] };
 }
 
 /** The next team colour after this one (the colour dot in the lobby steps through them). */
@@ -77,6 +81,8 @@ function valid(p: unknown, slot: number): TeamProfile {
     oops: typeof v.oops === 'string' && OOPS_POSES.some((x) => x.id === v.oops) ? v.oops : d.oops,
     party: typeof v.party === 'string' && PARTIES.some((x) => x.id === v.party) ? v.party : d.party,
     pop: typeof v.pop === 'string' && POPS.some((x) => x.id === v.pop) ? v.pop : d.pop,
+    chute: typeof v.chute === 'string' && CHUTES.some((x) => x.id === v.chute) ? v.chute : d.chute,
+    rope: typeof v.rope === 'string' && ROPES.some((x) => x.id === v.rope) ? v.rope : d.rope,
     names: Array.from({ length: 4 }, (_, i) =>
       Array.isArray(v.names) ? safeName(v.names[i], TARDI_NAME_MAX, '') : '',
     ),

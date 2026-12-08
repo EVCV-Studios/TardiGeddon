@@ -299,3 +299,58 @@ export function popSvg(id: string, teamColor = 0xe04848): string {
   };
   return `<svg viewBox="-40 -30 80 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${art[id] ?? art.classic}</svg>`;
 }
+
+/** A parachute (render/gear.ts CHUTES) with your tardi hanging under it, in game units round the tardi (like drawChute). */
+export function chuteSvg(id: string, teamColor = 0xe04848, hat = 'beanie', skin = 'classic', face = 'classic'): string {
+  const c = hex(teamColor);
+  const strings = `<path d="M-8 -6 L-15 -26 M8 -6 L15 -26 M0 -8 L0 -28" stroke="${INK}" stroke-width="1" opacity=".7"/>`;
+  const art: Record<string, string> = {
+    classic: strings + `<path d="M-24 -26 Q0 -52 24 -26 Q0 -34 -24 -26 Z" fill="#6fcf4a" stroke="${INK}" stroke-width="1.6"/><path d="M-20 -28 Q0 -38 20 -28" fill="none" stroke="#2e5a1c"/>`,
+    umbrella: `<path d="M0 -4 V-44 M0 -4 a2.5 2.5 0 0 1 -5 0" fill="none" stroke="${INK}" stroke-width="1.6"/><path d="M-26 -30 Q0 -60 26 -30 Q19.5 -35 13 -30 Q6.5 -35 0 -30 Q-6.5 -35 -13 -30 Q-19.5 -35 -26 -30 Z" fill="${c}" stroke="${INK}" stroke-width="1.6"/><path d="M0 -45 L-13 -30 M0 -45 L0 -30 M0 -45 L13 -30" stroke="${INK}" opacity=".45"/>`,
+    dandelion: `<path d="M0 -6 Q2 -20 0 -32" fill="none" stroke="#5aa83a" stroke-width="1.6"/>` +
+      Array.from({ length: 13 }, (_, i) => {
+        const a = Math.PI + (i / 12) * Math.PI;
+        const [x, y] = [(Math.cos(a) * 18).toFixed(1), (-34 + Math.sin(a) * 16).toFixed(1)];
+        return `<path d="M0 -34 L${x} ${y}" stroke="#cfd6dc" stroke-width=".8"/><circle cx="${x}" cy="${y}" r="2.4" fill="#fff" stroke="#b8c2cc" stroke-width=".6"/>`;
+      }).join('') + `<circle cx="0" cy="-34" r="2.2" fill="#c9a36a" stroke="${INK}" stroke-width=".8"/>`,
+    balloons: ([[-11, -36, c], [0, -46, '#ffd84a'], [11, -36, '#7cc4ff']] as const)
+      .map(([x, y, f]) => `<path d="M0 -6 Q${x * 0.4} -18 ${x} ${y + 9}" fill="none" stroke="${INK}" stroke-width=".9" opacity=".7"/><ellipse cx="${x}" cy="${y}" rx="7.5" ry="9" fill="${f}" stroke="${INK}" stroke-width="1.4"/><ellipse cx="${x - 2.6}" cy="${y - 3.2}" rx="1.6" ry="2.6" fill="#fff" opacity=".7"/>`).join(''),
+    mushroom: strings + `<path d="M-26 -27 Q-24 -54 0 -54 Q24 -54 26 -27 Q0 -32 -26 -27 Z" fill="#e04848" stroke="${INK}" stroke-width="1.6"/>` +
+      [[-13, -38, 3.6], [0, -46, 4.2], [13, -38, 3.6], [-4, -33, 2.4], [8, -31, 2.2]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff6e8"/>`).join(''),
+    jellyfish: [-14, -6, 2, 10].map((x0) => `<path d="M${x0 + 2} -28 ${[-24, -20, -16, -12, -8].map((y) => `L${(x0 * 0.5 + 2 + Math.sin(y * 0.6 + x0) * 2.4).toFixed(1)} ${y}`).join(' ')}" fill="none" stroke="#d76fb4" stroke-width="1.3"/>`).join('') +
+      `<path d="M-22 -27 Q-22 -52 0 -52 Q22 -52 22 -27 Q16.5 -23 11 -27 Q5.5 -23 0 -27 Q-5.5 -23 -11 -27 Q-16.5 -23 -22 -27 Z" fill="#f6a8d8" fill-opacity=".85" stroke="${INK}" stroke-width="1.6"/><circle cx="-5" cy="-34" r="1.3" fill="${INK}"/><circle cx="5" cy="-34" r="1.3" fill="${INK}"/><path d="M-2 -31 Q0 -29.5 2 -31" fill="none" stroke="${INK}" stroke-width=".9"/>`,
+  };
+  return `<svg viewBox="-40 -30 80 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`
+    + `<g transform="translate(0 22) scale(0.9)" stroke-linejoin="round" stroke-linecap="round">${art[id] ?? art.classic}</g>`
+    + mascotSvg(teamColor, hat, skin, face).replace('<svg ', '<svg x="-15" y="10" width="30" height="22" ')
+    + `</svg>`;
+}
+
+/** A rope (render/gear.ts ROPES): your tardi swinging on it from a rock. */
+export function ropeSvg(id: string, teamColor = 0xe04848, hat = 'beanie', skin = 'classic', face = 'classic'): string {
+  const [x0, y0, x1, y1] = [-30, -24, 10, 12];
+  const len = Math.hypot(x1 - x0, y1 - y0);
+  const [dx, dy] = [(x1 - x0) / len, (y1 - y0) / len];
+  const along = (step: number, f: (x: number, y: number, i: number) => string) =>
+    Array.from({ length: Math.floor(len / step) }, (_, i) => f(x0 + dx * step * i, y0 + dy * step * i, i)).join('');
+  const line = (w: number, colour: string, extra = '') => `<path d="M${x0} ${y0} L${x1} ${y1}" stroke="${colour}" stroke-width="${w}" ${extra}/>`;
+  const piece = (step: number, colours: readonly string[], w: number) =>
+    along(step, (x, y, i) => `<path d="M${x.toFixed(1)} ${y.toFixed(1)} l${(dx * step).toFixed(1)} ${(dy * step).toFixed(1)}" stroke="${colours[i % colours.length]}" stroke-width="${w}"/>`);
+  const art: Record<string, string> = {
+    classic: line(4, INK) + line(2, '#f4f1ff'),
+    slime: line(7, '#8dff6a', 'opacity=".35"') + line(4, INK) + line(2.4, '#8dff6a'),
+    vine: line(4.4, INK) + line(2.6, '#4f9a2e') + along(11, (x, y, i) => {
+      const s = i % 2 ? 1 : -1;
+      const [nx, ny] = [-dy * s, dx * s];
+      return `<path d="M${x.toFixed(1)} ${y.toFixed(1)} q${(nx * 6 + dx * 2).toFixed(1)} ${(ny * 6 + dy * 2).toFixed(1)} ${(nx * 7 + dx * 6).toFixed(1)} ${(ny * 7 + dy * 6).toFixed(1)} q${(-nx * 5).toFixed(1)} ${(-ny * 5).toFixed(1)} ${(-nx * 7 - dx * 6).toFixed(1)} ${(-ny * 7 - dy * 6).toFixed(1)}z" fill="#6fcf4a" stroke="${INK}" stroke-width=".8"/>`;
+    }),
+    liquorice: line(4.6, INK) + piece(4, ['#d8323c', '#2b1b24'], 3),
+    rainbow: line(4.4, INK) + piece(6, RAINBOW.map(hex), 2.8),
+    gold: line(1.6, '#9c7a1e') + along(4, (x, y, i) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i % 2 ? 2.1 : 2.7}" fill="${i % 2 ? '#ffd84a' : '#e0b23a'}" stroke="${INK}" stroke-width=".8"/>`),
+  };
+  return `<svg viewBox="-40 -30 80 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`
+    + `<path d="M-40 -30 H-16 Q-20 -22 -30 -20 Q-38 -20 -40 -24 Z" fill="#8a7a6a" stroke="${INK}" stroke-width="1.6"/>`
+    + `<g stroke-linecap="round">${art[id] ?? art.classic}</g><circle cx="${x0}" cy="${y0}" r="2.6" fill="#f4f1ff" stroke="${INK}" stroke-width="1.2"/>`
+    + `<g transform="rotate(-25 14 16)">${mascotSvg(teamColor, hat, skin, face).replace('<svg ', '<svg x="-2" y="6" width="32" height="24" ')}</g>`
+    + `</svg>`;
+}
