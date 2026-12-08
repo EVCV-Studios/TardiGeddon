@@ -18,7 +18,7 @@
  * music: the soundtrack you hear in matches; sound: how your sound effects
  * sound (only you hear them).
  */
-export type ItemKind = 'hat' | 'skin' | 'aim' | 'fx' | 'dance' | 'grave' | 'face' | 'oops' | 'party' | 'pop' | 'chute' | 'rope' | 'trail' | 'tag' | 'arena' | 'music' | 'sound' | 'weapon';
+export type ItemKind = 'hat' | 'skin' | 'aim' | 'fx' | 'dance' | 'grave' | 'face' | 'oops' | 'party' | 'pop' | 'chute' | 'rope' | 'trail' | 'tag' | 'splash' | 'emote' | 'arena' | 'music' | 'sound' | 'weapon';
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
 
 export interface ShopItem {
@@ -120,6 +120,12 @@ const trail = (ref: string, name: string, blurb: string, rarity: Rarity, price: 
 });
 const tag = (ref: string, name: string, blurb: string, rarity: Rarity, price: { coins?: number; slime?: number }): ShopItem => ({
   id: `tag:${ref}`, kind: 'tag', ref, name, blurb, rarity, ...price,
+});
+const splash = (ref: string, name: string, blurb: string, rarity: Rarity, price: { coins?: number; slime?: number }): ShopItem => ({
+  id: `splash:${ref}`, kind: 'splash', ref, name, blurb, rarity, ...price,
+});
+const emote = (ref: string, name: string, blurb: string, rarity: Rarity, price: { coins?: number; slime?: number }): ShopItem => ({
+  id: `emote:${ref}`, kind: 'emote', ref, name, blurb, rarity, ...price,
 });
 const arena = (ref: string, name: string, blurb: string, rarity: Rarity, coins: number): ShopItem => ({
   id: `arena:${ref}`, kind: 'arena', ref, name, blurb, rarity, coins,
@@ -294,6 +300,20 @@ export const SHOP_ITEMS: ShopItem[] = [
   tag('ribbon', 'Ribbon', 'A banner in your team’s colour.', 'rare', { coins: 600 }),
   tag('neon', 'Neon', 'Glowing in your team’s colour.', 'epic', { coins: 900 }),
   tag('gold', 'Gold plate', 'Engraved in gold, as it should be.', 'legendary', { coins: 1500 }),
+  // Medal frames: the cards your team's medals pop up on, and the big own-goal splash. Everyone sees them. The plain badge is free; the stamp is earned with Slime.
+  splash('stamp', 'Postage stamp', 'Every medal, first class.', 'common', { slime: 400 }),
+  splash('gold', 'Gold rim', 'Medals deserve a bit of gold.', 'rare', { coins: 500 }),
+  splash('sticker', 'Sticker', 'Slapped on, slightly wonky.', 'rare', { coins: 600 }),
+  splash('comic', 'Comic pow', 'KA-POW! Every medal, comic-book loud.', 'epic', { coins: 900 }),
+  splash('neon', 'Neon badge', 'Your medals in glowing lights.', 'epic', { coins: 1200 }),
+  // Emotes: quick reactions you pop over your tardis in a match (online too). 👍 and 😂 are free; the wave is earned with Slime.
+  emote('wave', 'Hello!', 'A friendly wave to start the match.', 'common', { slime: 300 }),
+  emote('gg', 'GG!', 'Good game, with a handshake.', 'common', { coins: 300 }),
+  emote('cry', 'Noooo!', 'For when it all goes wrong.', 'rare', { coins: 400 }),
+  emote('salute', 'Respect.', 'Salute a shot well made.', 'rare', { coins: 400 }),
+  emote('fire', 'On fire!', 'Hit after hit after hit.', 'rare', { coins: 600 }),
+  emote('mindblown', 'Mind blown!', 'Did that really just happen?', 'epic', { coins: 700 }),
+  emote('crown', 'Bow down!', 'A spinning crown for the champion.', 'legendary', { coins: 1000 }),
   // Arena themes: the world you play in. Only you see your arena. Coins.
   arena('sunset', 'Sunset Shore', 'Battle under a warm orange sky.', 'rare', 800),
   arena('autumn', 'Autumn Woods', 'Crunchy orange leaves on every hill.', 'rare', 800),

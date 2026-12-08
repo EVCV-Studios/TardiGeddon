@@ -7,7 +7,7 @@ import { TEAM_COLORS, TEAM_NAMES } from '../render/palette';
 import { HATS } from '../render/hats';
 import { SKINS } from '../render/skins';
 import { AIM_STYLES, FX_STYLES } from '../render/cosmetics';
-import { DANCES, GRAVES, PARTIES, POPS } from '../render/finales';
+import { DANCES, GRAVES, PARTIES, POPS, SPLASHES } from '../render/finales';
 import { FACES, OOPS_POSES } from '../render/faces';
 import { CHUTES, ROPES, TAGS, TRAILS } from '../render/gear';
 import { defaultEmblem, isEmblem } from '../render/emblems';
@@ -37,6 +37,8 @@ export interface TeamProfile {
   /** Shot trail and name tag looks (render/gear.ts; shop cosmetics everyone sees). */
   trail: string;
   tag: string;
+  /** Medal frame (render/finales.ts SPLASHES). */
+  splash: string;
   /** Up to 4 tardi names; blanks fall back to the defaults. */
   names: string[];
 }
@@ -53,7 +55,7 @@ export function defaultTardiNames(slot: number): string[] {
 const DEFAULT_HATS = ['beanie', 'cap', 'tophat', 'flower', 'crown'];
 
 export function defaultProfile(slot: number): TeamProfile {
-  return { name: TEAM_NAMES[slot], color: TEAM_COLORS[slot], hat: DEFAULT_HATS[slot % DEFAULT_HATS.length], skin: 'classic', aim: 'classic', fx: 'classic', dance: 'classic', grave: 'classic', emblem: defaultEmblem(slot), face: 'classic', oops: 'classic', party: 'classic', pop: 'classic', chute: 'classic', rope: 'classic', trail: 'classic', tag: 'classic', names: ['', '', '', ''] };
+  return { name: TEAM_NAMES[slot], color: TEAM_COLORS[slot], hat: DEFAULT_HATS[slot % DEFAULT_HATS.length], skin: 'classic', aim: 'classic', fx: 'classic', dance: 'classic', grave: 'classic', emblem: defaultEmblem(slot), face: 'classic', oops: 'classic', party: 'classic', pop: 'classic', chute: 'classic', rope: 'classic', trail: 'classic', tag: 'classic', splash: 'classic', names: ['', '', '', ''] };
 }
 
 /** The next team colour after this one (the colour dot in the lobby steps through them). */
@@ -88,6 +90,7 @@ function valid(p: unknown, slot: number): TeamProfile {
     rope: typeof v.rope === 'string' && ROPES.some((x) => x.id === v.rope) ? v.rope : d.rope,
     trail: typeof v.trail === 'string' && TRAILS.some((x) => x.id === v.trail) ? v.trail : d.trail,
     tag: typeof v.tag === 'string' && TAGS.some((x) => x.id === v.tag) ? v.tag : d.tag,
+    splash: typeof v.splash === 'string' && SPLASHES.some((x) => x.id === v.splash) ? v.splash : d.splash,
     names: Array.from({ length: 4 }, (_, i) =>
       Array.isArray(v.names) ? safeName(v.names[i], TARDI_NAME_MAX, '') : '',
     ),

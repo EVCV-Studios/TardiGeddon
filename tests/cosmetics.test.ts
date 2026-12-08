@@ -4,7 +4,8 @@ import { HATS } from '../src/render/hats';
 import { SKINS } from '../src/render/skins';
 import { AIM_STYLES, FX_STYLES, aimStyle, fxStyle, rainbowAt } from '../src/render/cosmetics';
 import { ARENAS, arenaTheme } from '../src/render/arenas';
-import { DANCES, GRAVES, PARTIES, POPS } from '../src/render/finales';
+import { DANCES, GRAVES, PARTIES, POPS, SPLASHES } from '../src/render/finales';
+import { EMOTES } from '../src/render/emotes';
 import { FACES, OOPS_POSES } from '../src/render/faces';
 import { CHUTES, ROPES, TAGS, TRAILS } from '../src/render/gear';
 import { SEASONS, currentSeason, seasonArenaOpen, seasonEnds } from '../src/render/seasons';
@@ -37,6 +38,8 @@ describe('shop catalogue', () => {
       rope: ROPES.map((r) => r.id).filter((id) => id !== 'classic'),
       trail: TRAILS.map((r) => r.id).filter((id) => id !== 'classic'),
       tag: TAGS.map((r) => r.id).filter((id) => id !== 'classic'),
+      splash: SPLASHES.map((r) => r.id).filter((id) => id !== 'classic'),
+      emote: EMOTES.map((r) => r.id),
       arena: ARENAS.map((a) => a.id),
       // The menu theme and the standard tracks are free.
       music: TRACKS.map((t) => t.id).filter((id) => id !== 'menu' && id !== 'classic'),

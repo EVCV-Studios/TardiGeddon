@@ -19,6 +19,7 @@ import { DRAG_CANCEL_PX, TouchAimView } from './touchAim';
 import { accessSettings } from '../ui/access';
 import { t } from '../i18n/i18n';
 import { tk } from '../i18n/tk';
+import { emoteById, type EmoteDef } from './emotes';
 
 /** Text in the player's language (`t` is a tardigrade in most of this file). */
 const tr = (text: string, vars?: Record<string, string | number>): string => t(text, vars);
@@ -134,7 +135,7 @@ export class GameRenderer {
   private ropeMisses: { x0: number; y0: number; x1: number; y1: number; rx: number; ry: number; rock: boolean; life: number }[] = [];
   private prev = new Map<number, { x: number; y: number }>();
   private fuseTexts = new Map<number, Text>();
-  private bubbles = new Map<number, { root: Container; until: number; x: number; y: number }>();
+  private bubbles = new Map<number, { root: Container; until: number; x: number; y: number; born?: number; icon?: Text; anim?: EmoteDef['anim'] }>();
   /** Tardis curling up before they pop: id -> start time. */
   private dying = new Map<number, number>();
   /** Where the action just was (a blast, a hit): the camera stays there until
@@ -617,6 +618,43 @@ export class GameRenderer {
     this.bubbles.set(tardiId, { root, until: this.time + seconds, x: t.x, y: t.y });
   }
 
+  /**
+   * A player's emote (render/emotes.ts) over one of their team's tardis: the one
+   * whose turn it is if it's theirs, else the next up. Pops in, then moves its way.
+   */
+  emote(team: number, id: string): void {
+    const e = emoteById(id);
+    const s = this.state;
+    const tm = s.teams[team];
+    if (!e || !tm) return;
+    const alive = tm.tardiIds.map((i) => s.tardis.find((x) => x.id === i)).filter((x): x is NonNullable<typeof x> => !!x && x.alive);
+    const active = s.tardis.find((x) => x.id === s.turn.activeTardi);
+    const who = active && active.team === team && active.alive ? active : alive[tm.nextIdx % Math.max(1, alive.length)] ?? alive[0];
+    if (!who) return;
+    this.bubbles.get(who.id)?.root.destroy({ children: true });
+    const root = new Container();
+    const icon = new Text({ text: e.icon, style: { fontSize: 30, fontFamily: 'Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif' } });
+    icon.resolution = 3;
+    icon.anchor.set(0.5);
+    const words = new Text({
+      text: t(e.name),
+      style: { fontFamily: 'Nunito, Arial, Hiragino Sans, Yu Gothic, Noto Sans JP, sans-serif', fontWeight: '800', fontSize: 12, fill: '#2b1b24' },
+    });
+    words.resolution = 3;
+    words.anchor.set(0.5, 1);
+    const w = Math.max(48, words.width + 18);
+    const h = 54;
+    const g = new Graphics();
+    g.roundRect(-w / 2, -h - 8, w, h, 12).fill(0xffffff).stroke({ width: 2, color: PALETTE.outline });
+    g.poly([-6, -9, 6, -9, 0, 0]).fill(0xffffff).stroke({ width: 2, color: PALETTE.outline });
+    g.rect(-5, -11, 10, 4).fill(0xffffff);
+    icon.position.set(0, -h + 12);
+    words.position.set(0, -12);
+    root.addChild(g, icon, words);
+    this.floatLayer.addChild(root);
+    this.bubbles.set(who.id, { root, until: this.time + 3, x: who.x, y: who.y, born: this.time, icon, anim: e.anim });
+  }
+
   /** Keep the camera here for `hold` seconds (longer if something's already being watched). */
   private watchAt(x: number, y: number, hold: number): void {
     const s = this.state;
@@ -845,8 +883,17 @@ export class GameRenderer {
         b.y = p.y;
       }
       b.root.position.set(b.x, b.y - 48);
-      // Readable even when zoomed right out.
-      b.root.scale.set(Math.max(1, 0.8 / this.camera.zoom));
+      // Readable even when zoomed right out; an emote pops in first.
+      const age = b.born === undefined ? 1 : this.time - b.born;
+      const pop = age < 0.3 ? 0.4 + 0.6 * Math.sin((age / 0.3) * Math.PI * 0.75) / Math.sin(Math.PI * 0.75) : 1;
+      b.root.scale.set(Math.max(1, 0.8 / this.camera.zoom) * pop);
+      if (b.icon && !VIEW.calm) {
+        const k = this.time * Math.PI * 2;
+        b.icon.rotation = b.anim === 'wave' ? Math.sin(k) * 0.35 : b.anim === 'shake' ? Math.sin(k * 3) * 0.12 : 0;
+        b.icon.x = b.anim === 'shake' ? Math.sin(k * 3) * 2 : 0;
+        b.icon.scale.set(b.anim === 'spin' ? Math.cos(k * 0.6) : 1, 1);
+        b.icon.y = -42 - (b.anim === 'bounce' ? Math.abs(Math.sin(k * 0.8)) * 5 : 0);
+      }
     }
 
     // Silk ropes

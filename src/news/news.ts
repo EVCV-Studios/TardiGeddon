@@ -46,6 +46,67 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-09-medals-emotes',
+    date: '2026-12-09',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'Emotes and medal frames',
+        body: [
+          'Tap 😀 at the top of the screen in a match to pop an emote over one of your tardigrades. Everyone sees it, online too.',
+          '- Emotes: 👍 Nice! and 😂 Ha ha! are free; 👋 Hello! is earned with Slime; GG!, Noooo!, Respect., On fire!, Mind blown! and a spinning Bow down! crown are for coins.',
+          '- Only the ones in the list, never typed words, and one every few seconds. You never see emotes from players you’ve blocked.',
+          '- Medal frames dress up your medal cards and the big own-goal splash: the Plain badge is free; the Postage stamp is earned with Slime; Gold rim, Sticker, Comic pow and Neon badge are for coins. Pick one in ✎ Customise team.',
+        ],
+      },
+      es: {
+        title: 'Emotes y marcos de medallas',
+        body: [
+          'En una partida, toca 😀 arriba en la pantalla para mostrar un emote sobre uno de tus tardígrados. Todos lo ven, también online.',
+          '- Emotes: 👍 ¡Bien! y 😂 ¡Ja, ja! son gratis; 👋 ¡Hola! se gana con Slime; ¡GG!, ¡Noooo!, Respeto., ¡Imparable!, ¡Alucinante! y una corona giratoria ¡Inclinaos! son con monedas.',
+          '- Solo los de la lista, nunca palabras escritas, y uno cada pocos segundos. Nunca ves los emotes de jugadores que has bloqueado.',
+          '- Los marcos de medallas visten tus tarjetas de medallas y el gran aviso de autogol: la Insignia sencilla es gratis; el Sello postal se gana con Slime; Borde dorado, Pegatina, Pum de cómic e Insignia de neón son con monedas. Elige uno en ✎ Personalizar equipo.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Emotes e molduras de medalhas',
+        body: [
+          'Numa partida, toque em 😀 no topo da tela para mostrar um emote sobre um dos seus tardígrados. Todos veem, online também.',
+          '- Emotes: 👍 Boa! e 😂 Ha ha! são grátis; 👋 Olá! se ganha com Slime; GG!, Nãããão!, Respeito., Pegando fogo!, Que loucura! e uma coroa girando Curvem-se! são com moedas.',
+          '- Só os da lista, nunca palavras digitadas, e um a cada poucos segundos. Você nunca vê emotes de jogadores que bloqueou.',
+          '- As molduras de medalhas enfeitam seus cartões de medalha e o grande aviso de gol contra: o Emblema simples é grátis; o Selo postal se ganha com Slime; Borda dourada, Adesivo, Pow de quadrinhos e Emblema neon são com moedas. Escolha em ✎ Personalizar time.',
+        ],
+      },
+      de: {
+        title: 'Emotes und Medaillenrahmen',
+        body: [
+          'Tippe im Match oben auf 😀, um ein Emote über einem deiner Bärtierchen erscheinen zu lassen. Alle sehen es, auch online.',
+          '- Emotes: 👍 Super! und 😂 Haha! sind gratis; 👋 Hallo! gibt es für Slime; GG!, Neiiin!, Respekt., Läuft heiß!, Wahnsinn! und eine sich drehende Verbeugt euch!-Krone gibt es für Münzen.',
+          '- Nur die aus der Liste, nie getippte Wörter, und eins alle paar Sekunden. Emotes von Spielern, die du blockiert hast, siehst du nie.',
+          '- Medaillenrahmen schmücken deine Medaillenkarten und den großen Eigentor-Moment: Das Schlichte Abzeichen ist gratis; die Briefmarke gibt es für Slime; Goldrand, Sticker, Comic-Pow und Neon-Abzeichen gibt es für Münzen. Wähle einen unter ✎ Team anpassen.',
+        ],
+      },
+      fr: {
+        title: 'Émotes et cadres de médailles',
+        body: [
+          'En partie, touche 😀 en haut de l’écran pour faire apparaître une émote au-dessus d’un de tes tardigrades. Tout le monde la voit, en ligne aussi.',
+          '- Émotes : 👍 Bien joué ! et 😂 Ha ha ! sont gratuites ; 👋 Coucou ! se gagne avec du Slime ; GG !, Nooon !, Respect., En feu !, Hallucinant ! et une couronne qui tourne Inclinez-vous ! sont contre des pièces.',
+          '- Seulement celles de la liste, jamais de mots tapés, et une toutes les quelques secondes. Tu ne vois jamais les émotes des joueurs que tu as bloqués.',
+          '- Les cadres de médailles habillent tes cartes de médailles et le grand moment du but contre son camp : le Badge simple est gratuit ; le Timbre-poste se gagne avec du Slime ; Bord doré, Autocollant, Pow de BD et Badge néon sont contre des pièces. Choisis-en un dans ✎ Personnaliser l’équipe.',
+        ],
+      },
+      ja: {
+        title: 'エモートとメダルの枠',
+        body: [
+          '試合中、画面上の😀をタップすると、自分のクマムシの上にエモートが出ます。オンラインでも全員に見えます。',
+          '- エモート：👍 ナイス！と😂 あはは！は無料、👋 やあ！はスライムで、GG！・いやぁぁ！・リスペクト。・絶好調！・頭爆発！・回る王冠のひれ伏せ！はコインで。',
+          '- リストにあるものだけで、文字の入力はできません。数秒に1回まで。ブロックしたプレイヤーのエモートは表示されません。',
+          '- メダルの枠はメダルカードと大きなオウンゴール演出を飾ります：シンプルなバッジは無料、切手はスライムで、金のふち・ステッカー・マンガのドカーン・ネオンバッジはコインで。「✎ チームをカスタマイズ」で選べます。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-09-trails-tags',
     date: '2026-12-09',
     kind: 'update',

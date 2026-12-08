@@ -9,7 +9,8 @@ import { CPU_SKILLS } from '../ai/skills';
 import { TIERS } from '../stats/rank';
 import { ARENAS } from '../render/arenas';
 import { AIM_STYLES, FX_STYLES } from '../render/cosmetics';
-import { DANCES, GRAVES, PARTIES, POPS } from '../render/finales';
+import { DANCES, GRAVES, PARTIES, POPS, SPLASHES } from '../render/finales';
+import { EMOTES } from '../render/emotes';
 import { FACES, OOPS_POSES } from '../render/faces';
 import { CHUTES, ROPES, TAGS, TRAILS } from '../render/gear';
 import { HATS } from '../render/hats';
@@ -40,6 +41,8 @@ export function DATA_KEYS(): string[] {
     ...ROPES,
     ...TRAILS,
     ...TAGS,
+    ...SPLASHES,
+    ...EMOTES,
     ...HATS,
     ...SEASONS,
     ...SKINS,

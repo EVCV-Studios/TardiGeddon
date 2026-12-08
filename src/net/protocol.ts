@@ -36,6 +36,8 @@ export interface LobbyTeam {
   /** Shot trail and name tag looks (shop cosmetics). */
   trail?: string;
   tag?: string;
+  /** Medal frame (shop cosmetic). */
+  splash?: string;
   /** Tardi names (cleaned up by the server). */
   names: string[];
   /** How Fire charges this player's throws (Settings → Controls; Team.charge). */
@@ -79,7 +81,9 @@ export type ClientMsg =
   | { t: 'resync' }
   | { t: 'leave' }
   /** Report the player in slot `idx` (reason: 'name' | 'contact' | 'cheating' | 'other'). */
-  | { t: 'report'; idx: number; reason: string };
+  | { t: 'report'; idx: number; reason: string }
+  /** Pop an emote (render/emotes.ts) over one of your tardis; the server checks you own it and how often. */
+  | { t: 'emote'; id: string };
 
 export type ServerMsg =
   /** A friend invites you to their room (server/friends.ts). */
@@ -94,6 +98,8 @@ export type ServerMsg =
   | { t: 'snapshot'; state: string; teams: TeamConfig[]; you: number }
   /** Quick play: how many players are waiting (including you). */
   | { t: 'queue'; waiting: number }
+  /** A player's emote, for everyone in the room: `team` is their slot. */
+  | { t: 'emote'; team: number; id: string }
   | { t: 'error'; msg: string };
 
 export function toWire(f: InputFrame): WireFrame {
