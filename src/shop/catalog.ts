@@ -12,6 +12,8 @@
 // Anything not listed here is free for everyone. Never rename an item id
 // once it has been sold or unlocked: inventories store it.
 
+import { GOLD_HATS, goldHatId } from '../render/hats';
+
 /**
  * aim: how your aim marker and power bar look; fx: how your explosions look;
  * arena: the sky, hills, water and ground you see (only you see it);
@@ -34,6 +36,8 @@ export interface ShopItem {
   coins?: number;
   /** ... or in Slime (exactly one of the two). */
   slime?: number;
+  /** A gold version: only sold to someone who owns this item (the plain one) already. */
+  requires?: string;
 }
 
 export interface CoinPack {
@@ -384,7 +388,29 @@ export const BUNDLES: Bundle[] = [
   { id: 'bundle:night', name: 'Night Ninja', blurb: 'Strike from the shadows under the stars.', items: ['hat:ninja', 'skin:shadow', 'fx:shadow', 'arena:night'], coins: 3850 },
   { id: 'bundle:volcano', name: 'Volcano Lair', blurb: 'Live dangerously beside the lava sea.', items: ['hat:knight', 'skin:ruby', 'aim:laser', 'arena:volcano'], coins: 4300 },
   { id: 'bundle:royal', name: 'Royal Treasury', blurb: 'The finest things in the shop.', items: ['hat:imperial', 'skin:diamond', 'aim:gold', 'fx:gold'], coins: 8800 },
+  // Team sets: a whole team look, from hat to confetti, about 20% off the parts.
+  { id: 'bundle:partyset', name: 'Party Animal set', blurb: 'Hat, skin, face, dance, confetti and trail for a team that never stops partying.', items: ['hat:party', 'skin:bubblegum', 'face:sparkle', 'dance:floss', 'party:hearts', 'trail:hearts'], coins: 2700 },
+  { id: 'bundle:hauntset', name: 'Haunted set', blurb: 'A ghostly team from hat to headstone, with a glowing name tag.', items: ['hat:witch', 'skin:ghost', 'dance:moonwalk', 'pop:ghost', 'grave:ghost', 'tag:neon'], coins: 3350 },
+  { id: 'bundle:coolset', name: 'Too Cool set', blurb: 'Shades on, headphones in, comet trail behind.', items: ['hat:headphones', 'skin:neon', 'face:shades', 'dance:helicopter', 'trail:comet'], coins: 4450 },
+  { id: 'bundle:natureset', name: 'Back to Nature set', blurb: 'Froggy, ladybird, leaves and vines: a team straight from the pond.', items: ['hat:frog', 'skin:ladybug', 'party:leaves', 'chute:dandelion', 'rope:vine', 'oops:leaf'], coins: 2150 },
+  { id: 'bundle:champset', name: 'Champion set', blurb: 'Halo, gold skin, gold tags, gold chain and a confetti finale.', items: ['hat:halo', 'skin:gold', 'party:tardis', 'splash:gold', 'tag:gold', 'rope:gold'], coins: 6000 },
 ];
+
+/**
+ * Gold versions of hats (render/hats.ts GOLD_HATS): coins only, and only once
+ * the plain hat is owned. Each is listed right after its plain hat.
+ */
+const GOLD_PRICES: Record<string, number> = { wizard: 600, pirate: 600, viking: 600, cowboy: 600, ninja: 800, knight: 1400, witch: 1400, unicorn: 2500, astronaut: 3200, dragon: 3200 };
+for (const [base, name] of GOLD_HATS) {
+  const at = SHOP_ITEMS.findIndex((i) => i.id === `hat:${base}`);
+  if (at < 0) continue;
+  SHOP_ITEMS.splice(at + 1, 0, { id: `hat:${goldHatId(base)}`, kind: 'hat', ref: goldHatId(base), name, blurb: 'The same hat, cast in gold. Sparkles included.', rarity: 'legendary', coins: GOLD_PRICES[base], requires: `hat:${base}` });
+}
+
+/** May this player buy the item yet? (A gold version needs its plain one first.) */
+export function canBuy(item: ShopItem, owned: readonly string[]): boolean {
+  return !item.requires || owned.includes(item.requires);
+}
 
 export function bundle(id: string): Bundle | undefined {
   return BUNDLES.find((b) => b.id === id);
@@ -494,7 +520,8 @@ export function giftable(id: string): { coins: number; items: string[]; name: st
   const set = bundle(id);
   if (set) return { coins: set.coins, items: set.items, name: `${set.name} bundle` };
   const item = shopItem(id);
-  if (item && item.coins !== undefined) return { coins: item.coins, items: [item.id], name: item.name };
+  // Gold versions need the plain one, which the friend may not have: not giftable.
+  if (item && item.coins !== undefined && !item.requires) return { coins: item.coins, items: [item.id], name: item.name };
   return undefined;
 }
 

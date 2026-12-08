@@ -6,7 +6,7 @@ import { Container, Graphics, Text } from 'pixi.js';
 import type { Tardi } from '../sim/types';
 import { PALETTE, VIEW, hex } from './palette';
 import { mixColor } from './cosmetics';
-import { drawHatPixi } from './hats';
+import { drawHatPixi, isGoldHat } from './hats';
 import { dancePose } from './finales';
 import { patternMarks, skinById, type SkinDef } from './skins';
 
@@ -346,6 +346,8 @@ export class TardiView {
   private chute = new Graphics();
   /** Armour plates over the back (Scheme.armour), shown while any are left. */
   private plates = new Graphics();
+  /** A gold hat's twinkle (render/hats.ts GOLD_HATS). */
+  private glint = new Graphics();
   private armourText: Text;
   private shownArmour: number;
   private skin: SkinDef;
@@ -388,6 +390,13 @@ export class TardiView {
     this.drawReaction('normal');
     const hatLayer = new Graphics();
     drawHatPixi(hatLayer, hat, teamColor, 2.5, -6.6, 4);
+    // A gold hat twinkles now and then.
+    if (isGoldHat(hat)) {
+      const q = 0.9;
+      this.glint.poly([0, -3.4, q, -q, 3.4, 0, q, q, 0, 3.4, -q, q, -3.4, 0, -q, -q]).fill(0xffffff);
+      this.glint.position.set(6, -12);
+      hatLayer.addChild(this.glint);
+    }
     drawPlates(this.plates);
     this.body.addChild(g, this.face, hatLayer, this.plates, this.legs);
     // Lift the art so the claws rest on the physics circle's bottom.
@@ -426,6 +435,13 @@ export class TardiView {
   }
 
   update(t: Tardi, x: number, y: number, time: number, active: boolean, showLabels: boolean): void {
+    if (this.glint.parent) {
+      // A quick flash every couple of seconds (held still in calm mode).
+      const k = (time * 0.55 + t.id * 0.37) % 1;
+      const s = VIEW.calm ? 0.8 : k < 0.18 ? Math.sin((k / 0.18) * Math.PI) : 0;
+      this.glint.scale.set(s);
+      this.glint.rotation = k * 3;
+    }
     this.root.position.set(x, y);
     this.body.scale.x = t.facing;
     // Breathing / bobbing

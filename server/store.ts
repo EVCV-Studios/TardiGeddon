@@ -529,7 +529,7 @@ export async function earnSlime(db: Pool, r: { userId: string; mode: 'online' | 
   }
 }
 
-export type UnlockResult = 'ok' | 'owned' | 'unknown' | 'poor';
+export type UnlockResult = 'ok' | 'owned' | 'unknown' | 'poor' | 'needs';
 
 /** Spend coins or Slime on a shop item, all or nothing. */
 export async function unlockItem(db: Pool, userId: string, itemId: string): Promise<UnlockResult> {
@@ -544,6 +544,14 @@ export async function unlockItem(db: Pool, userId: string, itemId: string): Prom
     if (have.rowCount) {
       await c.query('ROLLBACK');
       return 'owned';
+    }
+    // A gold version only for someone who owns the plain one.
+    if (item.requires) {
+      const base = await c.query('SELECT 1 FROM inventory WHERE user_id = $1 AND item = $2', [userId, item.requires]);
+      if (!base.rowCount) {
+        await c.query('ROLLBACK');
+        return 'needs';
+      }
     }
     const paid = await c.query(`UPDATE wallet SET ${currency} = ${currency} - $2::int WHERE user_id = $1 AND ${currency} >= $2::int`, [userId, price]);
     if (paid.rowCount !== 1) {

@@ -46,6 +46,61 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-09-gold-sets',
+    date: '2026-12-09',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'Gold hats and team sets',
+        body: [
+          'Love your hat? Upgrade it: ten hats now come in gold, with sparkles that twinkle in matches. Own the plain hat first, then find its gold version right after it in the Shop.',
+          '- Gold: wizard, pirate, Viking, cowboy, ninja, knight, witch, unicorn, space helmet and dragon.',
+          '- Five team sets: a whole team look, hat to confetti, for about 20% less than the parts: Party Animal, Haunted, Too Cool, Back to Nature and Champion. Already own some? You only pay for the rest.',
+        ],
+      },
+      es: {
+        title: 'Sombreros dorados y sets de equipo',
+        body: [
+          '¿Te encanta tu sombrero? Mejóralo: diez sombreros tienen ahora versión dorada, con destellos que brillan en las partidas. Consigue antes el sombrero normal y encontrarás su versión dorada justo después en la Tienda.',
+          '- Dorados: mago, pirata, vikingo, vaquero, ninja, caballero, bruja, unicornio, casco espacial y dragón.',
+          '- Cinco sets de equipo: el look completo, del sombrero al confeti, por un 20% menos que las piezas: Fiestero, Embrujado, Superguay, Vuelta a la naturaleza y Campeón. ¿Ya tienes alguna pieza? Solo pagas el resto.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Chapéus dourados e conjuntos de time',
+        body: [
+          'Ama seu chapéu? Faça um upgrade: dez chapéus agora têm versão dourada, com brilhos que piscam nas partidas. Tenha o chapéu normal primeiro e encontre a versão dourada logo depois dele na Loja.',
+          '- Dourados: mago, pirata, viking, caubói, ninja, cavaleiro, bruxa, unicórnio, capacete espacial e dragão.',
+          '- Cinco conjuntos de time: o visual completo, do chapéu ao confete, por cerca de 20% menos que as peças: Festeiro, Assombrado, Descolado, De volta à natureza e Campeão. Já tem algumas? Você só paga o resto.',
+        ],
+      },
+      de: {
+        title: 'Goldene Hüte und Team-Sets',
+        body: [
+          'Du liebst deinen Hut? Rüste ihn auf: Zehn Hüte gibt es jetzt in Gold, mit Funkeln, das im Match glitzert. Hol dir zuerst den normalen Hut, dann findest du seine goldene Version direkt dahinter im Shop.',
+          '- Gold: Zauberer, Pirat, Wikinger, Cowboy, Ninja, Ritter, Hexe, Einhorn, Raumhelm und Drache.',
+          '- Fünf Team-Sets: ein ganzer Team-Look vom Hut bis zum Konfetti, rund 20 % günstiger als die Einzelteile: Partytier, Spuk, Supercool, Zurück zur Natur und Champion. Schon ein paar Teile? Du zahlst nur den Rest.',
+        ],
+      },
+      fr: {
+        title: 'Chapeaux dorés et sets d’équipe',
+        body: [
+          'Tu adores ton chapeau ? Améliore-le : dix chapeaux existent maintenant en or, avec des paillettes qui scintillent en partie. Prends d’abord le chapeau normal, puis trouve sa version dorée juste après dans la Boutique.',
+          '- En or : magicien, pirate, viking, cow-boy, ninja, chevalier, sorcière, licorne, casque spatial et dragon.',
+          '- Cinq sets d’équipe : un look complet, du chapeau aux confettis, pour environ 20 % de moins que les pièces : Fêtard, Hanté, Trop cool, Retour à la nature et Champion. Tu en as déjà une partie ? Tu ne paies que le reste.',
+        ],
+      },
+      ja: {
+        title: '金の帽子とチームセット',
+        body: [
+          'お気に入りの帽子をアップグレード：10種類の帽子に金バージョンが登場。試合中にキラッと光ります。先に通常の帽子を手に入れると、ショップでそのすぐ後に金バージョンが並びます。',
+          '- 金：魔法使い・海賊・バイキング・カウボーイ・忍者・騎士・魔女・ユニコーン・宇宙ヘルメット・ドラゴン。',
+          '- チームセット5種：帽子から紙吹雪までチームまるごと、単品より約20%お得：パーティー好き・おばけ・クールすぎ・自然に帰ろう・チャンピオン。一部を持っていれば、残りの分だけ払えばOK。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-09-hud-themes',
     date: '2026-12-09',
     kind: 'update',
