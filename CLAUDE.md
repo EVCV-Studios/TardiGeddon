@@ -45,6 +45,7 @@ The iOS app plan: `docs/IOS.md`.
   Runs on one machine only (host), so it may use non-deterministic code.
 - Weapons are data in `src/sim/weapons.ts`.
 - Easter eggs: the list in `src/eggs.ts`, what sets each off in `src/eggRules.ts`, a test per egg in `tests/eggs.test.ts`. Never remove one (some are mentioned on social media). How to add one: `docs/EASTER_EGGS.md`.
+- Seasonal events (worlds, double Slime, free hats, the website's /events): the calendar in `src/render/seasons.ts`, see `docs/SEASONS.md`. Keep its Lunar New Year table filled in (a test warns three years ahead).
 
 ## Conventions
 

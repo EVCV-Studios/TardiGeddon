@@ -15,6 +15,7 @@ import { fromWire, toWire, type WireFrame } from '../net/protocol';
 
 export { CHALLENGE_KINDS, TARGET_COUNT, TARGET_TURNS, challengeDay, isChallengeKind, type ChallengeKind } from './meta';
 import { TARGET_COUNT, TARGET_TURNS, type ChallengeKind } from './meta';
+import { currentSeason } from '../render/seasons';
 
 /** Longest run the server will play through (15 minutes of game time). */
 export const MAX_FRAMES = TICK_RATE * 60 * 15;
@@ -41,11 +42,17 @@ const TARGETS: TeamConfig = {
 const GHOST: TeamConfig = { name: 'Ghost', color: 0x9aa4ad, cpu: true, names: ['Ghost'] };
 
 /** The match for a challenge day. Your team's looks are yours; nothing else is. */
+/** During a seasonal event the Daily challenge is played in the event's world (scenery only). */
+function eventArena(day: string): { arena?: string } {
+  const season = currentSeason(new Date(day + 'T12:00:00Z'));
+  return season ? { arena: season.arena } : {};
+}
+
 export function challengeWorld(kind: ChallengeKind, day: string, you: TeamConfig): WorldConfig {
   const seed = challengeSeed(day, kind);
   const player = { ...you, cpu: false, names: you.names?.slice(0, 1) };
   if (kind === 'rope') {
-    return { seed, teams: [player, GHOST], scheme: { ...presetScheme('roperace'), raceRounds: 3 } };
+    return { seed, teams: [player, GHOST], scheme: { ...presetScheme('roperace'), raceRounds: 3, ...eventArena(day) } };
   }
   return {
     seed,
@@ -66,6 +73,7 @@ export function challengeWorld(kind: ChallengeKind, day: string, you: TeamConfig
       weather: false,
       // The map of the week (maps/rotation.ts), the same for everyone.
       mapStyle: dailyMap(day, seed),
+      ...eventArena(day),
     },
   };
 }

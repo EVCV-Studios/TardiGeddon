@@ -46,6 +46,79 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-09-seasons',
+    date: '2026-12-09',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'Seasonal events: double Slime and a free hat',
+        body: [
+          'Events now come round by themselves through the year, with three new ones: a Spring egg hunt over the Easter weekend, Lunar New Year, and TardiGeddon’s birthday on 1–3 December.',
+          '- Double Slime for every match while an event is on.',
+          '- A free hat for each event, yours to keep once you finish a match during it. Event hats are never sold.',
+          '- Each event has its own world, and the Daily challenge is played in it.',
+          '- During the egg hunt, the hidden eggs turn up far more often.',
+          'Every event and its next dates: tardigeddon.com/events. The Winter festival starts on 10 December.',
+        ],
+      },
+      es: {
+        title: 'Eventos de temporada: Baba doble y un gorro gratis',
+        body: [
+          'Los eventos llegan solos a lo largo del año, y hay tres nuevos: una búsqueda de huevos de primavera el fin de semana de Pascua, el Año Nuevo Lunar y el cumpleaños de TardiGeddon del 1 al 3 de diciembre.',
+          '- Baba doble en cada partida mientras dura un evento.',
+          '- Un gorro gratis por evento, tuyo para siempre al terminar una partida durante él. Los gorros de evento nunca se venden.',
+          '- Cada evento tiene su propio mundo, y el desafío diario se juega en él.',
+          '- Durante la búsqueda de huevos, los huevos escondidos aparecen mucho más a menudo.',
+          'Todos los eventos y sus próximas fechas: tardigeddon.com/events. El Festival de invierno empieza el 10 de diciembre.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Eventos sazonais: Gosma em dobro e um chapéu grátis',
+        body: [
+          'Os eventos agora chegam sozinhos ao longo do ano, com três novos: uma caça aos ovos de primavera no fim de semana da Páscoa, o Ano Novo Lunar e o aniversário do TardiGeddon de 1 a 3 de dezembro.',
+          '- Gosma em dobro em toda partida enquanto um evento estiver rolando.',
+          '- Um chapéu grátis por evento, seu para sempre ao terminar uma partida durante ele. Chapéus de evento nunca são vendidos.',
+          '- Cada evento tem seu próprio mundo, e o desafio diário é jogado nele.',
+          '- Durante a caça aos ovos, os ovos escondidos aparecem com muito mais frequência.',
+          'Todos os eventos e as próximas datas: tardigeddon.com/events. O Festival de inverno começa em 10 de dezembro.',
+        ],
+      },
+      de: {
+        title: 'Saison-Events: doppelter Schleim und ein Gratis-Hut',
+        body: [
+          'Events kommen jetzt von selbst übers Jahr, dazu drei neue: eine Frühlings-Eiersuche am Osterwochenende, das Mondneujahr und TardiGeddons Geburtstag vom 1. bis 3. Dezember.',
+          '- Doppelter Schleim für jedes Match, solange ein Event läuft.',
+          '- Ein Gratis-Hut pro Event, der dir gehört, sobald du währenddessen ein Match beendest. Event-Hüte werden nie verkauft.',
+          '- Jedes Event hat seine eigene Welt, und die tägliche Herausforderung wird darin gespielt.',
+          '- Während der Eiersuche tauchen die versteckten Eier viel öfter auf.',
+          'Alle Events und ihre nächsten Termine: tardigeddon.com/events. Das Winterfest beginnt am 10. Dezember.',
+        ],
+      },
+      fr: {
+        title: 'Événements de saison : Slime doublé et un chapeau offert',
+        body: [
+          'Les événements reviennent maintenant tout seuls au fil de l’année, avec trois nouveaux : une chasse aux œufs du printemps le week-end de Pâques, le Nouvel An lunaire et l’anniversaire de TardiGeddon du 1er au 3 décembre.',
+          '- Slime doublé à chaque partie pendant un événement.',
+          '- Un chapeau offert par événement, à toi pour de bon dès que tu finis une partie pendant celui-ci. Les chapeaux d’événement ne sont jamais vendus.',
+          '- Chaque événement a son propre monde, et le défi du jour s’y joue.',
+          '- Pendant la chasse aux œufs, les œufs cachés apparaissent bien plus souvent.',
+          'Tous les événements et leurs prochaines dates : tardigeddon.com/events. La Fête d’hiver commence le 10 décembre.',
+        ],
+      },
+      ja: {
+        title: '季節イベント：スライム2倍と無料の帽子',
+        body: [
+          'イベントが1年を通して自動で始まるようになりました。新イベントは3つ：イースターの週末の「春のエッグハント」、旧正月、そして12月1〜3日のTardiGeddonの誕生日です。',
+          '- イベント中はどのマッチでもスライムが2倍。',
+          '- イベントごとに無料の帽子。イベント中にマッチを最後まで遊べば、ずっとあなたのもの。イベントの帽子は販売しません。',
+          '- イベントごとに専用のワールドがあり、デイリーチャレンジもそのワールドで遊べます。',
+          '- エッグハント中は、隠れた卵がずっと見つかりやすくなります。',
+          'すべてのイベントと次の日程：tardigeddon.com/events。冬祭りは12月10日から始まります。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-09-map-rotation',
     date: '2026-12-09',
     kind: 'update',

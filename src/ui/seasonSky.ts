@@ -37,6 +37,12 @@ function decoration(now: Date): { bits: string[]; up?: boolean } | null {
       return south ? { bits: ['❄', '❅'] } : { bits: ['🫧'], up: true };
     case 'halloween':
       return { bits: ['🍂', '🍁', '🦇'] };
+    case 'egghunt':
+      return { bits: ['🥚', '🐣', '🌷'] };
+    case 'lunar':
+      return { bits: ['🏮', '✨'], up: true };
+    case 'birthday':
+      return { bits: ['🎈', '🎉', '🎂'], up: true };
     default:
       return null;
   }

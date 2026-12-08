@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EGGS, isEgg } from '../src/eggs';
-import { DUCK_ODDS, RAINBOW_ODDS, TICKLE_POKES, Tickles, UFO_ODDS, eggForEvent, eggForNames, eggUnderTap, rollSceneryEggs } from '../src/eggRules';
+import { DUCK_ODDS, EGG_HUNT_BOOST, RAINBOW_ODDS, TICKLE_POKES, Tickles, UFO_ODDS, eggForEvent, eggForNames, eggUnderTap, rollSceneryEggs } from '../src/eggRules';
 import { SWIM_ODDS, TORNADO_ODDS_STORM, tick } from '../src/sim/world';
 import { rngNext } from '../src/sim/math/prng';
 import { EMPTY_INPUT, type SimEvent } from '../src/sim/types';
@@ -90,6 +90,16 @@ describe('easter eggs', () => {
       expect(e.riddle.length).toBeGreaterThan(0);
       expect(e.how.length).toBeGreaterThan(10);
     }
+  });
+
+  it('turns up far more often during the Spring egg hunt', () => {
+    // A roll that finds nothing on a normal day finds the duck and the saucer that weekend.
+    const roll = (boost: number) => rollSceneryEggs(dice(1.5 / DUCK_ODDS, 0.5, 1.5 / UFO_ODDS, 0.5), 'sunny', 2000, boost);
+    expect(roll(1).duck).toBeNull();
+    expect(roll(1).ufo).toBe(false);
+    expect(roll(EGG_HUNT_BOOST).duck).not.toBeNull();
+    expect(roll(EGG_HUNT_BOOST).ufo).toBe(true);
+    expect(EGG_HUNT_BOOST).toBeGreaterThanOrEqual(3);
   });
 
   it('stays rare, and nothing is found by accident', () => {

@@ -79,3 +79,9 @@ seasonal arenas) and work out a calendar of events (fixed dates, moving ones
 like Easter, multi-day events) that the game and website read by themselves,
 with tests for the dates. Keep the Terms in mind: nothing time-limited for
 money (Terms 5.1.2); seasonal items for Slime or free are fine.
+
+Done 8 Dec 2026: the calendar is `src/render/seasons.ts` (fixed dates, Easter
+by sum, Lunar New Year from a table to 2045), with three new events (Spring egg
+hunt, Lunar New Year, birthday). Every event: its world, double Slime, a free
+hat kept for finishing a match, and the Daily challenge in its world. Website:
+an "On now" strip on the home page and `/events`. How it all fits: `docs/SEASONS.md`.

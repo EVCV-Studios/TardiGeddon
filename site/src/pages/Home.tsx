@@ -19,6 +19,7 @@ import { prefersReducedMotion } from '../motion/SmoothScroll';
 import { startedFromHtml } from '../boot';
 import SplitText from '../reactbits/SplitText';
 import { Mascot } from '../components/Mascot';
+import { EventBanner } from '../components/EventBanner';
 import { Clip } from '../components/Clip';
 import { Shot } from '../components/Shot';
 import { Link } from '../router';
@@ -120,6 +121,7 @@ export function Home() {
 
   return (
     <div ref={root}>
+      <EventBanner />
       <section className="hero">
         <div className="hero-head">
           <Mascot className="hero-mascot" label="The TardiGeddon mascot: a tardigrade in a red beanie" />

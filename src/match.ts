@@ -5,7 +5,7 @@
 
 import { eggForEvent, eggForNames } from './eggRules';
 import { shown } from './render/palette';
-import { account, myUnlockedWeapons, ownedItems, wearHud, refreshAccount, reportCpuMatch, wearArena, wearMusic, wearSounds, wornLooks } from './account/session';
+import { account, keepEventHats, myUnlockedWeapons, ownedItems, wearHud, refreshAccount, reportCpuMatch, wearArena, wearMusic, wearSounds, wornLooks } from './account/session';
 import { MatchTally } from './stats/tally';
 import { MedalWatch } from './stats/medals';
 import { champion, recordWin } from './stats/series';
@@ -67,7 +67,7 @@ import { noteMatchForReview } from './review';
 import { cpuForm, noteCpuResult } from './ai/form';
 import { flushUsage, setUsagePlace, usage, usageError } from './usage/usage';
 import type { USAGE_MODES } from './usage/catalog';
-import { canUse } from './shop/catalog';
+import { PROMO_ITEMS, canUse, shopItem } from './shop/catalog';
 import { EMOTES } from './render/emotes';
 
 const TICK_MS = 1000 / TICK_RATE;
@@ -830,6 +830,11 @@ export class Match {
             if (this.playback) {
               setTimeout(() => this.replayOver(), 3000);
               break;
+            }
+            // During a seasonal event, finishing a match keeps its hat (render/seasons.ts).
+            for (const id of keepEventHats()) {
+              const hat = shopItem(id) ?? PROMO_ITEMS.find((i) => i.id === id);
+              if (hat) setTimeout(() => !this.destroyed && this.hud.showBanner(t('🎁 Yours to keep: {name}', { name: t(hat.name) }), 0xd8a020, 4), 3500);
             }
             // Kept for Replays (the last few matches, on this device).
             const rec = this.matchRec.finish(this.state, (id) => teamLabel(this.state.teams[id]));

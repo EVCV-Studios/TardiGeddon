@@ -51,7 +51,7 @@ import { SUGGESTIONS_PER_IP_HOUR, addSuggestion, allow, listSuggestions, migrate
 import { createTurnstile, type Turnstile, type TurnstileAction, type TurnstileEnv } from './turnstile';
 
 export type { MeResponse };
-import { NO_STATS, earnSlime, replaceStripeCustomerId, setStripeCustomerId, stripeCustomerId, unlockBundle, unlockItem, walletOf, migrate, ownedItems, playerStats, purgeExpired, recordPurchase, recordResults, revokePurchase, salesReport, japanAlertsDue, buyGift, redeemGift, redeemPromo, saveAppSignIn, takeAppSignIn, cancelGift, giftsSent, controlsOf, saveControlsFor, ratingsOf, rateMatch, type MatchResult, supporterBadge } from './store';
+import { NO_STATS, earnSlime, grantEventHats, replaceStripeCustomerId, setStripeCustomerId, stripeCustomerId, unlockBundle, unlockItem, walletOf, migrate, ownedItems, playerStats, purgeExpired, recordPurchase, recordResults, revokePurchase, salesReport, japanAlertsDue, buyGift, redeemGift, redeemPromo, saveAppSignIn, takeAppSignIn, cancelGift, giftsSent, controlsOf, saveControlsFor, ratingsOf, rateMatch, type MatchResult, supporterBadge } from './store';
 import { sanitiseControls } from '../src/input/controls';
 import { migrateUsage, usageCounter } from './usage';
 import { googlePlayApi, playAccountTag, type PlayApi, type PlayEnv } from './googlePlay';
@@ -152,8 +152,11 @@ export async function createAccounts(
     appleIdToken?: (token: string, nonce?: string) => Promise<boolean>;
     /** Tests: stands in for Apple's token exchange and revoke endpoints. */
     appleTokens?: AppleTokenApi;
+    /** Tests: the day the seasonal events go by (double Slime, event hats; render/seasons.ts). */
+    eventDay?: () => Date;
   } = {},
 ) {
+  const eventDay = opts.eventDay ?? (() => new Date());
   if (!env.DATABASE_URL && !opts.db) throw new Error('DATABASE_URL is not set');
   const db = opts.db ?? new Pool({ connectionString: env.DATABASE_URL, max: 5 });
   const baseURL = env.BETTER_AUTH_URL ?? 'http://localhost:8787';
@@ -649,11 +652,12 @@ export async function createAccounts(
     // (XP first: it counts a first match once, not again as part of the earlier ones.)
     const xp = await earnXp(db, result);
     await recordResults(db, [result]);
-    const slime = await earnSlime(db, result);
+    const slime = await earnSlime(db, result, eventDay());
+    const eventItems = await grantEventHats(db, user.id, eventDay());
     const goals = await recordGoals(db, user.id, { mode: 'cpu', won: result.won, popped: result.popped });
     // That may have been the invited player's last match before their reward.
     await settleInvite(db, user.id);
-    json(res, 200, { ok: true, slime, xp, goals });
+    json(res, 200, { ok: true, slime, xp, goals, eventItems });
   }
 
   /** A new player says which friend invited them (by the friend's code). */
@@ -1614,7 +1618,8 @@ export async function createAccounts(
       // (XP first: it counts a first match once, not again as part of the earlier ones.)
       for (const r of results) await earnXp(db, { ...r, xp: r.slime });
       await recordResults(db, results);
-      for (const r of results) await earnSlime(db, r);
+      for (const r of results) await earnSlime(db, r, eventDay());
+      for (const r of results) await grantEventHats(db, r.userId, eventDay());
       // (An online room with only one account in it pays like a CPU game, so it isn't an online match for goals.)
       for (const r of results) await recordGoals(db, r.userId, { mode: r.mode === 'online' && r.slime !== 'cpu' ? 'online' : 'cpu', won: r.won, popped: r.popped });
       for (const r of results) await settleInvite(db, r.userId);

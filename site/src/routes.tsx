@@ -6,6 +6,7 @@ import { Legal } from './pages/Legal';
 import { NotFound } from './pages/NotFound';
 import { Leaderboards } from './pages/Leaderboards';
 import { Eggs } from './pages/Eggs';
+import { Events } from './pages/Events';
 import { HowToPlay } from './pages/HowToPlay';
 import { Weapons } from './pages/Weapons';
 import { Support } from './pages/Support';
@@ -21,6 +22,7 @@ export function PageFor({ path }: { path: string }) {
   if (path === '/') return <Home />;
   if (path === '/leaderboards') return <Leaderboards />;
   if (path === '/eggs') return <Eggs />;
+  if (path === '/events') return <Events />;
   if (path === '/how-to-play') return <HowToPlay />;
   if (path === '/weapons') return <Weapons />;
   if (path === '/support') return <Support />;

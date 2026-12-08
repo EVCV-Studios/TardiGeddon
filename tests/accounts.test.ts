@@ -166,10 +166,13 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
   }
   const linkToken = (m: Mail, param: string) => new RegExp(`^${GAME.replace(/[.?/]/g, '\\$&')}\\?${param}=(\\S+)$`, 'm').exec(m.text)?.[1] ?? '';
 
+  // A day with no seasonal event on (render/seasons.ts), unless a test says otherwise.
+  let eventDay = new Date('2026-12-08T12:00:00Z');
+
   beforeAll(async () => {
     accounts = await createAccounts(
       { DATABASE_URL: DB, BETTER_AUTH_SECRET: 'x'.repeat(16) + Math.random(), GAME_URL: GAME, TRUSTED_ORIGINS: IOS_APP, STRIPE_SECRET_KEY: 'sk_test_not_used', STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET, ADMIN_EMAILS: 'Boss@example.com', FOUNDER_UNTIL: '2000-01-01', FOUNDER_EMAILS: 'Founder@example.com', EARLY_BIRD_UNTIL: '2000-01-01', GOOGLE_CLIENT_ID: 'tardi-test.apps.googleusercontent.com', GOOGLE_CLIENT_SECRET: 'not-used' },
-      { stripe, mailer, play, appStore, appleIdToken, appleTokens, turnstile },
+      { stripe, mailer, play, appStore, appleIdToken, appleTokens, turnstile, eventDay: () => eventDay },
     );
     await accounts.db.query(`DELETE FROM purchase; DELETE FROM spend; DELETE FROM gift; DELETE FROM creator_payout; DELETE FROM creator_player; DELETE FROM creator; DELETE FROM "user"; DELETE FROM done_once WHERE name LIKE 'japan_alert_%';`);
     server = createServer((req, res) => void accounts.handle(req, res));
@@ -514,6 +517,27 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     expect(m.wallet.slime).toBe(100);
     expect(m.owned).toContain('weapon:pinball');
     expect(await accounts.playerFor({ cookie })).toMatchObject({ owned: ['weapon:pinball'] });
+  });
+
+  it('doubles Slime during a seasonal event and gives its hat for finishing a match', async () => {
+    const { cookie, id } = await signUp('event@example.com');
+    eventDay = new Date('2026-12-02T12:00:00Z'); // TardiGeddon's birthday
+    try {
+      const r = (await (await post('/api/stats/match', { won: true, popped: 2 }, cookie)).json()) as { slime: number; eventItems: string[] };
+      expect(r.slime).toBe(58);
+      expect(r.eventItems).toEqual(['hat:cake']);
+      expect((await me(cookie)).owned).toContain('hat:cake');
+      // Once is enough: the next match doesn't give it again.
+      accounts.resetLimits();
+      const r2 = (await (await post('/api/stats/match', { won: false, popped: 0 }, cookie)).json()) as { eventItems: string[] };
+      expect(r2.eventItems).toEqual([]);
+      // Online matches give it too.
+      eventDay = new Date('2026-12-15T12:00:00Z'); // winter festival
+      await accounts.recordResults([{ userId: id, mode: 'online', won: false, popped: 0, damage: 0, selfDamage: 0, selfPopped: 0 }]);
+      expect((await me(cookie)).owned).toContain('hat:earmuffs');
+    } finally {
+      eventDay = new Date('2026-12-08T12:00:00Z');
+    }
   });
 
   it('still grants items bought directly for money before coins existed, and takes them back on refund', async () => {

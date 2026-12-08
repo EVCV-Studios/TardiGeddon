@@ -40,6 +40,44 @@ function ring(cx: number, cy: number, rx: number, ry: number, t: number): number
   return pts;
 }
 
+/** A filled ellipse as one polygon. */
+function oval(cx: number, cy: number, rx: number, ry: number): number[] {
+  const n = 24;
+  const pts: number[] = [];
+  for (let i = 0; i < n; i++) pts.push(cx + Math.cos((i / n) * Math.PI * 2) * rx, cy + Math.sin((i / n) * Math.PI * 2) * ry);
+  return pts;
+}
+
+/** The top half of a ring: a headband seen from the front. */
+function band(cx: number, cy: number, rx: number, ry: number, t: number): number[] {
+  const n = 14;
+  const pts: number[] = [];
+  for (let i = 0; i <= n; i++) pts.push(cx - Math.cos((i / n) * Math.PI) * rx, cy - Math.sin((i / n) * Math.PI) * ry);
+  for (let i = n; i >= 0; i--) pts.push(cx - Math.cos((i / n) * Math.PI) * (rx - t), cy - Math.sin((i / n) * Math.PI) * (ry - t));
+  return pts;
+}
+
+/** A heart, centred at (x, y), about 2s across, as one polygon. */
+function heart(x: number, y: number, s: number, fill: Fill): Shape {
+  const pts: number[] = [];
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2;
+    pts.push(x + Math.sin(a) ** 3 * s, y - ((13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16) * s);
+  }
+  return { k: 'poly', pts, fill };
+}
+
+/** A five-petal flower centred at (x, y), radius r, as one polygon. */
+function flower(x: number, y: number, r: number, fill: Fill): Shape {
+  const pts: number[] = [];
+  for (let i = 0; i < 40; i++) {
+    const a = (i / 40) * Math.PI * 2;
+    const d = r * (0.72 + 0.28 * Math.abs(Math.cos(a * 2.5)));
+    pts.push(x + Math.sin(a) * d, y - Math.cos(a) * d);
+  }
+  return { k: 'poly', pts, fill };
+}
+
 export const HATS: HatDef[] = [
   {
     id: 'beanie',
@@ -582,6 +620,100 @@ export const HATS: HatDef[] = [
       { k: 'circle', x: 0, y: -0.2, r: 0.3, fill: 'cyan' },
       { k: 'circle', x: -0.8, y: -0.2, r: 0.22, fill: 'gold' },
       { k: 'circle', x: 0.8, y: -0.2, r: 0.22, fill: 'gold' },
+    ],
+  },
+  // Event hats (render/seasons.ts): free to keep for finishing a match during the event; never sold.
+  {
+    id: 'countdown',
+    name: 'Countdown party hat',
+    shapes: [
+      { k: 'poly', pts: [-0.85, 0.12, 0, -2.0, 0.85, 0.12], fill: 'team' },
+      { k: 'poly', pts: [-0.55, -0.5, 0.55, -0.5, 0.3, -1.1, -0.3, -1.1], fill: 'gold' },
+      { k: 'circle', x: 0, y: -2.1, r: 0.36, fill: 'gold' },
+    ],
+  },
+  {
+    id: 'heartboppers',
+    name: 'Heart boppers',
+    shapes: [
+      { k: 'poly', pts: [-0.5, -0.3, -0.38, -0.3, -0.82, -1.35, -0.94, -1.35], fill: 'ink' },
+      { k: 'poly', pts: [0.5, -0.3, 0.38, -0.3, 0.82, -1.35, 0.94, -1.35], fill: 'ink' },
+      { k: 'poly', pts: band(0, 0.75, 1.08, 0.95, 0.34), fill: 'pink' },
+      heart(-0.95, -1.75, 0.62, 'red'),
+      heart(0.95, -1.75, 0.62, 'red'),
+    ],
+  },
+  {
+    id: 'blossomcrown',
+    name: 'Blossom crown',
+    shapes: [
+      { k: 'poly', pts: [-1.05, 0.12, -1.05, -0.2, 1.05, -0.2, 1.05, 0.12], fill: 'green' },
+      ...[-0.85, 0, 0.85].flatMap((x, i): Shape[] => [
+        flower(x, i === 1 ? -0.66 : -0.46, 0.7, i === 1 ? 'white' : 'pink'),
+        { k: 'circle', x, y: i === 1 ? -0.62 : -0.42, r: 0.2, fill: 'gold' },
+      ]),
+    ],
+  },
+  {
+    id: 'sunvisor',
+    name: 'Sun visor',
+    shapes: [
+      { k: 'poly', pts: [-1.0, 0.2, -1.0, -0.62, 1.0, -0.62, 1.0, 0.2], fill: 'white' },
+      { k: 'poly', pts: [-0.1, -0.35, 2.0, -0.05, 1.85, 0.5, -0.1, 0.3], fill: 'team' },
+    ],
+  },
+  {
+    id: 'batbuddy',
+    name: 'Bat buddy',
+    shapes: [
+      { k: 'poly', pts: [-0.3, -0.6, -0.8, -1.25, -1.2, -1.0, -1.6, -1.35, -1.5, -0.6, -1.05, -0.55, -0.7, -0.25, -0.3, -0.3], fill: 'black' },
+      { k: 'poly', pts: [0.3, -0.6, 0.8, -1.25, 1.2, -1.0, 1.6, -1.35, 1.5, -0.6, 1.05, -0.55, 0.7, -0.25, 0.3, -0.3], fill: 'black' },
+      { k: 'poly', pts: [-0.4, -0.7, -0.32, -1.18, -0.08, -0.85, 0.08, -0.85, 0.32, -1.18, 0.4, -0.7], fill: 'black' },
+      { k: 'circle', x: 0, y: -0.55, r: 0.6, fill: 'black' },
+      { k: 'circle', x: -0.24, y: -0.62, r: 0.2, fill: 'amber' },
+      { k: 'circle', x: 0.24, y: -0.62, r: 0.2, fill: 'amber' },
+    ],
+  },
+  {
+    id: 'earmuffs',
+    name: 'Earmuffs',
+    shapes: [
+      { k: 'poly', pts: band(0, 0.8, 1.14, 1.04, 0.3), fill: 'silver' },
+      { k: 'circle', x: -1.08, y: 0.8, r: 0.55, fill: 'team' },
+      { k: 'circle', x: 1.08, y: 0.8, r: 0.55, fill: 'team' },
+    ],
+  },
+  {
+    id: 'paintedegg',
+    name: 'Painted eggshell',
+    shapes: [
+      { k: 'poly', pts: oval(0, -0.7, 0.85, 1.05), fill: 'cream' },
+      { k: 'poly', pts: [-0.84, -0.45, -0.42, -0.9, 0, -0.45, 0.42, -0.9, 0.84, -0.45, 0.8, 0.0, -0.8, 0.0], fill: 'pink' },
+      { k: 'circle', x: 0, y: -1.28, r: 0.28, fill: 'cyan' },
+      { k: 'poly', pts: [-1.0, 0.15, -0.72, -0.3, -0.36, 0.02, 0, -0.32, 0.36, 0.02, 0.72, -0.3, 1.0, 0.15], fill: 'white' },
+    ],
+  },
+  {
+    id: 'lantern',
+    name: 'Paper lantern',
+    shapes: [
+      { k: 'poly', pts: [-0.08, -1.8, 0.08, -1.8, 0.08, -2.3, -0.08, -2.3], fill: 'ink' },
+      { k: 'poly', pts: oval(0, -1.0, 1.0, 0.78), fill: 'red' },
+      { k: 'poly', pts: oval(0, -1.0, 0.36, 0.7), fill: 'crimson' },
+      { k: 'poly', pts: [-0.55, -1.62, 0.55, -1.62, 0.55, -1.95, -0.55, -1.95], fill: 'gold' },
+      { k: 'poly', pts: [-0.55, 0.1, 0.55, 0.1, 0.55, -0.32, -0.55, -0.32], fill: 'gold' },
+    ],
+  },
+  {
+    id: 'cake',
+    name: 'Birthday cake',
+    shapes: [
+      { k: 'poly', pts: [-0.12, -0.7, 0.12, -0.7, 0.12, -1.35, -0.12, -1.35], fill: 'team' },
+      { k: 'poly', pts: oval(0, -1.6, 0.2, 0.3), fill: 'amber' },
+      { k: 'poly', pts: [-1.0, 0.12, -1.0, -0.72, 1.0, -0.72, 1.0, 0.12], fill: 'pink' },
+      { k: 'poly', pts: [-1.05, -0.65, 1.05, -0.65, 1.05, -0.85, -1.05, -0.85, -1.05, -0.65, -0.7, -0.65, -0.6, -0.3, -0.45, -0.65, 0.2, -0.65, 0.32, -0.3, 0.45, -0.65], fill: 'white' },
+      { k: 'circle', x: -0.5, y: -0.98, r: 0.18, fill: 'red' },
+      { k: 'circle', x: 0.55, y: -0.98, r: 0.18, fill: 'red' },
     ],
   },
 ];
