@@ -46,6 +46,129 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-08-face-reactions',
+    date: '2026-12-08',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'Tardigrades with feelings',
+        body: [
+          'Your tardigrades now react to what happens to them.',
+          '- They squint while you aim, see spirals when they’re hit, panic when they’re sent flying and beam when they win. And they blink.',
+          '- The camera moves in closer for a moment on big hits and on the winners.',
+          '- On phones held sideways the view is a little closer, so you can see their faces. Each turn it zooms out just enough to show the nearest enemy. Pinch to zoom yourself, as before.',
+          '- Calmer effects (in Settings) leaves out the close-ups and the face pops.',
+        ],
+      },
+      es: {
+        title: 'Tardígrados con sentimientos',
+        body: [
+          'Tus tardígrados ahora reaccionan a lo que les pasa.',
+          '- Entrecierran los ojos al apuntar, ven espirales cuando les dan, se asustan cuando salen volando y sonríen cuando ganan. Y parpadean.',
+          '- La cámara se acerca un momento en los golpes grandes y en los ganadores.',
+          '- En el móvil en horizontal, la vista está un poco más cerca para que veas sus caras. En cada turno se aleja lo justo para mostrar al enemigo más cercano. Pellizca para hacer zoom tú, como antes.',
+          '- Efectos más suaves (en Ajustes) quita los acercamientos y los gestos animados.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Tardígrados com sentimentos',
+        body: [
+          'Seus tardígrados agora reagem ao que acontece com eles.',
+          '- Eles apertam os olhos enquanto você mira, veem espirais quando são atingidos, entram em pânico quando saem voando e sorriem quando vencem. E piscam.',
+          '- A câmera chega mais perto por um instante nos golpes grandes e nos vencedores.',
+          '- No celular deitado, a visão fica um pouco mais perto para você ver as caras deles. A cada turno ela se afasta só o bastante para mostrar o inimigo mais próximo. Faça pinça para dar zoom você mesmo, como antes.',
+          '- Efeitos mais calmos (em Ajustes) tira as aproximações e as caretas animadas.',
+        ],
+      },
+      de: {
+        title: 'Bärtierchen mit Gefühlen',
+        body: [
+          'Deine Bärtierchen reagieren jetzt auf das, was ihnen passiert.',
+          '- Sie kneifen beim Zielen die Augen zusammen, sehen Spiralen, wenn sie getroffen werden, geraten in Panik, wenn sie fliegen, und strahlen, wenn sie gewinnen. Und sie blinzeln.',
+          '- Bei großen Treffern und bei den Gewinnern rückt die Kamera kurz näher heran.',
+          '- Auf quer gehaltenen Handys ist die Ansicht etwas näher, damit du ihre Gesichter siehst. In jedem Zug zoomt sie gerade so weit heraus, dass der nächste Gegner zu sehen ist. Mit zwei Fingern zoomst du wie bisher selbst.',
+          '- Ruhigere Effekte (in den Einstellungen) lässt die Nahaufnahmen und das Aufploppen der Gesichter weg.',
+        ],
+      },
+      fr: {
+        title: 'Des tardigrades qui ont des émotions',
+        body: [
+          'Tes tardigrades réagissent maintenant à ce qui leur arrive.',
+          '- Ils plissent les yeux quand tu vises, voient des spirales quand ils sont touchés, paniquent quand ils s’envolent et rayonnent quand ils gagnent. Et ils clignent des yeux.',
+          '- La caméra se rapproche un instant sur les gros coups et sur les gagnants.',
+          '- Sur un téléphone tenu à l’horizontale, la vue est un peu plus proche pour voir leurs têtes. À chaque tour, elle recule juste assez pour montrer l’ennemi le plus proche. Pince pour zoomer toi-même, comme avant.',
+          '- Effets plus doux (dans les Paramètres) retire les gros plans et les expressions qui grossissent.',
+        ],
+      },
+      ja: {
+        title: '表情ゆたかなクマムシ',
+        body: [
+          'クマムシが、起きたことに反応するようになりました。',
+          '- ねらう時は目を細め、当たると目がぐるぐる、吹き飛ばされるとあわて、勝つとにっこり。まばたきもします。',
+          '- 大きな一撃や勝者の場面では、カメラが少しだけ寄ります。',
+          '- スマホを横向きにした時は、表情が見えるよう画面が少し近くなります。各ターンの始めに、いちばん近い敵が見えるところまで引きます。これまでどおりピンチで自由にズームできます。',
+          '- 設定の「控えめな演出」では、寄りと表情のポップを省きます。',
+        ],
+      },
+    },
+  },
+  {
+    id: '2026-12-08-faces-shop',
+    date: '2027-01-15',
+    kind: 'coming',
+    stage: 'next',
+    text: {
+      en: {
+        title: 'Faces in the shop',
+        body: [
+          'A new look to collect: faces, each with its own reactions.',
+          '- Sleepy, Sparkle, Derp, Cyclops and more, for coins, like hats and skins.',
+          '- Looks only: a face never changes how big your tardigrade is or how it plays.',
+        ],
+      },
+      es: {
+        title: 'Caras en la tienda',
+        body: [
+          'Un nuevo aspecto para coleccionar: caras, cada una con sus propias reacciones.',
+          '- Dormilona, Brillos, Despistada, Cíclope y más, con monedas, como los sombreros y las pieles.',
+          '- Solo aspecto: una cara nunca cambia el tamaño de tu tardígrado ni cómo juega.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Caras na loja',
+        body: [
+          'Um novo visual para colecionar: caras, cada uma com suas próprias reações.',
+          '- Sonolenta, Brilhante, Lesada, Ciclope e mais, com moedas, como os chapéus e as peles.',
+          '- Só visual: uma cara nunca muda o tamanho do seu tardígrado nem como ele joga.',
+        ],
+      },
+      de: {
+        title: 'Gesichter im Shop',
+        body: [
+          'Ein neuer Look zum Sammeln: Gesichter, jedes mit eigenen Reaktionen.',
+          '- Schläfrig, Glitzer, Schusselig, Zyklop und mehr, für Münzen, wie Hüte und Skins.',
+          '- Nur Optik: Ein Gesicht ändert nie, wie groß dein Bärtierchen ist oder wie es spielt.',
+        ],
+      },
+      fr: {
+        title: 'Des têtes dans la boutique',
+        body: [
+          'Un nouveau look à collectionner : des têtes, chacune avec ses propres réactions.',
+          '- Endormi, Paillettes, Ahuri, Cyclope et d’autres, avec des pièces, comme les chapeaux et les skins.',
+          '- Juste l’apparence : une tête ne change jamais la taille de ton tardigrade ni sa façon de jouer.',
+        ],
+      },
+      ja: {
+        title: 'ショップに「顔」',
+        body: [
+          '新しく集められる見た目：顔。それぞれに専用のリアクションがあります。',
+          '- ねむそう、キラキラ、ぽけー、ひとつ目など。帽子やスキンと同じくコインで。',
+          '- 見た目だけ：顔でクマムシの大きさや強さが変わることはありません。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-08-email-confirm-app',
     date: '2026-12-08',
     kind: 'update',

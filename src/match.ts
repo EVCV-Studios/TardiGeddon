@@ -876,6 +876,7 @@ export class Match {
         p.moved = true;
         cam.manualUntil = performance.now() + 3000;
         cam.held = true;
+        cam.userZoom = true;
         return;
       }
       const dx = e.clientX - p.x;
@@ -916,6 +917,7 @@ export class Match {
       e.preventDefault();
       const cam = this.renderer.camera;
       cam.zoom = Math.max(this.renderer.minZoom(), Math.min(3, cam.zoom * (e.deltaY > 0 ? 0.9 : 1.1)));
+      cam.userZoom = true;
     };
   }
 

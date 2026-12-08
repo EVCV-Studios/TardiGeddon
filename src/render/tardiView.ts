@@ -1,5 +1,5 @@
 // Vector-cartoon tardigrade, drawn from layered shapes so cosmetics
-// (hats, colours) can be swapped as extra layers later.
+// (hats, colours) can be swapped as extra layers, and the face can react.
 
 import { tardiLabel } from '../net/blocked';
 import { Container, Graphics, Text } from 'pixi.js';
@@ -11,7 +11,7 @@ import { patternMarks, skinById, type SkinDef } from './skins';
 
 const O = PALETTE.outline;
 
-export function drawTardiBody(g: Graphics, teamColor: number, hat = 'beanie', skinId = 'classic'): void {
+export function drawTardiBody(g: Graphics, teamColor: number, skinId = 'classic'): void {
   const skin = skinById(skinId);
   // Back legs (darker, behind the body)
   for (const lx of [-5, 4]) {
@@ -32,18 +32,77 @@ export function drawTardiBody(g: Graphics, teamColor: number, hat = 'beanie', sk
   // Team collar: a band in the team colour behind the head, so every team looks different whatever the skin.
   g.moveTo(0, -8.4).quadraticCurveTo(-1.6, -1, 0, 6.4).lineTo(3, 6.1).quadraticCurveTo(1.4, -1, 3, -8.1).closePath();
   g.fill(teamColor).stroke({ width: 1, color: O });
-  // Round mouth / snout
-  g.circle(11.5, 0.5, 2.4).fill(skin.mouth).stroke({ width: 1.2, color: O });
-  g.circle(11.9, 0.5, 0.9).fill(O);
-  // Eyes (big and expressive)
-  g.circle(4.5, -4.5, 2.1).fill(PALETTE.eyeWhite).stroke({ width: 1, color: O });
-  g.circle(7.6, -3.8, 2.7).fill(PALETTE.eyeWhite).stroke({ width: 1.1, color: O });
-  g.circle(5, -4.4, 1.1).fill(PALETTE.pupil);
-  g.circle(8.3, -3.6, 1.4).fill(PALETTE.pupil);
-  g.circle(8.7, -4.2, 0.5).fill(PALETTE.eyeWhite);
-  // Hat (first cosmetic slot)
-  drawHatPixi(g, hat, teamColor, 2.5, -6.6, 4);
 }
+
+/**
+ * What the face is showing: the tardi reacts to what happens to it (looks only,
+ * the same for everyone). Picked by the renderer each frame (reactionFor).
+ */
+export type Reaction = 'normal' | 'blink' | 'aim' | 'hurt' | 'fall' | 'win';
+
+/** The two eyes: back one smaller (x, y, radius), in body units. */
+const EYES = [
+  [4.5, -4.5, 2.1],
+  [7.6, -3.8, 2.7],
+] as const;
+
+/** The eye's top covered by its lid, down to `frac` of the way (0 none, 1 shut). */
+function lid(g: Graphics, x: number, y: number, r: number, frac: number, color: number): void {
+  const dy = -r + 2 * r * frac;
+  const phi = Math.asin(Math.max(-1, Math.min(1, dy / r)));
+  g.moveTo(x - Math.cos(phi) * r, y + dy).arc(x, y, r, Math.PI - phi, 2 * Math.PI + phi).closePath();
+  g.fill(color).stroke({ width: 0.9, color: O });
+}
+
+/** Dizzy: a spiral where the pupil was. */
+function spiral(g: Graphics, x: number, y: number, r: number): void {
+  const turns = 2.2 * Math.PI * 2;
+  g.moveTo(x, y);
+  for (let a = 0.3; a <= turns; a += 0.3) {
+    const k = (a / turns) * r * 0.85;
+    g.lineTo(x + Math.cos(a) * k, y + Math.sin(a) * k);
+  }
+  g.stroke({ width: 0.7, color: O, cap: 'round' });
+}
+
+/** Eyes and mouth for a reaction (in front of the body, under the hat). */
+export function drawFace(g: Graphics, reaction: Reaction, skinId = 'classic'): void {
+  const skin = skinById(skinId);
+  // Round mouth / snout: wide open when falling, pursed when hit.
+  const [mr, mh] = reaction === 'fall' ? [2.9, 1.7] : reaction === 'hurt' ? [2.2, 0.5] : reaction === 'aim' ? [2.1, 0.6] : reaction === 'win' ? [2.4, 1.1] : [2.4, 0.9];
+  g.circle(11.5, 0.5, mr).fill(skin.mouth).stroke({ width: 1.2, color: O });
+  g.circle(11.9, 0.5, mh).fill(O);
+  if (reaction === 'win') {
+    // Happy: eyes squeezed into arcs, and blushing.
+    g.ellipse(6.6, 0, 1.9, 1.1).fill({ color: 0xff8fa3, alpha: 0.75 });
+    for (const [x, y, r0] of EYES) {
+      const r = r0 * 0.85;
+      g.moveTo(x - r, y + r * 0.35).quadraticCurveTo(x, y - r * 1.1, x + r, y + r * 0.35).stroke({ width: 1.3, color: O, cap: 'round' });
+    }
+    return;
+  }
+  for (const [i, [x, y, r0]] of EYES.entries()) {
+    const r = reaction === 'fall' ? r0 * 1.15 : r0;
+    g.circle(x, y, r).fill(PALETTE.eyeWhite).stroke({ width: i ? 1.1 : 1, color: O });
+    if (reaction === 'hurt') {
+      spiral(g, x, y, r);
+    } else if (reaction === 'fall') {
+      // Panic: tiny pupils.
+      g.circle(x, y - r * 0.1, r * 0.28).fill(PALETTE.pupil);
+    } else if (reaction === 'aim') {
+      // Squinting forward along the shot.
+      g.circle(x + r * 0.42, y + r * 0.1, r * 0.48).fill(PALETTE.pupil);
+      lid(g, x, y, r, 0.42, skin.body);
+    } else {
+      g.circle(x + (i ? 0.7 : 0.5), y + (i ? 0.2 : 0.1), i ? 1.4 : 1.1).fill(PALETTE.pupil);
+      if (i) g.circle(x + 1.1, y - 0.4, 0.5).fill(PALETTE.eyeWhite);
+      if (reaction === 'blink') lid(g, x, y, r, 1, skin.body);
+    }
+  }
+}
+
+/** How long a reaction pops (grows, then settles) when it starts, in seconds. */
+const POP_TIME = 0.45;
 
 /** Steel armour plates riveted over the back. */
 function drawPlates(g: Graphics): void {
@@ -91,6 +150,19 @@ export class TardiView {
   private armourText: Text;
   private shownArmour: number;
   private skin: SkinDef;
+  /** Eyes and mouth: redrawn when the reaction changes. */
+  private face = new Graphics();
+  private shownReaction: Reaction | null = null;
+  /** When the current reaction started (for the pop). */
+  private reactionAt = -99;
+  /** What the face shows now (set by the renderer each frame). */
+  reaction: Reaction = 'normal';
+
+  private drawReaction(r: Reaction): void {
+    this.face.clear();
+    drawFace(this.face, r, this.skin.id);
+    this.shownReaction = r;
+  }
 
   constructor(
     t: Tardi,
@@ -104,9 +176,15 @@ export class TardiView {
   ) {
     this.skin = skinById(skin);
     const g = new Graphics();
-    drawTardiBody(g, teamColor, hat, skin);
+    drawTardiBody(g, teamColor, skin);
+    // The face sits on its own layer (it changes with reactions), pivoting round the eyes for the pop.
+    this.face.pivot.set(7, -3);
+    this.face.position.set(7, -3);
+    this.drawReaction('normal');
+    const hatLayer = new Graphics();
+    drawHatPixi(hatLayer, hat, teamColor, 2.5, -6.6, 4);
     drawPlates(this.plates);
-    this.body.addChild(g, this.plates, this.legs);
+    this.body.addChild(g, this.face, hatLayer, this.plates, this.legs);
     // Lift the art so the claws rest on the physics circle's bottom.
     this.body.y = -2;
     this.root.addChild(this.body);
@@ -180,6 +258,16 @@ export class TardiView {
       this.body.scale.set(t.facing * (1 - 0.45 * d), 1 - 0.35 * d);
       this.body.rotation = Math.sin(time * (10 + d * 30)) * 0.25 * d;
     }
+
+    // The face: a new reaction pops (grows, then settles back); blinks don't.
+    if (this.reaction !== this.shownReaction) {
+      const big = this.reaction === 'hurt' || this.reaction === 'fall' || this.reaction === 'win';
+      if (big && !VIEW.calm) this.reactionAt = time;
+      this.drawReaction(this.reaction);
+    }
+    const since = time - this.reactionAt;
+    const pop = since < POP_TIME ? 1 + 0.35 * Math.sin((since / POP_TIME) * Math.PI) : 1;
+    this.face.scale.set(pop);
 
     // Poisoned tardis turn sickly green.
     this.body.tint = t.poison ? 0xa8e890 : 0xffffff;

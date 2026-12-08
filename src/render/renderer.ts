@@ -6,14 +6,14 @@ import { AIM_MAX, aimVector, activeTardi, girderFits, predictPath, ropeTrace, TA
 import { isSolid } from '../sim/terrain/terrain';
 import { WEAPONS } from '../sim/weapons';
 import { TerrainView } from './terrainView';
-import { TardiView, type Mood } from './tardiView';
+import { TardiView, type Mood, type Reaction } from './tardiView';
 import { ObjectView } from './objectView';
 import { PALETTE, VIEW, hex, shown, teamSymbol } from './palette';
 import { aimStyle, crownShape, fxStyle, laurelLeaves, mixColor, rainbowAt, type AimStyle } from './cosmetics';
 import { arenaTheme, type ArenaTheme } from './arenas';
 import { WeatherView } from './weather';
 import { GroundWeather } from './groundWeather';
-import { bounds, spring1, springTo, type Vec } from './cameraMotion';
+import { baseZoom, bounds, spring1, springTo, type Vec } from './cameraMotion';
 import { ShotTrails, type Trail } from './trails';
 import { DRAG_CANCEL_PX, TouchAimView } from './touchAim';
 import { accessSettings } from '../ui/access';
@@ -72,7 +72,18 @@ export class Camera {
   zoomVel = { v: 0 };
   /** Filming: jump straight to the framing on the next update (the first frame of a clip is never mid-pan). */
   snap = false;
+  /** A close-up on a big moment (a hit, the winners): the zoom to go back to after it, null when none. */
+  closeFrom: number | null = null;
+  /** The close-up lasts until then (renderer time, seconds). */
+  closeUntil = 0;
+  /** The player has zoomed (pinch or wheel) this match: the camera leaves the zoom to them from then on. */
+  userZoom = false;
 }
+
+/** How much closer a close-up goes. */
+const CLOSE_UP = 1.3;
+/** How long the face looks hurt after a hit, in seconds. */
+const HURT_FACE = 1.5;
 
 export class GameRenderer {
   readonly camera = new Camera();
@@ -132,6 +143,11 @@ export class GameRenderer {
   private follow = -1;
   /** When each tardi last said "Whoa!", so it doesn't repeat itself. */
   private teeterSaid = new Map<number, number>();
+  /** The turn the camera last framed, and the zoom it is easing to for it (null: leave it). */
+  private framedTurn = -1;
+  private turnZoom: number | null = null;
+  /** When each tardi was last hit (renderer time), for its hurt face. */
+  private hurtAt = new Map<number, number>();
   private confettiDone = false;
   /** Cosmetic sound hook (set by the game). */
   onSound: ((name: 'pop' | 'whoa') => void) | null = null;
@@ -204,7 +220,7 @@ export class GameRenderer {
 
   defaultZoom(): number {
     const { width, height } = this.app.screen;
-    return Math.max(this.minZoom(), Math.max(0.5, Math.min(2.2, Math.min(height / 600, width / 1000))));
+    return Math.max(this.minZoom(), baseZoom(width, height));
   }
 
   /**
@@ -312,6 +328,10 @@ export class GameRenderer {
           if (t) {
             this.floatText(`-${e.amount}`, t.x, t.y - 34, shown(this.state.teams[t.team].color));
             this.watchAt(t.x, t.y, WATCH_HOLD);
+            this.hurtAt.set(t.id, this.time);
+            // A hit being counted after a shot; not poison biting as a turn starts.
+            const phase = this.state.turn.phase;
+            if (phase !== 'start' && phase !== 'aim') this.closeUp(1.4);
           }
           break;
         }
@@ -386,6 +406,27 @@ export class GameRenderer {
           break;
       }
     }
+  }
+
+  /** What the tardi's face shows (looks only): hit, flying, winning, aiming, or blinking now and then. */
+  private reactionFor(s: WorldState, t: Tardi, active: boolean): Reaction {
+    if (this.dying.has(t.id) || this.time - (this.hurtAt.get(t.id) ?? -99) < HURT_FACE) return 'hurt';
+    if (s.turn.phase === 'gameover') return t.alive && t.team === s.turn.winner ? 'win' : 'normal';
+    if (t.airborne && !t.chute && !t.rope && (t.knocked || t.thrown || t.vy > 5)) return 'fall';
+    if (active && s.turn.phase === 'aim') return 'aim';
+    // A blink every few seconds, each tardi at its own moment.
+    return (this.time + t.id * 1.37) % 4.1 < 0.13 ? 'blink' : 'normal';
+  }
+
+  /**
+   * Move in closer for a moment (a hit being counted), then back to where the
+   * view was. Not while the player is moving the view, in calm mode, or filming.
+   */
+  private closeUp(seconds: number): void {
+    const cam = this.camera;
+    if (VIEW.calm || cam.steady || performance.now() < cam.manualUntil) return;
+    cam.closeFrom ??= cam.zoom;
+    cam.closeUntil = Math.max(cam.closeUntil, this.time + seconds);
   }
 
   /** Victory dance or teetering on an edge: purely for show. */
@@ -636,6 +677,7 @@ export class GameRenderer {
       v.root.visible = true;
       const p = this.lerpPos(t.id, t.x, t.y, alpha);
       v.mood = this.moodFor(s, t, v);
+      v.reaction = this.reactionFor(s, t, t.id === active?.id);
       const dyingSince = this.dying.get(t.id);
       v.dying = dyingSince === undefined ? -1 : Math.min(1, (this.time - dyingSince) / DEATH_CURL);
       // Rope Race: only the current racer is solid; the rest wait as ghosts.
@@ -657,6 +699,7 @@ export class GameRenderer {
         }
       }
     }
+    if (s.turn.phase === 'gameover' && !this.confettiDone && s.turn.winner >= 0) this.closeUp(Infinity);
     if (s.turn.phase === 'gameover' && !this.confettiDone) {
       this.confettiDone = true;
       this.confetti(s);
@@ -1259,6 +1302,32 @@ export class GameRenderer {
     return s.turn.phase === 'aim' && !!def && (def.kind === 'target' || !!def.projectile?.homing);
   }
 
+  /**
+   * The zoom for the start of a turn: the usual one for this screen, or further
+   * out so the nearest enemy is on screen with the player's tardi in the middle,
+   * but never past 60% of the usual (further than that, the player looks around).
+   */
+  framingZoom(s: WorldState, me: Tardi): number {
+    const { width, height } = this.app.screen;
+    const base = this.defaultZoom();
+    let near: Tardi | null = null;
+    let best = Infinity;
+    for (const t of s.tardis) {
+      if (!t.alive || t.team === me.team) continue;
+      const d = Math.hypot(t.x - me.x, t.y - me.y);
+      if (d < best) {
+        best = d;
+        near = t;
+      }
+    }
+    if (!near) return base;
+    // Room round the enemy for its name tag (above) and a little to spare; the view sits 40 up from the tardi.
+    const pad = 60;
+    const fitX = (width * 0.5) / (Math.abs(near.x - me.x) + pad);
+    const fitY = (height * 0.5) / (Math.abs(near.y - (me.y - 40)) + pad + 30);
+    return Math.max(this.minZoom(), base * 0.6, Math.min(base, fitX, fitY));
+  }
+
   /** Is this point well inside the view (not near an edge)? */
   private inMiddleOfView(p: { x: number; y: number }): boolean {
     const cam = this.camera;
@@ -1304,11 +1373,35 @@ export class GameRenderer {
           // A spring, not a snap: a new target starts a smooth pan (tight on a shot in flight).
           springTo(cam, cam.vel, { x: target.x, y: target.y - 40 }, s.projectiles.length > 0 ? 0.12 : 0.3, dt, (1.8 * width) / cam.zoom);
         }
+        // A close-up: ease in, hold, then ease back to the zoom it came from.
+        if (cam.closeFrom !== null) {
+          const holding = this.time < cam.closeUntil;
+          const want = holding ? Math.min(3, cam.closeFrom * CLOSE_UP) : cam.closeFrom;
+          cam.zoom += (want - cam.zoom) * Math.min(1, dt * 5);
+          if (!holding && Math.abs(cam.zoom - cam.closeFrom) < 0.004) {
+            cam.zoom = cam.closeFrom;
+            cam.closeFrom = null;
+          }
+        } else {
+          // A new turn: out just far enough to see the nearest enemy from the player's tardi.
+          const me = activeTardi(s);
+          if (me && s.turn.turnNumber !== this.framedTurn && (s.turn.phase === 'start' || s.turn.phase === 'aim')) {
+            this.framedTurn = s.turn.turnNumber;
+            this.turnZoom = cam.userZoom ? null : this.framingZoom(s, me);
+          }
+          if (this.turnZoom !== null) {
+            cam.zoom += (this.turnZoom - cam.zoom) * Math.min(1, dt * 3);
+            if (Math.abs(cam.zoom - this.turnZoom) < 0.002) this.turnZoom = null;
+          }
+        }
       }
     } else {
-      // The player is moving the view: no leftover glide when the camera takes over again.
+      // The player is moving the view: no leftover glide when the camera takes over again,
+      // and no close-up pulling the zoom away from where they put it.
       cam.vel.x = 0;
       cam.vel.y = 0;
+      cam.closeFrom = null;
+      this.turnZoom = null;
     }
     const { width, height } = this.app.screen;
     // Also catches a window resize that leaves the old zoom too far out.
