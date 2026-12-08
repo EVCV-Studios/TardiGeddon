@@ -248,6 +248,10 @@ export async function createAccounts(
           emailVerification: {
             sendOnSignUp: true,
             expiresIn: 24 * 60 * 60,
+            // Tapping the link confirms the email and signs in wherever it opened (the
+            // website, or the app, which gets its token from the reply), like most games.
+            // Only the first time: a link for an email already confirmed signs nobody in.
+            autoSignInAfterVerification: true,
             sendVerificationEmail: async ({ user, token }: { user: { email: string; name: string }; token: string }) =>
               send(verifyEmail(user.email, user.name, gameLink('verify', token))),
           },

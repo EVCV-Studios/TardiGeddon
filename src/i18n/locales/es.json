@@ -1828,5 +1828,7 @@
  "Let go to cancel": "Suelta para cancelar",
  "New: you can drag from your tardigrade to aim, and even throw by letting go. Pick how you like it. You can change this any time with the ? button.": "Novedad: puedes arrastrar desde tu tardígrado para apuntar e incluso lanzar al soltar. Elige lo que prefieras. Puedes cambiarlo cuando quieras con el botón ?.",
  "{angle} · power {power}%": "{angle} · potencia {power}%",
- "Let go to throw, or drag back to your tardigrade to cancel": "Suelta para lanzar, o arrastra de vuelta a tu tardígrado para cancelar"
+ "Let go to throw, or drag back to your tardigrade to cancel": "Suelta para lanzar, o arrastra de vuelta a tu tardígrado para cancelar",
+ "I’ve confirmed it": "Ya lo confirmé",
+ "Not confirmed yet. Tap the link in the email, then come back here.": "Aún sin confirmar. Toca el enlace del correo y luego vuelve aquí."
 }

@@ -1828,5 +1828,7 @@
  "Let go to cancel": "Loslassen zum Abbrechen",
  "New: you can drag from your tardigrade to aim, and even throw by letting go. Pick how you like it. You can change this any time with the ? button.": "Neu: Du kannst von deinem Bärtierchen aus ziehen, um zu zielen, und sogar durch Loslassen werfen. Such dir aus, wie es dir gefällt. Du kannst das jederzeit mit der ?-Taste ändern.",
  "{angle} · power {power}%": "{angle} · Kraft {power}%",
- "Let go to throw, or drag back to your tardigrade to cancel": "Zum Werfen loslassen, oder zum Abbrechen zurück zum Bärtierchen ziehen"
+ "Let go to throw, or drag back to your tardigrade to cancel": "Zum Werfen loslassen, oder zum Abbrechen zurück zum Bärtierchen ziehen",
+ "I’ve confirmed it": "Ich habe bestätigt",
+ "Not confirmed yet. Tap the link in the email, then come back here.": "Noch nicht bestätigt. Tippe auf den Link in der E-Mail und komm dann hierher zurück."
 }
