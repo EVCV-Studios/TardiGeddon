@@ -27,9 +27,9 @@ Take an item off when its pull request is merged.
   Cyclops for Slime, Derp, Grumpy, Sparkle and Cool shades for coins.
   Own-goal poses (`oopsSvg`): Can't look free; Facepalm, White flag, Hide
   under a leaf and Wasn't me for coins. Check them on a real phone.
-- **New app icon**: concepts B–H were drawn on 8 Dec 2026; the owner still
-  has to pick one (D "peek" was suggested). `public/icon.svg`, then
-  `node scripts/app-icons.mjs`.
+- **New app icon**: D "peek" chosen and made the icon on 9 Dec 2026
+  (`public/icon.svg`; concepts kept in `store/icon-concepts/`). Check it on the
+  owner's phones once the store builds are in.
 
 ## 2. Aiming with drag (after the characters)
 
