@@ -38,7 +38,7 @@ export function drawTardiBody(g: Graphics, teamColor: number, skinId = 'classic'
  * What the face is showing: the tardi reacts to what happens to it (looks only,
  * the same for everyone). Picked by the renderer each frame (reactionFor).
  */
-export type Reaction = 'normal' | 'blink' | 'aim' | 'hurt' | 'fall' | 'win';
+export type Reaction = 'normal' | 'blink' | 'aim' | 'hurt' | 'fall' | 'win' | 'oops';
 
 /** The two eyes: back one smaller (x, y, radius), in body units. */
 const EYES = [
@@ -72,6 +72,17 @@ export function drawFace(g: Graphics, reaction: Reaction, skinId = 'classic'): v
   const [mr, mh] = reaction === 'fall' ? [2.9, 1.7] : reaction === 'hurt' ? [2.2, 0.5] : reaction === 'aim' ? [2.1, 0.6] : reaction === 'win' ? [2.4, 1.1] : [2.4, 0.9];
   g.circle(11.5, 0.5, mr).fill(skin.mouth).stroke({ width: 1.2, color: O });
   g.circle(11.9, 0.5, mh).fill(O);
+  if (reaction === 'oops') {
+    // An own goal: eyes squeezed shut (> <), red cheeks and a drop of sweat.
+    g.ellipse(6.6, 0, 2.1, 1.2).fill({ color: 0xff6f8a, alpha: 0.85 });
+    for (const [i, [x, y, r0]] of EYES.entries()) {
+      const r = r0 * 0.8;
+      const d = i ? -1 : 1;
+      g.moveTo(x - d * r, y - r * 0.8).lineTo(x + d * r * 0.6, y).lineTo(x - d * r, y + r * 0.8).stroke({ width: 1.2, color: O, cap: 'round', join: 'round' });
+    }
+    g.moveTo(1.5, -9.5).quadraticCurveTo(0.2, -7.4, 1.5, -6.6).quadraticCurveTo(2.8, -7.4, 1.5, -9.5).fill(0x7cc4ff).stroke({ width: 0.6, color: O });
+    return;
+  }
   if (reaction === 'win') {
     // Happy: eyes squeezed into arcs, and blushing.
     g.ellipse(6.6, 0, 1.9, 1.1).fill({ color: 0xff8fa3, alpha: 0.75 });
@@ -261,7 +272,7 @@ export class TardiView {
 
     // The face: a new reaction pops (grows, then settles back); blinks don't.
     if (this.reaction !== this.shownReaction) {
-      const big = this.reaction === 'hurt' || this.reaction === 'fall' || this.reaction === 'win';
+      const big = this.reaction === 'hurt' || this.reaction === 'fall' || this.reaction === 'win' || this.reaction === 'oops';
       if (big && !VIEW.calm) this.reactionAt = time;
       this.drawReaction(this.reaction);
     }

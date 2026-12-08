@@ -78,12 +78,16 @@ export class Camera {
   closeUntil = 0;
   /** The player has zoomed (pinch or wheel) this match: the camera leaves the zoom to them from then on. */
   userZoom = false;
+  /** Zoomed out to keep a shot and everything flying in view: the zoom to go back to, null when not. */
+  wideFrom: number | null = null;
 }
 
 /** How much closer a close-up goes. */
 const CLOSE_UP = 1.3;
 /** How long the face looks hurt after a hit, in seconds. */
 const HURT_FACE = 1.5;
+/** How long the shooter looks embarrassed after an own goal, in seconds. */
+const OOPS_FACE = 2.4;
 
 export class GameRenderer {
   readonly camera = new Camera();
@@ -148,6 +152,8 @@ export class GameRenderer {
   private turnZoom: number | null = null;
   /** When each tardi was last hit (renderer time), for its hurt face. */
   private hurtAt = new Map<number, number>();
+  /** When each tardi last scored an own goal, for its embarrassed face. */
+  private oopsAt = new Map<number, number>();
   private confettiDone = false;
   /** Cosmetic sound hook (set by the game). */
   onSound: ((name: 'pop' | 'whoa') => void) | null = null;
@@ -410,6 +416,7 @@ export class GameRenderer {
 
   /** What the tardi's face shows (looks only): hit, flying, winning, aiming, or blinking now and then. */
   private reactionFor(s: WorldState, t: Tardi, active: boolean): Reaction {
+    if (t.alive && this.time - (this.oopsAt.get(t.id) ?? -99) < OOPS_FACE) return 'oops';
     if (this.dying.has(t.id) || this.time - (this.hurtAt.get(t.id) ?? -99) < HURT_FACE) return 'hurt';
     if (s.turn.phase === 'gameover') return t.alive && t.team === s.turn.winner ? 'win' : 'normal';
     if (t.airborne && !t.chute && !t.rope && (t.knocked || t.thrown || t.vy > 5)) return 'fall';
@@ -425,8 +432,15 @@ export class GameRenderer {
   private closeUp(seconds: number): void {
     const cam = this.camera;
     if (VIEW.calm || cam.steady || performance.now() < cam.manualUntil) return;
-    cam.closeFrom ??= cam.zoom;
+    // From the zoom before any widening for the shot, so it ends back there.
+    cam.closeFrom ??= cam.wideFrom ?? cam.zoom;
+    cam.wideFrom = null;
     cam.closeUntil = Math.max(cam.closeUntil, this.time + seconds);
+  }
+
+  /** An own goal: whoever shot looks embarrassed for a moment. */
+  oops(id: number): void {
+    this.oopsAt.set(id, this.time);
   }
 
   /** Victory dance or teetering on an edge: purely for show. */
@@ -1328,6 +1342,47 @@ export class GameRenderer {
     return Math.max(this.minZoom(), base * 0.6, Math.min(base, fitX, fitY));
   }
 
+  /**
+   * While shots or knocked tardis are in the air, zoom out (quickly) so they and
+   * where they're heading stay in view around the point the camera follows, to
+   * half the zoom it had at most; when it's all landed, ease back (slower).
+   */
+  private widen(s: WorldState, dt: number, alpha: number): void {
+    const cam = this.camera;
+    const { width, height } = this.app.screen;
+    const pts: Vec[] = [];
+    for (const p of s.projectiles) {
+      const at = this.lerpPos(p.id, p.x, p.y, alpha);
+      // Where it will be in about 0.4 s (velocities are per tick, 50 a second).
+      pts.push(at, { x: at.x + p.vx * 20, y: at.y + p.vy * 20 });
+    }
+    for (const t of s.tardis) {
+      if (!t.alive || !t.airborne || !(t.knocked || t.thrown)) continue;
+      const at = this.lerpPos(t.id, t.x, t.y, alpha);
+      pts.push(at, { x: at.x + t.vx * 15, y: at.y + t.vy * 15 });
+    }
+    if (pts.length > 0) {
+      if (cam.wideFrom === null) cam.wideFrom = cam.closeFrom ?? cam.zoom;
+      cam.closeFrom = null;
+      this.turnZoom = null;
+      const base = cam.wideFrom;
+      // Room round each point (world units), so a shot isn't right at the edge.
+      const pad = 80;
+      let want = base;
+      for (const p of pts) {
+        want = Math.min(want, (width * 0.46) / (Math.abs(p.x - cam.x) + pad), (height * 0.42) / (Math.abs(p.y - cam.y) + pad));
+      }
+      want = Math.max(want, base * 0.5, this.minZoom());
+      cam.zoom += (want - cam.zoom) * Math.min(1, dt * (want < cam.zoom ? 4 : 1.5));
+    } else if (cam.wideFrom !== null) {
+      cam.zoom += (cam.wideFrom - cam.zoom) * Math.min(1, dt * 2.5);
+      if (Math.abs(cam.zoom - cam.wideFrom) < 0.004) {
+        cam.zoom = cam.wideFrom;
+        cam.wideFrom = null;
+      }
+    }
+  }
+
   /** Is this point well inside the view (not near an edge)? */
   private inMiddleOfView(p: { x: number; y: number }): boolean {
     const cam = this.camera;
@@ -1373,8 +1428,12 @@ export class GameRenderer {
           // A spring, not a snap: a new target starts a smooth pan (tight on a shot in flight).
           springTo(cam, cam.vel, { x: target.x, y: target.y - 40 }, s.projectiles.length > 0 ? 0.12 : 0.3, dt, (1.8 * width) / cam.zoom);
         }
+        // Something in the air: out far enough to keep it all in view, then back.
+        this.widen(s, dt, alpha);
         // A close-up: ease in, hold, then ease back to the zoom it came from.
-        if (cam.closeFrom !== null) {
+        if (cam.wideFrom !== null) {
+          // (Widened for the action: that decides the zoom for now.)
+        } else if (cam.closeFrom !== null) {
           const holding = this.time < cam.closeUntil;
           const want = holding ? Math.min(3, cam.closeFrom * CLOSE_UP) : cam.closeFrom;
           cam.zoom += (want - cam.zoom) * Math.min(1, dt * 5);
@@ -1401,6 +1460,7 @@ export class GameRenderer {
       cam.vel.x = 0;
       cam.vel.y = 0;
       cam.closeFrom = null;
+      cam.wideFrom = null;
       this.turnZoom = null;
     }
     const { width, height } = this.app.screen;

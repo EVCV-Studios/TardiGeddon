@@ -5,7 +5,7 @@ import { Graphics } from 'pixi.js';
 import { drawFace, type Reaction } from '../src/render/tardiView';
 import { baseZoom } from '../src/render/cameraMotion';
 
-const REACTIONS: Reaction[] = ['normal', 'blink', 'aim', 'hurt', 'fall', 'win'];
+const REACTIONS: Reaction[] = ['normal', 'blink', 'aim', 'hurt', 'fall', 'win', 'oops'];
 
 describe('face reactions', () => {
   it('draws every reaction, each one differently', () => {
@@ -25,7 +25,7 @@ describe('face reactions', () => {
       const b = g.getLocalBounds();
       expect(b.minX).toBeGreaterThan(0);
       expect(b.maxX).toBeLessThan(16);
-      expect(b.minY).toBeGreaterThan(-9);
+      expect(b.minY).toBeGreaterThan(-11);
       expect(b.maxY).toBeLessThan(5);
     }
   });

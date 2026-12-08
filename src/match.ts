@@ -630,7 +630,10 @@ export class Match {
   private callMedals(s: WorldState, fresh: SimEvent[]): void {
     // (Not in lessons or challenge runs, which aren't fights between teams.)
     if (this.coach || this.challenge) return;
-    for (const m of this.medals.add(s, fresh)) this.hud.showMedal(m.id, s.teams[m.team]);
+    for (const m of this.medals.add(s, fresh)) {
+      this.hud.showMedal(m.id, s.teams[m.team]);
+      if (m.id === 'owngoal') this.renderer.oops(s.turn.activeTardi);
+    }
   }
 
   /** The player's own shots, by weapon (anonymous statistics). */

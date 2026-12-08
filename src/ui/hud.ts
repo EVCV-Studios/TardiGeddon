@@ -494,6 +494,18 @@ export class Hud {
     // At most three on screen; each goes by itself.
     while (this.medals.childElementCount > 3) this.medals.firstElementChild!.remove();
     setTimeout(() => card.remove(), 3500);
+    if (id === 'owngoal') this.splash(id, team);
+  }
+
+  /** The funny ones get a big moment in the middle of the screen too (the card above is what's read out). */
+  private splash(id: MedalId, team: WorldState['teams'][number]): void {
+    this.root.querySelector('.medal-splash')?.remove();
+    const box = el('div', 'medal-splash');
+    box.setAttribute('aria-hidden', 'true');
+    box.style.setProperty('--team', hex(shown(team.color)));
+    box.append(el('span', 'splash-icon', MEDALS[id].icon), el('b', 'splash-title', t(MEDALS[id].name)), el('small', 'splash-team', `${teamSymbol(team.color)}${teamLabel(team)}`));
+    this.root.append(box);
+    setTimeout(() => box.remove(), 2400);
   }
 
   /** Hide the end-of-match box (while the winning shot plays again). */
