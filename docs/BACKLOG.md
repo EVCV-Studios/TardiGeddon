@@ -19,6 +19,8 @@ Take an item off when its pull request is merged.
   real phones that the enemy and the action can still be seen.
 - **Own goal** is a big moment: our tardi hiding its eyes in a splash in the
   middle (`Hud.splash`) and the shooter's embarrassed face (`oops`).
+- **The shop expansion** (as much as possible a look to unlock; free, Slime
+  and mostly coins): the plan, slot by slot, is in `docs/SHOP_PLAN.md`.
 - **Faces in the shop** (next; roadmap post `2026-12-08-faces-shop`): a face
   slot like hats and skins, each face with its own five reactions, drawn in
   both the match (`tardiView.ts`) and the menu art (`src/ui/mascot.ts`).

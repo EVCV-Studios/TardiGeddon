@@ -713,7 +713,6 @@ export class GameRenderer {
         }
       }
     }
-    if (s.turn.phase === 'gameover' && !this.confettiDone && s.turn.winner >= 0) this.closeUp(Infinity);
     if (s.turn.phase === 'gameover' && !this.confettiDone) {
       this.confettiDone = true;
       this.confetti(s);
@@ -1383,6 +1382,31 @@ export class GameRenderer {
     }
   }
 
+  /**
+   * Where to look and how close at the end of a match: the winning tardis near
+   * the first one (a far-off straggler doesn't pull the view out), framed so a
+   * tardi is big on any screen: about a sixth of the screen's height tall.
+   */
+  victoryShot(s: WorldState, champ: Tardi, alpha: number): { x: number; y: number; zoom: number } {
+    const { width, height } = this.app.screen;
+    const pts: Vec[] = [];
+    for (const t of s.tardis) {
+      if (!t.alive || t.team !== champ.team || Math.abs(t.x - champ.x) > 260 || Math.abs(t.y - champ.y) > 160) continue;
+      pts.push(this.lerpPos(t.id, t.x, t.y, alpha));
+    }
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const p of pts) {
+      x0 = Math.min(x0, p.x);
+      x1 = Math.max(x1, p.x);
+      y0 = Math.min(y0, p.y);
+      y1 = Math.max(y1, p.y);
+    }
+    // Room for hats, name tags and the dance's jumps.
+    const fit = Math.min(width / (x1 - x0 + 120), height / (y1 - y0 + 110));
+    const most = Math.min(3.4, Math.max(2, height / 115));
+    return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, zoom: Math.max(this.minZoom(), Math.min(most, fit)) };
+  }
+
   /** Is this point well inside the view (not near an edge)? */
   private inMiddleOfView(p: { x: number; y: number }): boolean {
     const cam = this.camera;
@@ -1408,8 +1432,13 @@ export class GameRenderer {
       } else {
         let target: Vec | null = null;
         if (champ) {
-          // Game over: watch the winners dance.
-          target = this.lerpPos(champ.id, champ.x, champ.y, alpha);
+          // Game over: right in on the winners' dance (it's what their looks are for).
+          const v = this.victoryShot(s, champ, alpha);
+          target = { x: v.x, y: v.y + 40 };
+          cam.closeFrom = null;
+          cam.wideFrom = null;
+          this.turnZoom = null;
+          cam.zoom += (v.zoom - cam.zoom) * Math.min(1, dt * 1.6);
         } else if (s.projectiles.length > 0) {
           target = this.followShot(s, alpha);
         } else if (this.pickingSpot(s) && (s.turn.target || cam.held)) {
@@ -1429,9 +1458,11 @@ export class GameRenderer {
           springTo(cam, cam.vel, { x: target.x, y: target.y - 40 }, s.projectiles.length > 0 ? 0.12 : 0.3, dt, (1.8 * width) / cam.zoom);
         }
         // Something in the air: out far enough to keep it all in view, then back.
-        this.widen(s, dt, alpha);
+        if (!champ) this.widen(s, dt, alpha);
         // A close-up: ease in, hold, then ease back to the zoom it came from.
-        if (cam.wideFrom !== null) {
+        if (champ) {
+          // (The victory shot decides the zoom.)
+        } else if (cam.wideFrom !== null) {
           // (Widened for the action: that decides the zoom for now.)
         } else if (cam.closeFrom !== null) {
           const holding = this.time < cam.closeUntil;

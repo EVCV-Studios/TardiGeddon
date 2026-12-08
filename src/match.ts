@@ -802,7 +802,7 @@ export class Match {
             const series = this.setup?.series;
             const next = series && champion(series) < 0 ? t('Next game') : t('Rematch');
             const labels: [string, string] = this.net ? [t('Back to room'), t('Leave')] : [next, t('Main menu')];
-            setTimeout(() => this.showResults(labels), 4200); // after the victory dance
+            setTimeout(() => this.showResults(labels), 5600); // after the victory dance (the camera moves in on it)
           }
           break;
       }
