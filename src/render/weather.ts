@@ -3,6 +3,7 @@
 // the weather (WorldState.weather) and does the tornado's moving; this just
 // draws it, so it may use Math.random freely.
 
+import { eggUnderTap, rollSceneryEggs, type SceneryEggs } from '../eggRules';
 import { Graphics } from 'pixi.js';
 import type { WeatherKind } from '../sim/types';
 import { PALETTE, VIEW } from './palette';
@@ -17,15 +18,8 @@ interface Drop {
   p: number;
 }
 
-/** Easter eggs: each match rolls for them once. */
-interface Eggs {
-  /** A rubber duck bobbing on the water, at this x (world units). */
-  duck: number | null;
-  /** A little flying saucer that crosses the sky now and then. */
-  ufo: boolean;
-  /** A rainbow over a sunny map. */
-  rainbow: boolean;
-}
+/** Easter eggs (src/eggRules.ts): each match rolls for them once. */
+type Eggs = SceneryEggs;
 
 export class WeatherView {
   /** Behind the land, in screen space: sun, rainbow, saucer. */
@@ -57,11 +51,7 @@ export class WeatherView {
   ) {
     const n = hasDrift ? 0 : kind === 'rain' ? 55 : kind === 'storm' ? 90 : kind === 'snow' ? 90 : 0;
     for (let i = 0; i < n; i++) this.drops.push({ x: Math.random(), y: Math.random(), v: 0.6 + Math.random() * 0.6, r: 1 + Math.random() * 1.6, p: Math.random() * 6.28 });
-    this.eggs = {
-      duck: Math.random() < 1 / 25 ? 150 + Math.random() * (mapW - 300) : null,
-      ufo: Math.random() < 1 / 40,
-      rainbow: kind === 'sunny' && Math.random() < 1 / 3,
-    };
+    this.eggs = rollSceneryEggs(Math.random, kind, mapW);
   }
 
   /** The tornado came through (SimEvent 'tornado'). */
@@ -228,9 +218,7 @@ export class WeatherView {
 
   /** Which egg, if any, is under a tap: the saucer (screen point) or the duck (world point). */
   eggAt(sx: number, sy: number, wx: number, wy: number): string | null {
-    if (this.ufoPos && Math.abs(sx - this.ufoPos.x) < 34 && Math.abs(sy - this.ufoPos.y) < 22) return 'ufo';
-    if (this.duckPos && Math.abs(wx - this.duckPos.x) < 24 && Math.abs(wy - (this.duckPos.y - 6)) < 22) return 'duck';
-    return null;
+    return eggUnderTap(this.ufoPos, this.duckPos, sx, sy, wx, wy);
   }
 
   /** `world` goes with the world container it sits in. */

@@ -16,6 +16,7 @@ import { loadProfiles, nextColor, saveProfiles, updateProfile, type TeamProfile 
 import { openTeamEditor } from './teamEditor';
 import { arenaLabel, openLooks } from './looks';
 import { findEgg } from './eggs';
+import { Tickles } from '../eggRules';
 import { currentSeason, seasonEnds } from '../render/seasons';
 import { arenaTheme } from '../render/arenas';
 import { renderDashboard } from './dashboard';
@@ -424,11 +425,10 @@ export function buildLobby(
   refresh();
 
   const mascot = root.querySelector<HTMLElement>('.mascot')!;
-  // Easter egg: the lobby tardigrade is ticklish (ten pokes and it flips).
-  let tickles = 0;
+  // Easter egg: the lobby tardigrade is ticklish (TICKLE_POKES pokes and it flips).
+  const tickles = new Tickles();
   mascot.onclick = () => {
-    if (++tickles < 10) return;
-    tickles = 0;
+    if (!tickles.poke()) return;
     mascot.classList.remove('flip');
     void mascot.offsetWidth; // restart the animation
     mascot.classList.add('flip');

@@ -44,6 +44,7 @@ The iOS app plan: `docs/IOS.md`.
 - `src/ai/` — CPU player; simulates candidate shots, then presses buttons like a human.
   Runs on one machine only (host), so it may use non-deterministic code.
 - Weapons are data in `src/sim/weapons.ts`.
+- Easter eggs: the list in `src/eggs.ts`, what sets each off in `src/eggRules.ts`, a test per egg in `tests/eggs.test.ts`. Never remove one (some are mentioned on social media). How to add one: `docs/EASTER_EGGS.md`.
 
 ## Conventions
 
