@@ -10,6 +10,7 @@ import { SERIES_WINS, champion } from '../stats/series';
 import { progressBlock, type LevelShown } from './levels';
 import { PARTIES, SPLASHES } from '../render/finales';
 import { EMOTE_GAP, type EmoteDef } from '../render/emotes';
+import { hudThemeById } from './hudThemes';
 import { emblemSvg } from '../render/emblems';
 import { hiddenTeamsKey, teamLabel } from '../net/blocked';
 import { BTN_DOWN, BTN_FIRE, BTN_LEFT, BTN_RIGHT, BTN_UP, PRESS_JUMP, TICK_RATE, type WorldState } from '../sim/types';
@@ -504,6 +505,24 @@ export class Hud {
     if (!box) return;
     box.querySelector('.gameover-goals')?.remove();
     box.insertBefore(block, box.querySelector('.gameover-tools') ?? box.querySelector('.gameover-go'));
+  }
+
+  /** This player's HUD theme (ui/hudThemes.ts): CSS variables the "HUD themes" block in style.css uses. */
+  setTheme(id: string): void {
+    const th = hudThemeById(id);
+    const st = this.root.style;
+    if (th.id === 'classic') {
+      delete this.root.dataset.hud;
+      for (const v of ['--hud-face', '--hud-edge', '--hud-text', '--hud-radius', '--hud-glow', '--hud-font']) st.removeProperty(v);
+      return;
+    }
+    this.root.dataset.hud = th.id;
+    st.setProperty('--hud-face', th.face);
+    st.setProperty('--hud-edge', th.edge);
+    st.setProperty('--hud-text', th.text);
+    st.setProperty('--hud-radius', `${th.radius ?? 10}px`);
+    st.setProperty('--hud-glow', th.glow ?? 'transparent');
+    st.setProperty('--hud-font', th.font ?? 'inherit');
   }
 
   /** The 😀 button: a tray of the player's emotes, then a short wait before the next. */

@@ -9,6 +9,7 @@ import { musicTrack } from '../audio/music';
 import { soundPack } from '../audio/sfx';
 import { mascotSvg } from './mascot';
 import { EMOTES } from '../render/emotes';
+import { hudThemeById } from './hudThemes';
 import { t } from '../i18n/i18n';
 
 const INK = '#2b1b24';
@@ -434,4 +435,30 @@ export function splashArt(id: string, teamColor = 0xe04848): string {
 export function emoteArt(id: string): string {
   const e = EMOTES.find((x) => x.id === id) ?? EMOTES[0];
   return `<div class="emote-art emote-${e.anim ?? 'pop'}" aria-hidden="true"><span class="emote-icon">${e.icon}</span><small>${t(e.name)}</small></div>`;
+}
+
+/** A corner of the match screen in the HUD theme (ui/hudThemes.ts; the real thing is CSS in style.css). */
+export function hudSvg(id: string): string {
+  const th = hudThemeById(id);
+  const grad = th.face.startsWith('linear-gradient');
+  const stops = grad ? [...th.face.matchAll(/#[0-9a-f]{3,8}/gi)].map((m) => m[0]) : [];
+  const face = grad ? `url(#hud-${th.id})` : th.face || '#fff8ec';
+  const edge = th.edge || INK;
+  const text = th.text || INK;
+  const r = th.radius ?? 10;
+  const glow = th.glow ? ` filter="drop-shadow(0 0 2px ${th.glow})"` : '';
+  const font = th.font ?? 'Luckiest Guy, Arial Black, sans-serif';
+  const btn = (x: number, y: number, w: number, h: number, label: string, size = 9) =>
+    `<g${glow}><rect x="${x}" y="${y + 2}" width="${w}" height="${h}" rx="${Math.min(r, h / 2) * 0.5}" fill="${edge}"/>`
+    + `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(r, h / 2) * 0.5}" fill="${face}" stroke="${edge}" stroke-width="1.6"/></g>`
+    + `<text x="${x + w / 2}" y="${y + h / 2 + size * 0.36}" text-anchor="middle" font-family='${font}' font-weight="800" font-size="${size}" fill="${text}">${label}</text>`;
+  return `<svg viewBox="-40 -30 80 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`
+    + (grad ? `<defs><linearGradient id="hud-${th.id}" x1="0" y1="0" x2="0" y2="1">${stops.map((c, i) => `<stop offset="${i / Math.max(1, stops.length - 1)}" stop-color="${c}"/>`).join('')}</linearGradient></defs>` : '')
+    + `<rect x="-40" y="-30" width="80" height="60" fill="#7fc4e8"/><path d="M-40 12 Q-20 2 0 10 T40 6 V30 H-40Z" fill="#8a7a6a"/><path d="M-40 12 Q-20 2 0 10 T40 6" fill="none" stroke="#5fae3a" stroke-width="3"/>`
+    + btn(-36, -26, 13, 12, '≡', 10)
+    + `<rect x="-18" y="-23" width="36" height="7" rx="${Math.min(r, 3.5)}" fill="${face}" stroke="${edge}" stroke-width="1.6"/><rect x="0" y="-21.6" width="11" height="4.2" fill="#e04848"/>`
+    + btn(23, -26, 13, 12, '♪', 9)
+    + btn(-36, 8, 17, 16, '45', 10)
+    + btn(2, 12, 34, 12, '🚀 ✦', 8)
+    + `</svg>`;
 }

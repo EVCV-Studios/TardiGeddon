@@ -71,7 +71,10 @@ team data, `isLookId`-style checks on the server for untrusted input).
 
 Only-you looks, cheaper:
 
-11. **HUD themes** (`hud`): the colours and frame of your own buttons and bars.
+11. **HUD themes** (`hud`) — built (9 Dec 2026; `ui/hudThemes.ts`,
+    `Hud.setTheme`, the "HUD themes" CSS block). Kept on the device like music
+    and sounds. Free: Paper. Slime: Moss. Coins: Deep sea, Midnight, Candy,
+    Arcade, Gold. The timer keeps the turn's team colour.
 12. **Aim line** goes with today's `aim` items; no new slot.
 
 ## "Upgradable" looks

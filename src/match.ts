@@ -4,7 +4,7 @@
 // the game's renderer to download.
 
 import { shown } from './render/palette';
-import { account, myUnlockedWeapons, ownedItems, refreshAccount, reportCpuMatch, wearArena, wearMusic, wearSounds, wornLooks } from './account/session';
+import { account, myUnlockedWeapons, ownedItems, wearHud, refreshAccount, reportCpuMatch, wearArena, wearMusic, wearSounds, wornLooks } from './account/session';
 import { MatchTally } from './stats/tally';
 import { MedalWatch } from './stats/medals';
 import { champion, recordWin } from './stats/series';
@@ -240,6 +240,8 @@ export class Match {
     const canEmote = !this.coach && !this.challenge && !s0.practice && !s0.race && (this.net ? this.net.ls.you >= 0 : s0.teams.some((x) => !x.cpu));
     const emotes = canEmote ? EMOTES.filter((e) => canUse('emote', e.id, ownedItems())) : [];
     this.hud = new Hud(this.input, { onQuit: onMenu, onToggleMute: () => toggleAllSound(), muted: !anySound(), onPlayers, emotes, onEmote: (id) => this.sendEmote(id) }, touchMode);
+    // This player's own button look (only they see it).
+    this.hud.setTheme(wearHud());
     // This player's own match music and sound pack (only they hear them).
     useSoundPack(wearSounds());
     previewMusic(null);
