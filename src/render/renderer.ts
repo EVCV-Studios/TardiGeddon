@@ -116,7 +116,8 @@ export class GameRenderer {
   /** This is a touch screen (set by the match). */
   touchScreen = false;
   /** Where on the screen a finger or pointer is dragging to aim (set by the match). */
-  aimDrag: { x: number; y: number; fire: boolean; cancel: boolean } | null = null;
+  /** `power`: what "Aim and fire" would throw at if let go now (0..1000). */
+  aimDrag: { x: number; y: number; fire: boolean; cancel: boolean; power: number } | null = null;
   private overlay = new Graphics();
   private fx = new Graphics();
   private waterBack = new Graphics();
@@ -959,7 +960,8 @@ export class GameRenderer {
           ov.moveTo(ap.x + dx * 12, ap.y + dy * 12).lineTo(cx, cy).stroke({ width: 1.3, color: style.laser, alpha: 0.9 });
         }
         this.drawMarker(ov, cx, cy, 7, color, style);
-        if (s.turn.charging && def.kind === 'charge' && s.scheme.aimGuide > 0) {
+        // (A drag throw draws its own arc, at the power the finger asks for.)
+        if (s.turn.charging && def.kind === 'charge' && s.scheme.aimGuide > 0 && !this.aimDrag?.fire) {
           // Shot-path guide (a match rule): dots along where it would fly at this power.
           const path = predictPath(s, def.id, active, s.turn.aim, s.turn.power, s.turn.fuseSeconds * 50, s.scheme.aimGuide >= 2 || def.projectile?.homing ? 300 : 30);
           const ox = ap.x - active.x;
@@ -1077,13 +1079,27 @@ export class GameRenderer {
     const at = this.lerpPos(me.id, me.x, me.y, alpha);
     const { dx, dy } = aimVector(me.facing, s.turn.aim);
     const style = aimStyle(s.teams[me.team].aim);
+    const lastPower = def.kind === 'charge' && s.scheme.aimGuide > 0 ? this.shots.lastPower(s.turn.teamIdx) : null;
+    // Dragging a thrown weapon: the curve it would really fly, not a straight line to
+    // the finger. At the drag's power with "Aim and fire", else at the last throw's.
+    // Pro (no shot-path guide) keeps the plain line.
+    let arc: { x: number; y: number }[] | null = null;
+    if (this.aimDrag && def.kind === 'charge' && s.scheme.aimGuide > 0 && !this.aimDrag.cancel) {
+      const power = this.aimDrag.fire ? this.aimDrag.power : lastPower;
+      if (power) {
+        const ticks = s.scheme.aimGuide >= 2 || def.projectile?.homing ? 300 : 90;
+        arc = predictPath(s, def.id, me, s.turn.aim, power, s.turn.fuseSeconds * 50, ticks, 2).map((q) => ({ x: q.x + at.x - me.x, y: q.y + at.y - me.y }));
+      }
+    }
     this.touchAim.draw({
       x: at.x,
       y: at.y,
       cx: at.x + dx * 46,
       cy: at.y + dy * 46,
       degrees: Math.round((s.turn.aim * 90) / AIM_MAX),
-      lastPower: def.kind === 'charge' && s.scheme.aimGuide > 0 ? this.shots.lastPower(s.turn.teamIdx) : null,
+      lastPower,
+      arc,
+      arcFades: s.scheme.aimGuide < 2,
       drag: this.aimDrag && this.screenToWorld(this.aimDrag.x, this.aimDrag.y),
       touch: this.touchScreen,
       charging: s.turn.charging,
@@ -1093,7 +1109,7 @@ export class GameRenderer {
       laser: style.laser,
       marker: (g, x, y, r) => this.drawMarker(g, x, y, r, style.marker === 'team' ? shown(s.teams[me.team].color) : style.marker === 'rainbow' ? rainbowAt(this.time * 0.5) : style.marker, style),
       fire: !!this.aimDrag?.fire,
-      power: s.turn.charging ? s.turn.power : 0,
+      power: this.aimDrag?.fire ? this.aimDrag.power : s.turn.charging ? s.turn.power : 0,
       cancel: !!this.aimDrag?.cancel,
       cancelPx: DRAG_CANCEL_PX,
     });

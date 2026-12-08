@@ -46,6 +46,61 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-09-drag-arc',
+    date: '2026-12-09',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'Drag aiming shows the real curve',
+        body: [
+          'Dragging to aim a thrown weapon now draws the curve it will really fly, not a straight line to your finger.',
+          '- "Aim and fire" fixed: the throw now waits for you to let go, at the power your finger shows, instead of going off early by itself.',
+          '- Drag across your tardigrade mid-throw and it turns round to face the way you are aiming.',
+        ],
+      },
+      es: {
+        title: 'Apuntar arrastrando muestra la curva real',
+        body: [
+          'Al arrastrar para apuntar un arma arrojadiza, ahora se dibuja la curva que hará de verdad, no una línea recta hasta tu dedo.',
+          '- «Apuntar y disparar» arreglado: el lanzamiento espera a que sueltes, con la potencia que marca tu dedo, en vez de salir solo antes de tiempo.',
+          '- Si arrastras al otro lado de tu tardígrado a mitad del lanzamiento, se da la vuelta hacia donde apuntas.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Mirar arrastando mostra a curva real',
+        body: [
+          'Ao arrastar para mirar uma arma de arremesso, agora aparece a curva que ela vai fazer de verdade, não uma linha reta até o seu dedo.',
+          '- "Mirar e atirar" corrigido: o arremesso espera você soltar, com a força que o seu dedo mostra, em vez de sair sozinho antes da hora.',
+          '- Arraste para o outro lado do seu tardígrado no meio do arremesso e ele se vira para onde você está mirando.',
+        ],
+      },
+      de: {
+        title: 'Zielen per Ziehen zeigt die echte Flugkurve',
+        body: [
+          'Wenn du eine Wurfwaffe per Ziehen zielst, siehst du jetzt die Kurve, die sie wirklich fliegt, statt einer geraden Linie zu deinem Finger.',
+          '- „Zielen und feuern“ repariert: Der Wurf wartet jetzt, bis du loslässt, mit der Kraft, die dein Finger anzeigt, statt vorher von selbst loszugehen.',
+          '- Ziehst du mitten im Wurf auf die andere Seite deines Bärtierchens, dreht es sich in deine Zielrichtung.',
+        ],
+      },
+      fr: {
+        title: 'Viser en glissant montre la vraie courbe',
+        body: [
+          'Quand tu vises une arme de lancer en glissant, la courbe qu’elle suivra vraiment s’affiche, et plus une ligne droite jusqu’à ton doigt.',
+          '- « Viser et tirer » corrigé : le lancer attend que tu relâches, avec la puissance qu’indique ton doigt, au lieu de partir tout seul trop tôt.',
+          '- Glisse de l’autre côté de ton tardigrade en plein lancer et il se retourne vers là où tu vises.',
+        ],
+      },
+      ja: {
+        title: 'ドラッグで狙うと本当の軌道が見える',
+        body: [
+          '投げる武器をドラッグで狙うと、指までの直線ではなく、実際に飛ぶ曲線が表示されるようになりました。',
+          '- 「狙って撃つ」を修正：先に勝手に飛んでいかず、指を離したときに、指が示すパワーで投げます。',
+          '- 投げる途中でクマムシの反対側へドラッグすると、狙う向きへ振り向きます。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-09-gold-sets',
     date: '2026-12-09',
     kind: 'update',

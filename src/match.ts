@@ -916,7 +916,7 @@ export class Match {
         if (p.moved && this.isHumanTurn()) {
           this.dragAim(e.clientX, e.clientY);
           const fire = this.dragFireMove(p, e.clientX, e.clientY);
-          this.renderer.aimDrag = { x: e.clientX, y: e.clientY, fire: fire !== null, cancel: fire?.cancel ?? false };
+          this.renderer.aimDrag = { x: e.clientX, y: e.clientY, fire: fire !== null, cancel: fire?.cancel ?? false, power: fire?.power ?? 0 };
           this.renderer.touchAim.used();
         }
         return;
@@ -1046,7 +1046,7 @@ export class Match {
   }
 
   /** The finger moved while dragging: begin or follow the charge. */
-  private dragFireMove(p: { charging: boolean }, sx: number, sy: number): { cancel: boolean } | null {
+  private dragFireMove(p: { charging: boolean }, sx: number, sy: number): { cancel: boolean; power: number } | null {
     const kind = this.dragFireKind();
     if (!kind) return null;
     const { power, cancel } = this.dragReach(sx, sy);
@@ -1058,7 +1058,7 @@ export class Match {
         this.input.dragMove(power);
       }
     }
-    return { cancel };
+    return { cancel, power };
   }
 
   /** The finger lifted (or the touch was taken over): throw, fire, or call it off. */
