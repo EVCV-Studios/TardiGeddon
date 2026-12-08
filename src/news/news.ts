@@ -46,6 +46,19 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-09-new-icon',
+    date: '2026-12-09',
+    kind: 'update',
+    text: {
+      en: { title: 'A new app icon', body: ['TardiGeddon has a new icon: a tardigrade peeking up at you, very surprised to be on your home screen. You’ll see it on phones, tablets and the browser tab, and on the loading screen.'] },
+      es: { title: 'Un icono nuevo', body: ['TardiGeddon tiene un icono nuevo: un tardígrado que te mira desde abajo, muy sorprendido de estar en tu pantalla de inicio. Lo verás en móviles, tabletas, la pestaña del navegador y la pantalla de carga.'] },
+      'pt-BR': { title: 'Um ícone novo', body: ['O TardiGeddon tem um ícone novo: um tardígrado espiando você de baixo, muito surpreso de estar na sua tela inicial. Você vai vê-lo em celulares, tablets, na aba do navegador e na tela de carregamento.'] },
+      de: { title: 'Ein neues App-Symbol', body: ['TardiGeddon hat ein neues Symbol: ein Bärtierchen, das zu dir hochschaut, ganz überrascht, auf deinem Startbildschirm zu sein. Du siehst es auf Handys, Tablets, im Browser-Tab und beim Laden.'] },
+      fr: { title: 'Une nouvelle icône', body: ['TardiGeddon a une nouvelle icône : un tardigrade qui te regarde d’en bas, tout surpris d’être sur ton écran d’accueil. Tu la verras sur téléphone, tablette, dans l’onglet du navigateur et à l’écran de chargement.'] },
+      ja: { title: '新しいアプリアイコン', body: ['TardiGeddonのアイコンが新しくなりました。ホーム画面にいることにびっくりして、下からこちらをのぞくクマムシです。スマホ、タブレット、ブラウザのタブ、読み込み画面で見られます。'] },
+    },
+  },
+  {
     id: '2026-12-09-seasons',
     date: '2026-12-09',
     kind: 'update',

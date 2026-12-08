@@ -13,10 +13,14 @@ async function shot(file, size, viewBox, bg, body) {
 }
 // Square icon (iOS, Play Store listing, old Android): the whole SVG, square corners (the stores round them).
 await shot('assets/icon-only.png', 1024, '-40 -40 80 80', '#7fd3f7', `<rect x="-40" y="-40" width="80" height="80" fill="#7fd3f7"/>${art}`);
-// Android adaptive icon: the mascot alone, inside the centre that every launcher mask keeps.
-await shot('assets/icon-foreground.png', 1024, '-56 -56 112 112', 'transparent', art);
+// Android adaptive icon: the icon's -40..40 fills the 72dp of the 108dp layer that launchers show
+// The face runs off the tile's edges, so here it isn't clipped to the tile: the launcher's mask cuts it.
+await shot('assets/icon-foreground.png', 1024, '-60 -60 120 120', 'transparent', art.replace(' clip-path="url(#tile)"', ''));
 await shot('assets/icon-background.png', 1024, '0 0 1 1', '#7fd3f7', '');
-// Splash: the mascot small on sky blue.
-await shot('assets/splash.png', 2732, '-200 -200 400 400', '#7fd3f7', art);
-await shot('assets/splash-dark.png', 2732, '-200 -200 400 400', '#7fd3f7', art);
+// Splash: the whole icon tile, small, on sky blue.
+const tile = svg.replace(/<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+await shot('assets/splash.png', 2732, '-200 -200 400 400', '#7fd3f7', tile);
+await shot('assets/splash-dark.png', 2732, '-200 -200 400 400', '#7fd3f7', tile);
+// The website's Apple touch icon (iOS rounds the corners itself).
+await shot('site/public/apple-touch-icon.png', 180, '-40 -40 80 80', '#7fd3f7', `<rect x="-40" y="-40" width="80" height="80" fill="#7fd3f7"/>${art}`);
 process.exit(0);
