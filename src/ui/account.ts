@@ -9,7 +9,7 @@ import { mascotSvg } from './mascot';
 import { loadProfiles } from './teams';
 import { compact, statTile, totals } from './dashboard';
 import { SHOP_ITEMS, formatNumber } from '../shop/catalog';
-import { type MeResponse, type PlayerStats, wearHat, wearSkin, deleteAccount, enterInvite, setNews, managePurchases, recheckEmailConfirmed, refreshAccount, requestPasswordReset, resendConfirmation, resetPassword, signIn, signInWith, signOut, signUp } from '../account/session';
+import { type MeResponse, type PlayerStats, wearFace, wearHat, wearSkin, deleteAccount, enterInvite, setNews, managePurchases, recheckEmailConfirmed, refreshAccount, requestPasswordReset, resendConfirmation, resetPassword, signIn, signInWith, signOut, signUp } from '../account/session';
 import { CREATOR_INVITE_COINS, INVITE_COINS, INVITE_DAYS, INVITE_MATCHES, INVITE_MAX } from '../shop/rewards';
 import { webGameUrl } from '../native';
 import type { HubContext } from './hub';
@@ -52,7 +52,7 @@ export function legalLink(slug: string, text: string): HTMLAnchorElement {
 /** Your team's tardi, wearing what you've picked (and own). */
 function myTardi(): string {
   const team = loadProfiles()[0];
-  return mascotSvg(team.color, wearHat(team.hat), wearSkin(team.skin));
+  return mascotSvg(team.color, wearHat(team.hat), wearSkin(team.skin), wearFace(team.face));
 }
 
 /** Sign-in state that survives re-renders (e.g. after a failed sign-in). */
@@ -190,7 +190,7 @@ function inviteCard(me: MeResponse, inv: NonNullable<MeResponse['invite']>, ctx:
   const hero = el('div', 'invite-hero');
   const pals = el('div', 'invite-pals');
   pals.setAttribute('aria-hidden', 'true');
-  pals.innerHTML = mascotSvg(team.color, wearHat(team.hat), wearSkin(team.skin)) + `<span class="invite-plus">+</span>` + mascotSvg(0x3a7be0);
+  pals.innerHTML = mascotSvg(team.color, wearHat(team.hat), wearSkin(team.skin), wearFace(team.face)) + `<span class="invite-plus">+</span>` + mascotSvg(0x3a7be0);
   const headline = el('div', 'invite-headline');
   headline.append(
     el('b', 'invite-big', creator ? t('Your fans get {coins} coins!', { coins: formatNumber(CREATOR_INVITE_COINS) }) : t('You both get {coins} coins!', { coins: formatNumber(INVITE_COINS) })),

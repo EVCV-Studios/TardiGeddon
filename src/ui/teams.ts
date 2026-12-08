@@ -8,6 +8,7 @@ import { HATS } from '../render/hats';
 import { SKINS } from '../render/skins';
 import { AIM_STYLES, FX_STYLES } from '../render/cosmetics';
 import { DANCES, GRAVES } from '../render/finales';
+import { FACES, OOPS_POSES } from '../render/faces';
 import { defaultEmblem, isEmblem } from '../render/emblems';
 
 export interface TeamProfile {
@@ -23,6 +24,9 @@ export interface TeamProfile {
   grave: string;
   /** Team badge (render/emblems.ts): free, built from ready-made parts. */
   emblem: string;
+  /** Face and own-goal pose (render/faces.ts; shop cosmetics everyone sees). */
+  face: string;
+  oops: string;
   /** Up to 4 tardi names; blanks fall back to the defaults. */
   names: string[];
 }
@@ -39,7 +43,7 @@ export function defaultTardiNames(slot: number): string[] {
 const DEFAULT_HATS = ['beanie', 'cap', 'tophat', 'flower', 'crown'];
 
 export function defaultProfile(slot: number): TeamProfile {
-  return { name: TEAM_NAMES[slot], color: TEAM_COLORS[slot], hat: DEFAULT_HATS[slot % DEFAULT_HATS.length], skin: 'classic', aim: 'classic', fx: 'classic', dance: 'classic', grave: 'classic', emblem: defaultEmblem(slot), names: ['', '', '', ''] };
+  return { name: TEAM_NAMES[slot], color: TEAM_COLORS[slot], hat: DEFAULT_HATS[slot % DEFAULT_HATS.length], skin: 'classic', aim: 'classic', fx: 'classic', dance: 'classic', grave: 'classic', emblem: defaultEmblem(slot), face: 'classic', oops: 'classic', names: ['', '', '', ''] };
 }
 
 /** The next team colour after this one (the colour dot in the lobby steps through them). */
@@ -66,6 +70,8 @@ function valid(p: unknown, slot: number): TeamProfile {
     dance: typeof v.dance === 'string' && DANCES.some((x) => x.id === v.dance) ? v.dance : d.dance,
     grave: typeof v.grave === 'string' && GRAVES.some((x) => x.id === v.grave) ? v.grave : d.grave,
     emblem: isEmblem(v.emblem) ? v.emblem : d.emblem,
+    face: typeof v.face === 'string' && FACES.some((x) => x.id === v.face) ? v.face : d.face,
+    oops: typeof v.oops === 'string' && OOPS_POSES.some((x) => x.id === v.oops) ? v.oops : d.oops,
     names: Array.from({ length: 4 }, (_, i) =>
       Array.isArray(v.names) ? safeName(v.names[i], TARDI_NAME_MAX, '') : '',
     ),

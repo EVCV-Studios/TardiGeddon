@@ -63,3 +63,85 @@ describe('own goal art', () => {
     expect(blue).not.toBe(oopsSvg(0x3a7be0, 'beanie', 'microscope'));
   });
 });
+
+/** What was drawn, as text (the drawing's numbers, skipping loops back into itself). */
+function shapeKey(g: Graphics): string {
+  const seen = new WeakSet<object>();
+  return JSON.stringify(g.context.instructions, (_k, v: unknown) => {
+    if (typeof v === 'number') return Math.round(v * 100) / 100;
+    if (v && typeof v === 'object') {
+      if (seen.has(v)) return undefined;
+      seen.add(v);
+    }
+    return v;
+  });
+}
+
+describe('faces (shop looks)', () => {
+  it('every face draws each reaction on the head, and its own way', async () => {
+    const { FACES } = await import('../src/render/faces');
+    const normals = new Set<string>();
+    for (const f of FACES) {
+      const shapes = new Set<string>();
+      for (const r of REACTIONS) {
+        const g = new Graphics();
+        drawFace(g, r, 'classic', f.id);
+        const b = g.getLocalBounds();
+        expect(b.minX, `${f.id} ${r}`).toBeGreaterThan(0);
+        expect(b.maxX, `${f.id} ${r}`).toBeLessThan(16);
+        expect(b.minY, `${f.id} ${r}`).toBeGreaterThan(-11);
+        expect(b.maxY, `${f.id} ${r}`).toBeLessThan(5);
+        const key = shapeKey(g);
+        shapes.add(key);
+        if (r === 'normal') normals.add(key);
+      }
+      // Cool shades don't blink (you can't see it); everything else shows each reaction.
+      expect(shapes.size, f.id).toBeGreaterThanOrEqual(f.id === 'shades' ? REACTIONS.length - 1 : REACTIONS.length);
+    }
+    expect(normals.size).toBe(FACES.length);
+  });
+
+  it('are sold for coins or earned with Slime, with free ones for everyone', async () => {
+    const { FACES, OOPS_POSES } = await import('../src/render/faces');
+    const { SHOP_ITEMS, canUse } = await import('../src/shop/catalog');
+    for (const [kind, list] of [['face', FACES], ['oops', OOPS_POSES]] as const) {
+      const items = SHOP_ITEMS.filter((i) => i.kind === kind);
+      for (const i of items) {
+        expect(list.some((l) => l.id === i.ref), i.id).toBe(true);
+        expect(!!i.coins !== !!i.slime, i.id).toBe(true);
+      }
+      expect(canUse(kind, 'classic', [])).toBe(true);
+      expect(list.length - items.length).toBeGreaterThanOrEqual(1);
+    }
+    expect(canUse('face', 'sleepy', [])).toBe(true);
+    expect(SHOP_ITEMS.some((i) => i.kind === 'face' && i.slime)).toBe(true);
+  });
+
+  it('online, a face or pose the player hasn’t unlocked is swapped for the free one', async () => {
+    const { wearableTeam, cleanTeam } = await import('../server/room');
+    expect(wearableTeam({ name: 'A', face: 'shades', oops: 'flag' }, []).face).toBe('classic');
+    expect(wearableTeam({ name: 'A', face: 'shades', oops: 'flag' }, []).oops).toBe('classic');
+    expect(wearableTeam({ name: 'A', face: 'shades', oops: 'flag' }, ['face:shades', 'oops:flag'])).toMatchObject({ face: 'shades', oops: 'flag' });
+    expect(wearableTeam({ name: 'A', face: 'sleepy' }, []).face).toBe('sleepy');
+    expect(cleanTeam({ face: '<b>' }, 0).face).toBe('classic');
+  });
+
+  it('every own-goal pose draws differently, in the team’s looks', async () => {
+    const { OOPS_POSES } = await import('../src/render/faces');
+    const { oopsSvg } = await import('../src/ui/mascot');
+    const art = OOPS_POSES.map((p) => oopsSvg(0x3a7be0, 'crown', 'classic', p.id));
+    expect(new Set(art).size).toBe(OOPS_POSES.length);
+    for (const a of art) expect(a).toContain('#3a7be0');
+  });
+
+  it('changes nothing in how a match plays', async () => {
+    const { createWorld, hashWorld } = await import('../src/sim/world');
+    const team = (face?: string, oops?: string) => [
+      { name: 'A', color: 0xe04848, cpu: false, face, oops },
+      { name: 'B', color: 0x3a7be0, cpu: false },
+    ];
+    expect(hashWorld(createWorld({ seed: 7, teams: team('shades', 'flag') }))).toBe(hashWorld(createWorld({ seed: 7, teams: team() })));
+    expect(createWorld({ seed: 7, teams: team('derp') }).teams[0].face).toBe('derp');
+    expect(createWorld({ seed: 7, teams: team() }).teams[0].oops).toBe('classic');
+  });
+});

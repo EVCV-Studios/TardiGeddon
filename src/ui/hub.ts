@@ -24,7 +24,7 @@ import { compact } from './dashboard';
 import { playMusic, previewMusic } from '../audio/music';
 import { LEGAL } from './account';
 import { fitHub } from './hubFit';
-import { account, newsAsked, onAccountChange, peekInvite, refreshAccount, savedInvite, setNews, takeInviteNews, takeLevelNews, takePrizeNews, wearHat, wearSkin } from '../account/session';
+import { account, newsAsked, onAccountChange, peekInvite, refreshAccount, savedInvite, setNews, takeInviteNews, takeLevelNews, takePrizeNews, wearFace, wearHat, wearSkin } from '../account/session';
 import { newsWording } from './newsSignup';
 import { showRewardPop } from './rewardPop';
 import { reachedText } from './levels';
@@ -166,7 +166,7 @@ export function showHub(
   const renderBar = () => {
     const { me } = account();
     const team = loadProfiles()[0];
-    logo.innerHTML = `<span class="hub-logo-pic">${mascotSvg(team.color, wearHat(team.hat), wearSkin(team.skin))}</span><span class="hub-logo-text">Tardi<span>Geddon</span></span>`;
+    logo.innerHTML = `<span class="hub-logo-pic">${mascotSvg(team.color, wearHat(team.hat), wearSkin(team.skin), wearFace(team.face))}</span><span class="hub-logo-text">Tardi<span>Geddon</span></span>`;
     logo.onclick = () => go('lobby');
 
     tabs.innerHTML = '';

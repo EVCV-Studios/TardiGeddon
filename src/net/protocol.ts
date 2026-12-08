@@ -24,6 +24,9 @@ export interface LobbyTeam {
   dance?: string;
   grave?: string;
   emblem?: string;
+  /** Face and own-goal pose (shop cosmetics). */
+  face?: string;
+  oops?: string;
   /** Tardi names (cleaned up by the server). */
   names: string[];
   /** How Fire charges this player's throws (Settings → Controls; Team.charge). */

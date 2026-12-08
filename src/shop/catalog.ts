@@ -18,7 +18,7 @@
  * music: the soundtrack you hear in matches; sound: how your sound effects
  * sound (only you hear them).
  */
-export type ItemKind = 'hat' | 'skin' | 'aim' | 'fx' | 'dance' | 'grave' | 'arena' | 'music' | 'sound' | 'weapon';
+export type ItemKind = 'hat' | 'skin' | 'aim' | 'fx' | 'dance' | 'grave' | 'face' | 'oops' | 'arena' | 'music' | 'sound' | 'weapon';
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
 
 export interface ShopItem {
@@ -96,6 +96,12 @@ const dance = (ref: string, name: string, blurb: string, rarity: Rarity, coins: 
 });
 const grave = (ref: string, name: string, blurb: string, rarity: Rarity, coins: number): ShopItem => ({
   id: `grave:${ref}`, kind: 'grave', ref, name, blurb, rarity, coins,
+});
+const face = (ref: string, name: string, blurb: string, rarity: Rarity, price: { coins?: number; slime?: number }): ShopItem => ({
+  id: `face:${ref}`, kind: 'face', ref, name, blurb, rarity, ...price,
+});
+const oops = (ref: string, name: string, blurb: string, rarity: Rarity, coins: number): ShopItem => ({
+  id: `oops:${ref}`, kind: 'oops', ref, name, blurb, rarity, coins,
 });
 const arena = (ref: string, name: string, blurb: string, rarity: Rarity, coins: number): ShopItem => ({
   id: `arena:${ref}`, kind: 'arena', ref, name, blurb, rarity, coins,
@@ -220,6 +226,18 @@ export const SHOP_ITEMS: ShopItem[] = [
   grave('trophy', 'Trophy', 'Popped like a champion.', 'epic', 900),
   grave('rocket', 'Rocket', 'Off to the great pond in the sky.', 'epic', 1000),
   grave('crystal', 'Crystal', 'A glowing gem marks the spot.', 'legendary', 1500),
+  // Faces: each with its own reactions (aiming, hit, flying, winning, own goals). Everyone sees them.
+  // Classic and Sleepy are free; Cyclops is earned with Slime.
+  face('cyclops', 'Cyclops', 'One big eye. Twice the focus.', 'rare', { slime: 600 }),
+  face('derp', 'Derp', 'Both eyes doing their own thing.', 'rare', { coins: 400 }),
+  face('grumpy', 'Grumpy', 'Not impressed. Not ever.', 'rare', { coins: 500 }),
+  face('sparkle', 'Sparkle', 'Big shiny eyes full of hope.', 'epic', { coins: 900 }),
+  face('shades', 'Cool shades', 'Too cool to look at explosions.', 'legendary', { coins: 1500 }),
+  // Own-goal poses: what fills everyone's screen when your team hits itself. Coins.
+  oops('facepalm', 'Facepalm', 'One paw, one forehead, one big sigh.', 'common', 300),
+  oops('flag', 'White flag', 'We surrender. To ourselves.', 'rare', 500),
+  oops('leaf', 'Hide under a leaf', 'If they can’t see you, it didn’t happen.', 'rare', 600),
+  oops('whistle', 'Wasn’t me', 'Whistling. Looking at the sky. Totally innocent.', 'epic', 900),
   // Arena themes: the world you play in. Only you see your arena. Coins.
   arena('sunset', 'Sunset Shore', 'Battle under a warm orange sky.', 'rare', 800),
   arena('autumn', 'Autumn Woods', 'Crunchy orange leaves on every hill.', 'rare', 800),

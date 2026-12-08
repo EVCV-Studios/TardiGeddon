@@ -37,13 +37,11 @@ Everyone sees these in a match, online too, so each goes into the team's
 setup like hats and skins (`Team` in the sim, the lobby, the online room's
 team data, `isLookId`-style checks on the server for untrusted input).
 
-1. **Faces** (`face`): the face slot already on the roadmap
-   (`2026-12-08-faces-shop`). Each face has all five reactions.
-   Free: Classic, Sleepy. Slime: Cyclops. Coins: Derp, Sparkle, Grumpy (once
-   its brows read at match size), and more later.
-2. **Own-goal poses** (`oops`): what fills the screen on an own goal.
-   Free: hiding its eyes (today's). Coins: facepalm, hiding under a leaf,
-   waving a tiny white flag, "it wasn't me" whistle.
+1. **Faces** (`face`) — built (9 Dec 2026). Each face has all its reactions.
+   Free: Classic, Sleepy. Slime: Cyclops. Coins: Derp, Grumpy, Sparkle,
+   Cool shades. More later.
+2. **Own-goal poses** (`oops`) — built (9 Dec 2026). Free: Can't look.
+   Coins: Facepalm, White flag, Hide under a leaf, Wasn't me.
 3. **Victory confetti** (`party`): what rains over the screen when the team
    wins (now full screen with a close-up on the dance, so it's worth buying).
    Free: confetti. Slime: bubbles. Coins: moss leaves, stars, fireworks,

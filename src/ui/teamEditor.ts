@@ -3,13 +3,14 @@
 import { usage } from '../usage/usage';
 import { keepPlaceAfter } from './scroll';
 import { MAX_NUMBERS, NAME_PROBLEM_TEXT, nameProblem, numbersIn } from '../names';
-import { mascotSvg } from './mascot';
+import { mascotSvg, oopsSvg } from './mascot';
 import { HATS } from '../render/hats';
 import { canUse, itemFor, promoItem } from '../shop/catalog';
 import { SKINS } from '../render/skins';
 import { AIM_STYLES, FX_STYLES } from '../render/cosmetics';
 import { aimSvg, danceSvg, fxSvg, graveSvg } from './cosmeticArt';
 import { DANCES, GRAVES } from '../render/finales';
+import { FACES, OOPS_POSES } from '../render/faces';
 import { renderEmblemBuilder } from './emblemBuilder';
 import { priceLabel } from './shop';
 import { account, ownedItems } from '../account/session';
@@ -44,6 +45,8 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
   if (!canUse('fx', draft.fx, ownedItems())) draft.fx = 'classic';
   if (!canUse('dance', draft.dance, ownedItems())) draft.dance = 'classic';
   if (!canUse('grave', draft.grave, ownedItems())) draft.grave = 'classic';
+  if (!canUse('face', draft.face, ownedItems())) draft.face = 'classic';
+  if (!canUse('oops', draft.oops, ownedItems())) draft.oops = 'classic';
 
   const overlay = el('div', 'editor-overlay');
   const box = el('div', 'editor');
@@ -65,6 +68,8 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
   const effects = el('div', 'editor-hats');
   const dances = el('div', 'editor-hats');
   const graves = el('div', 'editor-hats');
+  const faces = el('div', 'editor-hats');
+  const oopses = el('div', 'editor-hats');
   const emblem = el('div', 'emblem-builder');
   const hatHint = el('p', 'account-note');
   const names = el('div', 'editor-tardis');
@@ -82,7 +87,7 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
   const refresh = () => {
     // Redrawn after every pick: everything stays scrolled where it was.
     keepPlaceAfter(overlay);
-    preview.innerHTML = mascotSvg(shown(draft.color), draft.hat, draft.skin);
+    preview.innerHTML = mascotSvg(shown(draft.color), draft.hat, draft.skin, draft.face);
     title.style.color = hex(shown(draft.color));
     colours.innerHTML = '';
     for (const c of TEAM_COLORS) {
@@ -98,7 +103,7 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
     const owned = ownedItems();
     // Shop items are only advertised when accounts are on.
     const shopOn = account().me !== null;
-    const pick = (box: HTMLElement, kind: 'hat' | 'skin' | 'aim' | 'fx' | 'dance' | 'grave', list: { id: string; name: string }[], current: string, set: (id: string) => void) => {
+    const pick = (box: HTMLElement, kind: 'hat' | 'skin' | 'aim' | 'fx' | 'dance' | 'grave' | 'face' | 'oops', list: { id: string; name: string }[], current: string, set: (id: string) => void) => {
       box.innerHTML = '';
       for (const it of list) {
         const locked = !canUse(kind, it.id, owned);
@@ -107,9 +112,13 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
         const b = el('button', 'hat-btn' + (it.id === current ? ' on' : '') + (locked ? ' locked' : ''));
         b.innerHTML =
           kind === 'hat'
-            ? mascotSvg(draft.color, it.id, draft.skin)
+            ? mascotSvg(draft.color, it.id, draft.skin, draft.face)
             : kind === 'skin'
-              ? mascotSvg(draft.color, draft.hat, it.id)
+              ? mascotSvg(draft.color, draft.hat, it.id, draft.face)
+              : kind === 'face'
+                ? mascotSvg(draft.color, draft.hat, draft.skin, it.id)
+              : kind === 'oops'
+                ? oopsSvg(draft.color, draft.hat, draft.skin, it.id)
               : kind === 'dance'
                 ? danceSvg(it.id, draft.color, draft.hat, draft.skin)
               : kind === 'grave'
@@ -138,6 +147,8 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
     pick(effects, 'fx', FX_STYLES, draft.fx, (id) => (draft.fx = id));
     pick(dances, 'dance', DANCES, draft.dance, (id) => (draft.dance = id));
     pick(graves, 'grave', GRAVES, draft.grave, (id) => (draft.grave = id));
+    pick(faces, 'face', FACES, draft.face, (id) => (draft.face = id));
+    pick(oopses, 'oops', OOPS_POSES, draft.oops, (id) => (draft.oops = id));
     renderEmblemBuilder(emblem, draft.emblem, (e) => {
       draft.emblem = e;
       refresh();
@@ -188,6 +199,8 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
       dance: draft.dance,
       grave: draft.grave,
       emblem: draft.emblem,
+      face: draft.face,
+      oops: draft.oops,
       names: draft.names.map((n) => cleanName(n, TARDI_NAME_MAX)),
     });
     close();
@@ -212,6 +225,8 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
     hats,
     el('h3', '', t('Skin')),
     skins,
+    el('h3', '', t('Face')),
+    faces,
     el('h3', '', t('Aim style')),
     aims,
     el('h3', '', t('Explosion effect')),
@@ -220,6 +235,8 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
     dances,
     el('h3', '', t('Gravestone')),
     graves,
+    el('h3', '', t('Own goal')),
+    oopses,
     el('h3', '', t('Team emblem (free)')),
     emblem,
     hatHint,

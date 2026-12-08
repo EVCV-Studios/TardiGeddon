@@ -79,7 +79,7 @@ function money(minor: number, currency: string): string {
   }
 }
 
-const KIND_ICON: Record<string, string> = { hat: '🎩', skin: '🎨', aim: '🎯', fx: '💥', dance: '💃', grave: '🪦', arena: '🏞️', music: '🎵', sound: '🔊', weapon: '🔫' };
+const KIND_ICON: Record<string, string> = { hat: '🎩', skin: '🎨', aim: '🎯', fx: '💥', dance: '💃', grave: '🪦', face: '😀', oops: '🙈', arena: '🏞️', music: '🎵', sound: '🔊', weapon: '🔫' };
 
 /** A shop id as a name people recognise. */
 function itemName(id: string): string {
@@ -301,7 +301,7 @@ export function renderSalesPage(_me: MeResponse, ctx: HubContext, state: SalesSt
   return page;
 }
 
-const KIND_LABEL: Record<string, string> = { hat: 'Hats', skin: 'Skins', aim: 'Aim styles', fx: 'Explosions', dance: 'Victory dances', grave: 'Gravestones', arena: 'Worlds', music: 'Music', sound: 'Sound packs' };
+const KIND_LABEL: Record<string, string> = { hat: 'Hats', skin: 'Skins', aim: 'Aim styles', fx: 'Explosions', dance: 'Victory dances', grave: 'Gravestones', face: 'Faces', oops: 'Own-goal poses', arena: 'Worlds', music: 'Music', sound: 'Sound packs' };
 
 /** What these looks cost in the Shop, in coins (never-sold looks count as 0). */
 function coinValue(ids: string[]): number {

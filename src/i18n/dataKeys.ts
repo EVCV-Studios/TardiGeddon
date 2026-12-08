@@ -10,6 +10,7 @@ import { TIERS } from '../stats/rank';
 import { ARENAS } from '../render/arenas';
 import { AIM_STYLES, FX_STYLES } from '../render/cosmetics';
 import { DANCES, GRAVES } from '../render/finales';
+import { FACES, OOPS_POSES } from '../render/faces';
 import { HATS } from '../render/hats';
 import { SEASONS } from '../render/seasons';
 import { SKINS } from '../render/skins';
@@ -30,6 +31,8 @@ export function DATA_KEYS(): string[] {
     ...FX_STYLES,
     ...DANCES,
     ...GRAVES,
+    ...FACES,
+    ...OOPS_POSES,
     ...HATS,
     ...SEASONS,
     ...SKINS,

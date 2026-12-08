@@ -65,36 +65,84 @@ function spiral(g: Graphics, x: number, y: number, r: number): void {
   g.stroke({ width: 0.7, color: O, cap: 'round' });
 }
 
-/** Eyes and mouth for a reaction (in front of the body, under the hat). */
-export function drawFace(g: Graphics, reaction: Reaction, skinId = 'classic'): void {
+type Eye = readonly [number, number, number];
+
+/** Where each face's eyes sit (x, y, radius), back eye first. */
+const FACE_EYES: Record<string, readonly Eye[]> = {
+  cyclops: [[6.4, -4.6, 3.5]],
+  derp: [[4.2, -4.9, 1.7], [7.7, -3.6, 3.1]],
+  sparkle: [[4.4, -4.7, 2.4], [7.7, -3.8, 3.1]],
+};
+
+/** Cool shades: two dark lenses on a bar, with a strap round the back. */
+function shades(g: Graphics, eyes: readonly Eye[], dy: number, tilt: number, shine: boolean): void {
+  g.moveTo(1, -5.5 + dy).lineTo(eyes[0][0], eyes[0][1] + dy - tilt).stroke({ width: 0.9, color: O });
+  for (const [i, [x, y, r]] of eyes.entries()) {
+    const yy = y + dy + (i ? tilt : -tilt);
+    g.roundRect(x - r * 1.05, yy - r * 0.75, r * 2.1, r * 1.5, r * 0.6).fill(0x1d1420).stroke({ width: 0.9, color: O });
+    if (shine) g.moveTo(x - r * 0.5, yy - r * 0.2).lineTo(x - r * 0.1, yy - r * 0.5).stroke({ width: 0.6, color: 0xffffff, cap: 'round' });
+  }
+  const [[x0, y0, r0], [x1, y1, r1]] = [eyes[0], eyes[eyes.length - 1]];
+  g.moveTo(x0 + r0, y0 + dy - tilt).lineTo(x1 - r1, y1 + dy + tilt).stroke({ width: 1, color: 0x1d1420 });
+}
+
+/** Grumpy's heavy brows, sloping down towards the snout. */
+function brows(g: Graphics, eyes: readonly Eye[], up = 0): void {
+  for (const [x, y, r] of eyes) {
+    g.moveTo(x - r * 1.05, y - r * 1.25 - up).lineTo(x + r * 1.05, y - r * 0.55 - up).stroke({ width: 1.5, color: O, cap: 'round' });
+  }
+}
+
+/** Eyes and mouth for a reaction (in front of the body, under the hat), in the team's face (render/faces.ts). */
+export function drawFace(g: Graphics, reaction: Reaction, skinId = 'classic', face = 'classic'): void {
   const skin = skinById(skinId);
+  const eyes = FACE_EYES[face] ?? EYES;
   // Round mouth / snout: wide open when falling, pursed when hit.
-  const [mr, mh] = reaction === 'fall' ? [2.9, 1.7] : reaction === 'hurt' ? [2.2, 0.5] : reaction === 'aim' ? [2.1, 0.6] : reaction === 'win' ? [2.4, 1.1] : [2.4, 0.9];
+  const [mr, mh] = reaction === 'fall' ? [2.9, 1.7] : reaction === 'hurt' ? [2.2, 0.5] : reaction === 'aim' ? [2.1, 0.6] : reaction === 'win' ? [2.4, 1.1] : face === 'grumpy' ? [2.2, 0.5] : [2.4, 0.9];
   g.circle(11.5, 0.5, mr).fill(skin.mouth).stroke({ width: 1.2, color: O });
   g.circle(11.9, 0.5, mh).fill(O);
+  // Derp: the tongue's always out a bit.
+  if (face === 'derp' && reaction !== 'hurt' && reaction !== 'aim') g.ellipse(12.2, 2.9, 1.1, 1.5).fill(0xff7a95).stroke({ width: 0.7, color: O });
   if (reaction === 'oops') {
-    // An own goal: eyes squeezed shut (> <), red cheeks and a drop of sweat.
+    // An own goal: eyes squeezed shut (> <) (or hidden behind the shades), red cheeks and a drop of sweat.
     g.ellipse(6.6, 0, 2.1, 1.2).fill({ color: 0xff6f8a, alpha: 0.85 });
-    for (const [i, [x, y, r0]] of EYES.entries()) {
-      const r = r0 * 0.8;
-      const d = i ? -1 : 1;
-      g.moveTo(x - d * r, y - r * 0.8).lineTo(x + d * r * 0.6, y).lineTo(x - d * r, y + r * 0.8).stroke({ width: 1.2, color: O, cap: 'round', join: 'round' });
+    if (face === 'shades') shades(g, eyes, 0.6, 0.5, false);
+    else {
+      for (const [i, [x, y, r0]] of eyes.entries()) {
+        const r = r0 * 0.8;
+        const d = i || eyes.length === 1 ? -1 : 1;
+        g.moveTo(x - d * r, y - r * 0.8).lineTo(x + d * r * 0.6, y).lineTo(x - d * r, y + r * 0.8).stroke({ width: 1.2, color: O, cap: 'round', join: 'round' });
+      }
     }
     g.moveTo(1.5, -9.5).quadraticCurveTo(0.2, -7.4, 1.5, -6.6).quadraticCurveTo(2.8, -7.4, 1.5, -9.5).fill(0x7cc4ff).stroke({ width: 0.6, color: O });
     return;
   }
   if (reaction === 'win') {
-    // Happy: eyes squeezed into arcs, and blushing.
+    // Happy: eyes squeezed into arcs, and blushing (cool shades just gleam; grumpy is secretly pleased).
     g.ellipse(6.6, 0, 1.9, 1.1).fill({ color: 0xff8fa3, alpha: 0.75 });
-    for (const [x, y, r0] of EYES) {
+    if (face === 'shades') {
+      shades(g, eyes, 0, 0, true);
+      g.star(eyes[1][0] + 3.6, eyes[1][1] - 2.6, 4, 1.4, 0.5).fill(0xffffff).stroke({ width: 0.5, color: O });
+      return;
+    }
+    for (const [x, y, r0] of eyes) {
       const r = r0 * 0.85;
       g.moveTo(x - r, y + r * 0.35).quadraticCurveTo(x, y - r * 1.1, x + r, y + r * 0.35).stroke({ width: 1.3, color: O, cap: 'round' });
     }
+    if (face === 'grumpy') brows(g, eyes, 0.6);
+    if (face === 'sparkle') g.star(eyes[1][0] + 3.4, eyes[1][1] - 3, 4, 1.3, 0.45).fill(0xfff3a0).stroke({ width: 0.5, color: O });
     return;
   }
-  for (const [i, [x, y, r0]] of EYES.entries()) {
+  if (face === 'shades' && reaction !== 'fall') {
+    // Unbothered: the shades stay on (knocked crooked by a hit).
+    shades(g, eyes, 0, reaction === 'hurt' ? 0.8 : 0, reaction === 'aim');
+    if (reaction === 'hurt') spiral(g, eyes[0][0] - 3.2, eyes[0][1] - 3, 1.4);
+    return;
+  }
+  for (const [i, [x, y, r0]] of eyes.entries()) {
     const r = reaction === 'fall' ? r0 * 1.15 : r0;
-    g.circle(x, y, r).fill(PALETTE.eyeWhite).stroke({ width: i ? 1.1 : 1, color: O });
+    const front = i === eyes.length - 1;
+    g.circle(x, y, r).fill(PALETTE.eyeWhite).stroke({ width: front ? 1.1 : 1, color: O });
     if (reaction === 'hurt') {
       spiral(g, x, y, r);
     } else if (reaction === 'fall') {
@@ -103,12 +151,30 @@ export function drawFace(g: Graphics, reaction: Reaction, skinId = 'classic'): v
     } else if (reaction === 'aim') {
       // Squinting forward along the shot.
       g.circle(x + r * 0.42, y + r * 0.1, r * 0.48).fill(PALETTE.pupil);
-      lid(g, x, y, r, 0.42, skin.body);
-    } else {
-      g.circle(x + (i ? 0.7 : 0.5), y + (i ? 0.2 : 0.1), i ? 1.4 : 1.1).fill(PALETTE.pupil);
-      if (i) g.circle(x + 1.1, y - 0.4, 0.5).fill(PALETTE.eyeWhite);
+      lid(g, x, y, r, face === 'sleepy' ? 0.6 : 0.42, skin.body);
+    } else if (face === 'derp') {
+      // Each eye looking its own way.
+      g.circle(x + (front ? -r * 0.35 : r * 0.3), y + (front ? r * 0.35 : -r * 0.35), r * 0.45).fill(PALETTE.pupil);
       if (reaction === 'blink') lid(g, x, y, r, 1, skin.body);
+    } else if (face === 'sparkle') {
+      // Big shiny pupils with two highlights.
+      g.circle(x + r * 0.15, y + r * 0.1, r * 0.62).fill(PALETTE.pupil);
+      g.circle(x + r * 0.35, y - r * 0.2, r * 0.24).fill(PALETTE.eyeWhite);
+      g.circle(x - r * 0.1, y + r * 0.35, r * 0.12).fill(PALETTE.eyeWhite);
+      if (front) for (const a of [-0.9, -0.5, -0.1]) g.moveTo(x + Math.sin(a) * r, y - Math.cos(a) * r).lineTo(x + Math.sin(a) * r * 1.45, y - Math.cos(a) * r * 1.45).stroke({ width: 0.7, color: O, cap: 'round' });
+      if (reaction === 'blink') lid(g, x, y, r, 1, skin.body);
+    } else {
+      const big = eyes.length === 1 ? 1.9 : front ? 1.4 : 1.1;
+      g.circle(x + (front ? 0.7 : 0.5), y + (front ? 0.2 : 0.1), big).fill(PALETTE.pupil);
+      if (front) g.circle(x + 1.1, y - 0.4, big * 0.36).fill(PALETTE.eyeWhite);
+      const shut = reaction === 'blink' ? 1 : face === 'sleepy' ? 0.55 : face === 'grumpy' ? 0.3 : 0;
+      if (shut) lid(g, x, y, r, shut, skin.body);
     }
+  }
+  if (face === 'grumpy' && reaction !== 'fall') brows(g, eyes);
+  if (face === 'sleepy' && reaction === 'normal') {
+    // A little z floating off.
+    g.moveTo(1.2, -10.5).lineTo(3, -10.5).lineTo(1.2, -8.8).lineTo(3, -8.8).stroke({ width: 0.7, color: O, cap: 'round', join: 'round' });
   }
 }
 
@@ -171,7 +237,7 @@ export class TardiView {
 
   private drawReaction(r: Reaction): void {
     this.face.clear();
-    drawFace(this.face, r, this.skin.id);
+    drawFace(this.face, r, this.skin.id, this.faceId);
     this.shownReaction = r;
   }
 
@@ -184,6 +250,8 @@ export class TardiView {
     private dance = 'classic',
     /** Colour-blind mode: the team's symbol before its name ('' otherwise). */
     private symbol = '',
+    /** The team's face (render/faces.ts). */
+    private faceId = 'classic',
   ) {
     this.skin = skinById(skin);
     const g = new Graphics();

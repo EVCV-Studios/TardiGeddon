@@ -120,6 +120,8 @@ export interface TeamConfig {
   dance?: string;
   grave?: string;
   emblem?: string;
+  face?: string;
+  oops?: string;
   /** How Fire charges throws for this team (Team.charge). */
   charge?: ChargeStyle;
 }
@@ -231,7 +233,7 @@ export function createWorld(cfg: WorldConfig): WorldState {
         if (practice && ti === 0 && !def.hidden) ammo[def.id] = -1;
         if (def.locked && !scheme.unlocked?.includes(def.id)) ammo[def.id] = 0;
       }
-      const team: Team = { id: ti, name: tc.name, color: tc.color, cpu: tc.cpu, tardiIds: [], nextIdx: 0, weapon: 'bazooka', hat: tc.hat ?? 'beanie', skin: tc.skin ?? 'classic', aim: tc.aim ?? 'classic', fx: tc.fx ?? 'classic', dance: tc.dance ?? 'classic', grave: tc.grave ?? 'classic', emblem: tc.emblem ?? '', charge: tc.charge && CHARGE_STYLES.includes(tc.charge) ? tc.charge : 'normal', ammo };
+      const team: Team = { id: ti, name: tc.name, color: tc.color, cpu: tc.cpu, tardiIds: [], nextIdx: 0, weapon: 'bazooka', hat: tc.hat ?? 'beanie', skin: tc.skin ?? 'classic', aim: tc.aim ?? 'classic', fx: tc.fx ?? 'classic', dance: tc.dance ?? 'classic', grave: tc.grave ?? 'classic', emblem: tc.emblem ?? '', face: tc.face ?? 'classic', oops: tc.oops ?? 'classic', charge: tc.charge && CHARGE_STYLES.includes(tc.charge) ? tc.charge : 'normal', ammo };
       s.teams.push(team);
     });
     // Interleave spawns so teams are mixed across the map (practice: you, then the targets).
