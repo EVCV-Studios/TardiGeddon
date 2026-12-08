@@ -18,7 +18,7 @@
  * music: the soundtrack you hear in matches; sound: how your sound effects
  * sound (only you hear them).
  */
-export type ItemKind = 'hat' | 'skin' | 'aim' | 'fx' | 'dance' | 'grave' | 'face' | 'oops' | 'party' | 'pop' | 'arena' | 'music' | 'sound' | 'weapon';
+export type ItemKind = 'hat' | 'skin' | 'aim' | 'fx' | 'dance' | 'grave' | 'face' | 'oops' | 'party' | 'pop' | 'chute' | 'rope' | 'arena' | 'music' | 'sound' | 'weapon';
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
 
 export interface ShopItem {
@@ -108,6 +108,12 @@ const party = (ref: string, name: string, blurb: string, rarity: Rarity, price: 
 });
 const pop = (ref: string, name: string, blurb: string, rarity: Rarity, price: { coins?: number; slime?: number }): ShopItem => ({
   id: `pop:${ref}`, kind: 'pop', ref, name, blurb, rarity, ...price,
+});
+const chute = (ref: string, name: string, blurb: string, rarity: Rarity, price: { coins?: number; slime?: number }): ShopItem => ({
+  id: `chute:${ref}`, kind: 'chute', ref, name, blurb, rarity, ...price,
+});
+const rope = (ref: string, name: string, blurb: string, rarity: Rarity, price: { coins?: number; slime?: number }): ShopItem => ({
+  id: `rope:${ref}`, kind: 'rope', ref, name, blurb, rarity, ...price,
 });
 const arena = (ref: string, name: string, blurb: string, rarity: Rarity, coins: number): ShopItem => ({
   id: `arena:${ref}`, kind: 'arena', ref, name, blurb, rarity, coins,
@@ -257,6 +263,18 @@ export const SHOP_ITEMS: ShopItem[] = [
   pop('ghost', 'Little ghost', 'A tiny ghost floats away. Boo.', 'rare', { coins: 600 }),
   pop('stars', 'Seeing stars', 'Knocked out, cartoon style.', 'rare', { coins: 800 }),
   pop('rainbow', 'Rainbow pop', 'Goes out in every colour at once.', 'epic', { coins: 1200 }),
+  // Parachutes: they all fall exactly like the leaf. Everyone sees them. The leaf is free; the umbrella is earned with Slime.
+  chute('umbrella', 'Umbrella', 'In your team’s colour. Keeps the rain off, too.', 'common', { slime: 400 }),
+  chute('dandelion', 'Dandelion', 'Make a wish on the way down.', 'common', { coins: 300 }),
+  chute('balloons', 'Balloons', 'Three balloons, one very calm tardigrade.', 'rare', { coins: 500 }),
+  chute('mushroom', 'Toadstool', 'A spotty red cap to float under.', 'rare', { coins: 600 }),
+  chute('jellyfish', 'Jellyfish', 'A friendly jellyfish carries you down.', 'epic', { coins: 1000 }),
+  // Ropes: they all swing exactly like silk. Everyone sees them. Silk is free; Slime string is earned with Slime.
+  rope('slime', 'Slime string', 'Sticky, green and glowing.', 'common', { slime: 400 }),
+  rope('vine', 'Vine', 'Swing through the moss like it’s a jungle.', 'common', { coins: 300 }),
+  rope('liquorice', 'Liquorice', 'Red and black and twisty.', 'rare', { coins: 500 }),
+  rope('rainbow', 'Rainbow rope', 'Every colour, all the way up.', 'epic', { coins: 1000 }),
+  rope('gold', 'Gold chain', 'Swinging in style.', 'legendary', { coins: 1500 }),
   // Arena themes: the world you play in. Only you see your arena. Coins.
   arena('sunset', 'Sunset Shore', 'Battle under a warm orange sky.', 'rare', 800),
   arena('autumn', 'Autumn Woods', 'Crunchy orange leaves on every hill.', 'rare', 800),

@@ -8,9 +8,10 @@ import { HATS } from '../render/hats';
 import { canUse, itemFor, promoItem } from '../shop/catalog';
 import { SKINS } from '../render/skins';
 import { AIM_STYLES, FX_STYLES } from '../render/cosmetics';
-import { aimSvg, danceSvg, fxSvg, graveSvg, partySvg, popSvg } from './cosmeticArt';
+import { aimSvg, chuteSvg, danceSvg, fxSvg, graveSvg, partySvg, popSvg, ropeSvg } from './cosmeticArt';
 import { DANCES, GRAVES, PARTIES, POPS } from '../render/finales';
 import { FACES, OOPS_POSES } from '../render/faces';
+import { CHUTES, ROPES } from '../render/gear';
 import { renderEmblemBuilder } from './emblemBuilder';
 import { priceLabel } from './shop';
 import { account, ownedItems } from '../account/session';
@@ -49,6 +50,8 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
   if (!canUse('oops', draft.oops, ownedItems())) draft.oops = 'classic';
   if (!canUse('party', draft.party, ownedItems())) draft.party = 'classic';
   if (!canUse('pop', draft.pop, ownedItems())) draft.pop = 'classic';
+  if (!canUse('chute', draft.chute, ownedItems())) draft.chute = 'classic';
+  if (!canUse('rope', draft.rope, ownedItems())) draft.rope = 'classic';
 
   const overlay = el('div', 'editor-overlay');
   const box = el('div', 'editor');
@@ -74,6 +77,8 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
   const oopses = el('div', 'editor-hats');
   const parties = el('div', 'editor-hats');
   const pops = el('div', 'editor-hats');
+  const chutes = el('div', 'editor-hats');
+  const ropes = el('div', 'editor-hats');
   const emblem = el('div', 'emblem-builder');
   const hatHint = el('p', 'account-note');
   const names = el('div', 'editor-tardis');
@@ -107,7 +112,7 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
     const owned = ownedItems();
     // Shop items are only advertised when accounts are on.
     const shopOn = account().me !== null;
-    const pick = (box: HTMLElement, kind: 'hat' | 'skin' | 'aim' | 'fx' | 'dance' | 'grave' | 'face' | 'oops' | 'party' | 'pop', list: { id: string; name: string }[], current: string, set: (id: string) => void) => {
+    const pick = (box: HTMLElement, kind: 'hat' | 'skin' | 'aim' | 'fx' | 'dance' | 'grave' | 'face' | 'oops' | 'party' | 'pop' | 'chute' | 'rope', list: { id: string; name: string }[], current: string, set: (id: string) => void) => {
       box.innerHTML = '';
       for (const it of list) {
         const locked = !canUse(kind, it.id, owned);
@@ -127,6 +132,10 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
                 ? partySvg(it.id, draft.color, draft.hat, draft.skin, draft.face)
               : kind === 'pop'
                 ? popSvg(it.id, draft.color)
+              : kind === 'chute'
+                ? chuteSvg(it.id, draft.color, draft.hat, draft.skin, draft.face)
+              : kind === 'rope'
+                ? ropeSvg(it.id, draft.color, draft.hat, draft.skin, draft.face)
               : kind === 'dance'
                 ? danceSvg(it.id, draft.color, draft.hat, draft.skin)
               : kind === 'grave'
@@ -159,6 +168,8 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
     pick(oopses, 'oops', OOPS_POSES, draft.oops, (id) => (draft.oops = id));
     pick(parties, 'party', PARTIES, draft.party, (id) => (draft.party = id));
     pick(pops, 'pop', POPS, draft.pop, (id) => (draft.pop = id));
+    pick(chutes, 'chute', CHUTES, draft.chute, (id) => (draft.chute = id));
+    pick(ropes, 'rope', ROPES, draft.rope, (id) => (draft.rope = id));
     renderEmblemBuilder(emblem, draft.emblem, (e) => {
       draft.emblem = e;
       refresh();
@@ -213,6 +224,8 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
       oops: draft.oops,
       party: draft.party,
       pop: draft.pop,
+      chute: draft.chute,
+      rope: draft.rope,
       names: draft.names.map((n) => cleanName(n, TARDI_NAME_MAX)),
     });
     close();
@@ -243,6 +256,10 @@ export function openTeamEditor(host: HTMLElement, slot: number, start: TeamProfi
     aims,
     el('h3', '', t('Explosion effect')),
     effects,
+    el('h3', '', t('Parachute')),
+    chutes,
+    el('h3', '', t('Rope')),
+    ropes,
     el('h3', '', t('Victory dance')),
     dances,
     el('h3', '', t('Victory confetti')),

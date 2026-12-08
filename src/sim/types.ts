@@ -277,6 +277,9 @@ export interface Team {
   /** Victory confetti and last pop (render/finales.ts; cosmetic only). */
   party: string;
   pop: string;
+  /** Parachute and rope looks (render/gear.ts; cosmetic only, they work the same). */
+  chute: string;
+  rope: string;
   /**
    * How Fire charges a throw for this team's players (Settings → Controls):
    * at half speed ('slow'), and/or going back down from full power instead of

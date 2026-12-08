@@ -9,7 +9,7 @@ import { TerrainView } from './terrainView';
 import { TardiView, type Mood, type Reaction } from './tardiView';
 import { ObjectView } from './objectView';
 import { PALETTE, VIEW, hex, shown, teamSymbol } from './palette';
-import { aimStyle, crownShape, fxStyle, laurelLeaves, mixColor, rainbowAt, type AimStyle } from './cosmetics';
+import { aimStyle, crownShape, fxStyle, laurelLeaves, mixColor, RAINBOW, rainbowAt, type AimStyle } from './cosmetics';
 import { arenaTheme, type ArenaTheme } from './arenas';
 import { WeatherView } from './weather';
 import { GroundWeather } from './groundWeather';
@@ -209,7 +209,7 @@ export class GameRenderer {
         if (t.y < state.waterY && t.x > 0 && t.x < state.terrain.w) this.markers.addChild(grave === 'classic' ? makeHusk(t.x, t.y, color) : makeGrave(t.x, t.y, color, grave));
         continue;
       }
-      const v = new TardiView(t, shown(state.teams[t.team].color), state.teams[t.team].hat, state.teams[t.team].skin, state.teams[t.team].dance, teamSymbol(state.teams[t.team].color), state.teams[t.team].face ?? 'classic');
+      const v = new TardiView(t, shown(state.teams[t.team].color), state.teams[t.team].hat, state.teams[t.team].skin, state.teams[t.team].dance, teamSymbol(state.teams[t.team].color), state.teams[t.team].face ?? 'classic', state.teams[t.team].chute ?? 'classic');
       this.tardiViews.set(t.id, v);
       this.entities.addChild(v.root);
     }
@@ -713,7 +713,7 @@ export class GameRenderer {
       let v = this.tardiViews.get(t.id);
       if (!v && t.alive && !this.dying.has(t.id)) {
         // Back again (endless practice targets): a fresh view.
-        v = new TardiView(t, shown(s.teams[t.team].color), s.teams[t.team].hat, s.teams[t.team].skin, s.teams[t.team].dance, teamSymbol(s.teams[t.team].color), s.teams[t.team].face ?? 'classic');
+        v = new TardiView(t, shown(s.teams[t.team].color), s.teams[t.team].hat, s.teams[t.team].skin, s.teams[t.team].dance, teamSymbol(s.teams[t.team].color), s.teams[t.team].face ?? 'classic', s.teams[t.team].chute ?? 'classic');
         this.tardiViews.set(t.id, v);
         this.entities.addChild(v.root);
       }
@@ -857,13 +857,7 @@ export class GameRenderer {
       const p = this.lerpPos(t.id, t.x, t.y, alpha);
       // Through every corner it has wrapped round, then the pivot, then the tardi.
       const pts = [...t.rope.bends, { x: t.rope.x, y: t.rope.y }, p];
-      for (const [w, c] of [[3.2, PALETTE.outline], [1.6, 0xf4f1ff]] as const) {
-        ov.moveTo(pts[0].x, pts[0].y);
-        for (let i = 1; i < pts.length; i++) ov.lineTo(pts[i].x, pts[i].y);
-        ov.stroke({ width: w, color: c });
-      }
-      const a = pts[0];
-      ov.circle(a.x, a.y, 3).fill(0xf4f1ff).stroke({ width: 1.2, color: PALETTE.outline });
+      drawRope(ov, pts, s.teams[t.team]?.rope ?? 'classic');
     }
 
     // Ropes that missed: a fading dashed line to where the silk ran out, then red dots on to the rock it fell short of.
@@ -1691,6 +1685,76 @@ function barColor(style: AimStyle, f: number, t: number, i: number, time: number
 }
 
 /** A little shape thrown out by effects: a heart, a star, a coin, a snowflake or a scrap of confetti. */
+/** Where a rope's look changes colour or puts a leaf or link: every `step` along the line. */
+function alongRope(pts: readonly Vec[], step: number, at: (x: number, y: number, dx: number, dy: number, i: number) => void): void {
+  let i = 0;
+  let carry = 0;
+  for (let k = 1; k < pts.length; k++) {
+    const a = pts[k - 1];
+    const b = pts[k];
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    if (len < 0.001) continue;
+    const dx = (b.x - a.x) / len;
+    const dy = (b.y - a.y) / len;
+    for (let d = carry; d < len; d += step) at(a.x + dx * d, a.y + dy * d, dx, dy, i++);
+    carry = (carry - len) % step;
+    if (carry < 0) carry += step;
+  }
+}
+
+/** A rope in the team's look (render/gear.ts ROPES): through every bend to the tardi. Looks only. */
+function drawRope(ov: Graphics, pts: readonly Vec[], style: string): void {
+  const O = PALETTE.outline;
+  const line = (w: number, color: number, alpha = 1) => {
+    ov.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) ov.lineTo(pts[i].x, pts[i].y);
+    ov.stroke({ width: w, color, alpha });
+  };
+  // Pieces of the rope in turn, each `step` long, in these colours.
+  const stripes = (step: number, colours: readonly number[], w: number) =>
+    alongRope(pts, step, (x, y, dx, dy, i) => ov.moveTo(x, y).lineTo(x + dx * step * 0.98, y + dy * step * 0.98).stroke({ width: w, color: colours[i % colours.length] }));
+  let pin = 0xf4f1ff;
+  switch (style) {
+    case 'slime':
+      line(5, 0x8dff6a, 0.35);
+      line(3.2, O);
+      line(1.8, 0x8dff6a);
+      pin = 0x8dff6a;
+      break;
+    case 'vine':
+      line(3.6, O);
+      line(2, 0x4f9a2e);
+      alongRope(pts, 18, (x, y, dx, dy, i) => {
+        const side = i % 2 ? 1 : -1;
+        const [nx, ny] = [-dy * side, dx * side];
+        ov.moveTo(x, y).quadraticCurveTo(x + nx * 6 + dx * 2, y + ny * 6 + dy * 2, x + nx * 7 + dx * 6, y + ny * 7 + dy * 6)
+          .quadraticCurveTo(x + nx * 2 + dx * 6, y + ny * 2 + dy * 6, x, y).fill(0x6fcf4a).stroke({ width: 0.8, color: O });
+      });
+      pin = 0x6fcf4a;
+      break;
+    case 'liquorice':
+      line(3.8, O);
+      stripes(5, [0xd8323c, 0x2b1b24], 2.4);
+      pin = 0xd8323c;
+      break;
+    case 'rainbow':
+      line(3.6, O);
+      stripes(7, RAINBOW, 2.2);
+      pin = 0xffd84a;
+      break;
+    case 'gold':
+      line(1.4, 0x9c7a1e);
+      alongRope(pts, 5, (x, y, _dx, _dy, i) => ov.circle(x, y, i % 2 ? 1.9 : 2.4).fill(i % 2 ? 0xffd84a : 0xe0b23a).stroke({ width: 0.8, color: O }));
+      pin = 0xffd84a;
+      break;
+    default:
+      line(3.2, O);
+      line(1.6, 0xf4f1ff);
+  }
+  const a = pts[0];
+  ov.circle(a.x, a.y, 3).fill(pin).stroke({ width: 1.2, color: O });
+}
+
 type BitShape = 'heart' | 'star' | 'coin' | 'snow' | 'bit' | 'crown' | 'bubble' | 'petal' | 'ghost';
 
 function drawBit(g: Graphics, shape: BitShape, x: number, y: number, r: number, color: number, alpha: number, spin: number): void {

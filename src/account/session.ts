@@ -364,9 +364,18 @@ export function wearPop(pop: string | undefined): string {
   return pop && canUse('pop', pop, ownedItems()) ? pop : 'classic';
 }
 
+/** Likewise for parachutes and ropes. */
+export function wearChute(chute: string | undefined): string {
+  return chute && canUse('chute', chute, ownedItems()) ? chute : 'classic';
+}
+
+export function wearRope(rope: string | undefined): string {
+  return rope && canUse('rope', rope, ownedItems()) ? rope : 'classic';
+}
+
 /** A saved team's looks as worn in a match: anything this device hasn't unlocked swapped for the free one. */
-export function wornLooks(p: { hat: string; skin: string; aim: string; fx: string; dance: string; grave: string; emblem: string; face?: string; oops?: string; party?: string; pop?: string }) {
-  return { hat: wearHat(p.hat), skin: wearSkin(p.skin), aim: wearAim(p.aim), fx: wearFx(p.fx), dance: wearDance(p.dance), grave: wearGrave(p.grave), emblem: p.emblem, face: wearFace(p.face), oops: wearOops(p.oops), party: wearParty(p.party), pop: wearPop(p.pop) };
+export function wornLooks(p: { hat: string; skin: string; aim: string; fx: string; dance: string; grave: string; emblem: string; face?: string; oops?: string; party?: string; pop?: string; chute?: string; rope?: string }) {
+  return { hat: wearHat(p.hat), skin: wearSkin(p.skin), aim: wearAim(p.aim), fx: wearFx(p.fx), dance: wearDance(p.dance), grave: wearGrave(p.grave), emblem: p.emblem, face: wearFace(p.face), oops: wearOops(p.oops), party: wearParty(p.party), pop: wearPop(p.pop), chute: wearChute(p.chute), rope: wearRope(p.rope) };
 }
 
 /** Season weapons the signed-in player has unlocked (switched on in the matches they start). */
