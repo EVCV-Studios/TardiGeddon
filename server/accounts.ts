@@ -13,6 +13,8 @@
 //   GET  /api/roadmap/votes, POST /api/roadmap/vote, POST /api/suggestions
 //                         the roadmap's votes and the suggestion box (server/roadmap.ts); every write passes Cloudflare Turnstile
 //   GET  /api/admin/suggestions, POST /api/admin/suggestions/:id   the owner's list of ideas
+//   GET  /api/challenge/board?kind=&day= or &week=   a day's board, or a week's with its prizes; /api/me tells this week's prizes (server/challengePrizes.ts)
+//   GET  /api/admin/challenge-prizes, POST /api/admin/challenge-prizes/:id   challenge prizes held for the owner's look: pay or drop
 //
 // Everything is optional: with no DATABASE_URL the game server runs exactly
 // as before (no accounts), and with no STRIPE_SECRET_KEY the shop is closed.
@@ -20,6 +22,8 @@
 
 import { addFriend, friendCode, friendLists, migrateFriends, normaliseFriendCode, removeFriend, type FriendRow } from './friends';
 import { acceptableDay, board, checkRun, migrateChallenges, saveRun } from './challenges';
+import { Standings, challengeNews, challengeStatus, decideHeld, heldPrizes, migrateChallengePrizes, settleDue, weekBoard } from './challengePrizes';
+import { isWeek, lastClosedWeek } from '../src/challenge/prizes';
 import { givePrize, migratePrizes, prizeBadge, prizeItems, prizeNews, prizeNote, recentPrizes, winnerBadge } from './prizes';
 import { withEveryone } from '../src/shop/prizeRules';
 import { creatorCodeOf, creatorReports, migrateCreators, normaliseCreatorCode, recordCreatorPayout, saveCreator } from './creators';
@@ -27,6 +31,8 @@ import { earnChallengeXp, earnXp, levelNews, levelOf, levelStatus, migrateLevels
 import { migrateGoals, purgeGoals, recordGoals, todayStatus } from './goals';
 import { migrateTryOn, saveWishes, triesOf, useTry, wishesOf } from './tryOn';
 import { cleanWishes } from '../src/shop/tryOn';
+import { grantShareReward } from './shareRewards';
+import { isShareKind } from '../src/shop/shareRewards';
 import { earlyBirdRule, enterInvite, founderRule, grantEarlyBird, grantFounder, inviteNews, inviteStatus, isCreator, isEarlyBird, isFounder, migrateRewards, packBadge, peekInvite, settleInvite } from './rewards';
 import { challengeDay, isChallengeKind } from '../src/challenge/daily';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
@@ -324,6 +330,7 @@ export async function createAccounts(
   // Anonymous play statistics (docs/USAGE.md).
   const usage = usageCounter(db);
   await migrateChallenges(db);
+  await migrateChallengePrizes(db);
   await migrateFriends(db);
   await migrateCreators(db);
   await migrateRewards(db);
@@ -399,6 +406,21 @@ export async function createAccounts(
   };
   const japanTimer = setInterval(() => void checkJapan().catch((e) => console.error('japan coins check failed', e)), 60 * 60_000);
   japanTimer.unref();
+
+  // Weekly challenge prizes (server/challengePrizes.ts): a closed week is settled by the first request that
+  // comes after it has closed (settlePrizes: /api/me, the boards, a run), and by this hourly check for quiet
+  // days. Settling is safe to repeat and to run twice at once.
+  const standings = new Standings(db);
+  let prizesSettledThrough = '';
+  const settlePrizes = async (): Promise<void> => {
+    const closed = lastClosedWeek(new Date());
+    if (closed <= prizesSettledThrough) return;
+    if ((await settleDue(db)).length) standings.clear();
+    prizesSettledThrough = closed;
+  };
+  const settlePrizesQuietly = () => settlePrizes().catch((e) => console.error('challenge prizes not settled', e));
+  const prizeTimer = setInterval(() => void settlePrizesQuietly(), 60 * 60_000);
+  prizeTimer.unref();
 
   async function userFrom(headers: IncomingHttpHeaders): Promise<MeResponse['user']> {
     const s = await auth.api.getSession({ headers: fromNodeHeaders(headers) });
@@ -791,6 +813,17 @@ export async function createAccounts(
     json(res, 200, r);
   }
 
+  /** The owner's held challenge prizes (Sales page): GET the list, POST /:id {action: 'pay' | 'drop'} to decide one (server/challengePrizes.ts). */
+  async function challengePrizesAdminApi(req: IncomingMessage, res: ServerResponse, path: string): Promise<void> {
+    if (!isAdmin(await userFrom(req.headers))) return json(res, 404, { error: tk('Not found.') });
+    if (req.method === 'GET') return json(res, 200, { held: await heldPrizes(db) });
+    const body = await readJson(req);
+    const action = body?.action;
+    if (action !== 'pay' && action !== 'drop') return json(res, 400, { error: 'Pick Pay or Drop.' });
+    if ((await decideHeld(db, Number(path.split('/').pop()), action)) === 'gone') return json(res, 404, { error: 'That prize isn’t waiting any more (it was paid or dropped already).' });
+    json(res, 200, { held: await heldPrizes(db) });
+  }
+
   /** Votes and ideas tried, per account and per address, in memory (see allow() in server/roadmap.ts). */
   const voteTries = new Map<string, number[]>();
   const ideaTries = new Map<string, number[]>();
@@ -950,6 +983,9 @@ export async function createAccounts(
     const result = checkRun(body.kind, body.day, body.frames, body.charge);
     if (!result || !result.done) return json(res, 400, { error: tk('That run didn’t finish.') });
     const best = await saveRun(db, user.id, body.kind, body.day, result);
+    // The week's standings (server/challengePrizes.ts) have changed; a closed week is paid before anything else is done with this one.
+    standings.clear();
+    await settlePrizesQuietly();
     const b = await board(db, body.kind, body.day, user.id);
     // Today's run pays its XP, once a day (an older day's doesn't).
     const xp = body.day === challengeDay() ? await earnChallengeXp(db, user.id) : 0;
@@ -1008,6 +1044,29 @@ export async function createAccounts(
     if (now - (lastWish.get(user.id) ?? 0) < 1000) return json(res, 429, { error: tk('Please wait a moment and try again.') });
     lastWish.set(user.id, now);
     json(res, 200, { wishes: await saveWishes(db, user.id, cleanWishes(body.wishes)) });
+  }
+
+  /** Share-reward taps per player per minute (a few real ones; the look is given once anyway). */
+  const shareTries = new Map<string, number[]>();
+
+  /**
+   * The player tapped Share on a match card or a best shot (src/shop/shareRewards.ts): give the look for it,
+   * once. We can't see the post, so the tap is what counts; the age rule is the app's job (the age signal
+   * never reaches the server). Answers the look and whether this call gave it.
+   */
+  async function shareReward(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    const user = await userFrom(req.headers);
+    if (!user) return json(res, 401, { error: tk('Please sign in first.') });
+    const now = Date.now();
+    const recent = (shareTries.get(user.id) ?? []).filter((t) => now - t < 60_000);
+    if (recent.length >= 10) return json(res, 429, { error: tk('Too many tries. Please wait a minute.') });
+    shareTries.set(user.id, [...recent, now]);
+    if (shareTries.size > 10_000) shareTries.clear();
+    const body = await readJson(req);
+    if (!body || !isShareKind(body.kind)) return json(res, 400, { error: tk('Bad request.') });
+    const given = await grantShareReward(db, user.id, body.kind);
+    if (!given) return json(res, 404, { error: tk('Not found.') });
+    json(res, 200, given);
   }
 
   /** Gift-code tries per player per minute: codes can't be guessed by brute force. */
@@ -1504,6 +1563,19 @@ export async function createAccounts(
               me.owned = withEveryone(await ownedItems(db, user.id));
               me.wallet = await walletOf(db, user.id);
             }
+            // Weekly challenge prizes (server/challengePrizes.ts): a week that has just closed is paid first; what came in since
+            // they last looked is told once (a pop-up), and this week so far is for the Free stuff page.
+            try {
+              await settlePrizesQuietly();
+              const won = await challengeNews(db, user.id);
+              if (won) {
+                me.challengeNews = won;
+                me.wallet = await walletOf(db, user.id);
+              }
+              me.challengePrizes = await challengeStatus(db, standings, user.id);
+            } catch (e) {
+              console.error('challenge prizes not read', e);
+            }
             // Contest prizes the owner gave since they last looked (told once; server/prizes.ts).
             const prize = await prizeNews(db, user.id);
             if (prize) {
@@ -1565,6 +1637,8 @@ export async function createAccounts(
           await saveSettings(req, res);
         } else if (path === '/api/wishes' && req.method === 'POST') {
           await saveWishList(req, res);
+        } else if (path === '/api/share-reward' && req.method === 'POST') {
+          await shareReward(req, res);
         } else if (path === '/api/stats/match' && req.method === 'POST') {
           await reportCpuMatch(req, res);
         } else if (path === '/api/invite' && req.method === 'POST') {
@@ -1584,6 +1658,8 @@ export async function createAccounts(
           }
         } else if ((path === '/api/admin/creators' && (req.method === 'GET' || req.method === 'POST')) || (path === '/api/admin/creators/paid' && req.method === 'POST')) {
           await creatorsApi(req, res, path);
+        } else if ((path === '/api/admin/challenge-prizes' && req.method === 'GET') || (/^\/api\/admin\/challenge-prizes\/\d{1,12}$/.test(path) && req.method === 'POST')) {
+          await challengePrizesAdminApi(req, res, path);
         } else if ((path === '/api/admin/prize' && req.method === 'POST') || (path === '/api/admin/prizes' && req.method === 'GET')) {
           await prizesApi(req, res);
         } else if ((path === '/api/friends' && req.method === 'GET') || (['/api/friends/add', '/api/friends/remove', '/api/friends/invite'].includes(path) && req.method === 'POST')) {
@@ -1595,10 +1671,14 @@ export async function createAccounts(
           const q = new URL(req.url ?? '', 'http://x').searchParams;
           const kind = q.get('kind');
           const day = q.get('day') ?? challengeDay();
-          if (!isChallengeKind(kind) || !/^\d{4}-\d{2}-\d{2}$/.test(day)) json(res, 400, { error: tk('Bad request.') });
+          // ?week=YYYY-MM-DD (a Monday): the week's best scores, with the coins each place wins, instead of a day's.
+          const week = q.get('week');
+          if (!isChallengeKind(kind) || (week !== null ? !isWeek(week) : !/^\d{4}-\d{2}-\d{2}$/.test(day))) json(res, 400, { error: tk('Bad request.') });
           else {
+            await settlePrizesQuietly();
             const user = await userFrom(req.headers);
-            json(res, 200, { kind, day, ...(await board(db, kind, day, user?.id)) });
+            if (week !== null) json(res, 200, { kind, week, ...(await weekBoard(standings, db, kind, week, user?.id)) });
+            else json(res, 200, { kind, day, ...(await board(db, kind, day, user?.id)) });
           }
         } else if (path === '/api/shop/unlock' && req.method === 'POST') {
           await unlock(req, res);
@@ -1623,6 +1703,13 @@ export async function createAccounts(
     checkVoided,
     /** Email the owner if Japan's unspent coins reached a new alert level (also runs hourly). */
     checkJapan,
+    /** Settle every closed challenge week now, whatever was settled before: the weeks it paid (the first request after a week closes, and an hourly check, do the same). */
+    async settleChallengeWeeks(): Promise<string[]> {
+      const weeks = await settleDue(db);
+      standings.clear();
+      prizesSettledThrough = lastClosedWeek(new Date());
+      return weeks;
+    },
     /** Who these request headers (cookie) or online-play ticket belong to, and what they own; nobody if signed out. */
     async playerFor(headers: IncomingHttpHeaders, ticket?: string | null): Promise<{ userId?: string; owned: string[]; triesLeft?: number; rating?: number; level?: number; badge?: 'founder' | 'earlybird' | 'creator' | 'winner' | 'supporter' | 'patron' }> {
       // The sign-in cookie (website, Android app), else a ticket (iOS app).
@@ -1667,11 +1754,13 @@ export async function createAccounts(
       voteTries.clear();
       ideaTries.clear();
       roadmapReads.clear();
+      shareTries.clear();
     },
     async close(): Promise<void> {
       clearInterval(purge);
       clearInterval(voidedTimer);
       clearInterval(japanTimer);
+      clearInterval(prizeTimer);
       usage.close();
       await usage.save().catch((e) => console.error('usage save failed', e));
       await db.end();

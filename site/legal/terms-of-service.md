@@ -1,8 +1,8 @@
 # Terms of Service
 
 **Effective Date:** 3 November 2026
-**Last Modified:** 7 December 2026
-**Document Version:** v2.7
+**Last Modified:** 10 December 2026
+**Document Version:** v2.8
 **Applies To:** https://tardigeddon.com, the TardiGeddon game (including https://tardigeddon.com/play), its online game server (server.tardigeddon.com), and any associated subdomains, applications, and services (together, the "Website" or "Services")
 
 ---
@@ -264,13 +264,31 @@ There is no way to exchange coins for Slime, so money can never buy a gameplay a
 
 ### 5.14 Contest Prizes
 
-5.14.1 Prizes from our contests and giveaways are cosmetic only: looks (such as hats, skins and worlds), and for some contests a 🏆 badge, which we add to the winner's account. Prizes never include coins, Slime, weapons or money.
+5.14.1 Prizes from our contests and giveaways are cosmetic only: looks (such as hats, skins and worlds), and for some contests a 🏆 badge, which we add to the winner's account. Prizes never include coins, Slime, weapons or money. (Weekly daily-challenge prizes are different: see Section 5.15.)
 
 5.14.2 Prize items stay yours on the same terms as any other item (Section 5.4). They cannot be exchanged for money, coins or other items, and cannot be given to anyone else as gifts. A 🏆 badge is shown beside your name, including to other players in online games, and lasts while your account does.
 
 5.14.3 Each contest has its own official rules, on its entry page. They say who can enter and what the prizes are, and apply together with these Terms.
 
 5.14.4 If a design is made together with a contest winner, we may release it to all players. We will credit the winner by their player name.
+
+### 5.15 Daily Challenge Prizes
+
+5.15.1 Each week (Monday to Sunday, UTC) the best players of each daily challenge in the game (such as Targets and Rope Race) win free coins: for each challenge, 100 coins for 1st place, 60 for 2nd, 40 for 3rd and 20 each for 4th to 10th, by the best single result of the week. If two results are equal, the one set first wins. Getting the gold medal on at least 5 of the 7 days of a week also gives 20 coins, once a week for each challenge. No one can win more than 140 coins from challenges in one week.
+
+5.15.2 To win coins you need an account with a confirmed email address, at least 7 days old, that has finished at least 10 matches. Anyone can play the challenges and appear on the boards; if a player can't win coins, the next player who can takes their place. No purchase or payment is needed to take part, and results come only from how you play: every run is checked by our server playing it back.
+
+5.15.3 Prize coins are free coins (Section 5.1.6): they have no cash value, are never refunded or exchanged for money (including under Section 5.5.4), and can only be spent in the shop like any other coins. We add them to the winner's account after the week ends and tell the winner the next time they open the game.
+
+5.15.4 We may hold a prize while we check a result that looks impossible or unfair. Using extra accounts, automated means, modified copies of the game or anyone else's help to set results breaks these Terms (Section 4.1); if we find it, we may withhold or take back the prize, or the items bought with it, and close the accounts involved. We may change or end challenge prizes at any time; prizes already given stay yours.
+
+### 5.16 Share Rewards
+
+5.16.1 Two looks can be earned by sharing, once per account each: one for sharing a match card, and one for sharing a best shot, using the Share button in the game. They are a thank-you for tapping Share, are cosmetic only and are never sold. They never include coins, Slime, weapons or money.
+
+5.16.2 You need to be signed in. The game only opens your device's own share screen: you choose whether, where and with whom to share, and the game never posts anything for you. We can't see whether or where you shared, and the reward doesn't depend on it.
+
+5.16.3 Share rewards stay yours on the same terms as any other item (Section 5.4), cannot be exchanged for money, coins or other items, and cannot be given as gifts. We may change or end share rewards at any time; looks already given stay yours.
 
 ## Section 6 — Intellectual Property
 

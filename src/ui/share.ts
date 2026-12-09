@@ -9,10 +9,16 @@ import { hex, shown } from '../render/palette';
 import { EMBLEM_ICONS, parseEmblem } from '../render/emblems';
 import { teamLabel } from '../net/blocked';
 import { t } from '../i18n/i18n';
+import { shareWords } from './shareWords';
 
 const SITE = 'https://tardigeddon.com';
 
-/** The message: who won, where, and the winner's best numbers. */
+/**
+ * The message: where it was played, and the winner's best numbers. Nothing
+ * personal: no team or player names (a team name can be anything the player
+ * typed, and online it can be someone else's), because sharing earns a look
+ * (src/shop/shareRewards.ts) and may be done by anyone.
+ */
 export function shareText(s: WorldState, stats: readonly TeamTally[]): string {
   const w = s.turn.winner;
   const where = t(mapStyleName(s.realm));
@@ -20,7 +26,22 @@ export function shareText(s: WorldState, stats: readonly TeamTally[]): string {
   const tally = stats[w];
   const bits = [t('{n} damage', { n: tally.damage }), t('{n} popped', { n: tally.popped })];
   if (tally.bestTurn > 0) bits.push(t('best turn {n}', { n: tally.bestTurn }));
-  return t('{team} won on {map} in TardiGeddon! {numbers}. {site}', { team: teamLabel(s.teams[w]), map: where, numbers: bits.join(' · '), site: SITE });
+  return t('A win on {map} in TardiGeddon! {numbers}. {site}', { map: where, numbers: bits.join(' · '), site: SITE });
+}
+
+/** The most damage anyone did in one turn of this match (0: nobody hit anyone). */
+export function bestShotDamage(stats: readonly TeamTally[]): number {
+  return stats.reduce((m, s) => Math.max(m, s.bestTurn), 0);
+}
+
+/** The best-shot message: how big the match's best turn was. Nothing personal. */
+export function shotText(stats: readonly TeamTally[]): string {
+  return t('The best shot of this TardiGeddon match did {n} damage in one turn! Tiny. Indestructible. Armed. {site}', { n: bestShotDamage(stats), site: SITE });
+}
+
+/** Share the match's best shot (its damage, as a message). Shown only when someone hit someone. */
+export async function shareShot(stats: readonly TeamTally[]): Promise<'shared' | 'copied' | 'cancelled' | 'failed'> {
+  return shareWords(shotText(stats));
 }
 
 /** A 1200x630 picture of the results (the size link previews use). */

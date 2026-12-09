@@ -1543,6 +1543,59 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     expect((await post('/api/gift/redeem', { code: 'water-bear' })).status).toBe(401);
   });
 
+  it('gives a look for tapping Share on a match card or a best shot: signed in only, once each, looks only', async () => {
+    // Signed out: nothing, and nothing is said about what the kinds are.
+    expect((await post('/api/share-reward', { kind: 'card' })).status).toBe(401);
+    const { cookie, id } = await signUp('sharer@example.com');
+    const ask = (kind: unknown) => post('/api/share-reward', { kind }, cookie);
+    // Only the two known kinds (never an item id, so nothing else can be asked for).
+    for (const bad of ['hat:wizard', 'both', '', 7, null, {}, ['card']]) expect((await ask(bad)).status).toBe(400);
+    expect((await me(cookie)).owned).toEqual([]);
+    accounts.resetLimits();
+
+    const first = await ask('card');
+    expect(first.status).toBe(200);
+    expect(await first.json()).toEqual({ item: 'hat:loudhailer', granted: true });
+    expect((await me(cookie)).owned).toEqual(['hat:loudhailer']);
+    // Tapping Share again gives nothing more, and says so.
+    const again = await ask('card');
+    expect(again.status).toBe(200);
+    expect(await again.json()).toEqual({ item: 'hat:loudhailer', granted: false });
+    expect((await me(cookie)).owned).toEqual(['hat:loudhailer']);
+
+    // The best shot is its own look, once.
+    expect(await (await ask('shot')).json()).toEqual({ item: 'aim:flashbulb', granted: true });
+    expect(await (await ask('shot')).json()).toEqual({ item: 'aim:flashbulb', granted: false });
+    expect((await me(cookie)).owned.sort()).toEqual(['aim:flashbulb', 'hat:loudhailer']);
+
+    // Looks only: no coins, no Slime, and the account's own ownership is the whole record (source `share`).
+    expect((await me(cookie)).wallet).toEqual({ coins: 0, slime: 0 });
+    const rows = await accounts.db.query<{ item: string; source: string }>('SELECT item, source FROM inventory WHERE user_id = $1 ORDER BY item', [id]);
+    expect(rows.rows).toEqual([{ item: 'aim:flashbulb', source: 'share' }, { item: 'hat:loudhailer', source: 'share' }]);
+    // The two are wearable once owned, and not before.
+    expect(wearableTeam({ name: 'A', hat: 'loudhailer', aim: 'flashbulb' }, []).hat).toBe('beanie');
+    expect(wearableTeam({ name: 'A', hat: 'loudhailer', aim: 'flashbulb' }, ['hat:loudhailer', 'aim:flashbulb']).hat).toBe('loudhailer');
+
+    // Another account is untouched, and two at once still give one look.
+    const other = await signUp('sharer2@example.com');
+    accounts.resetLimits();
+    const both = await Promise.all([1, 2, 3].map(() => post('/api/share-reward', { kind: 'card' }, other.cookie)));
+    const results = (await Promise.all(both.map((r) => r.json()))) as { granted: boolean }[];
+    expect(results.filter((r) => r.granted)).toHaveLength(1);
+    expect((await me(other.cookie)).owned).toEqual(['hat:loudhailer']);
+
+    // A burst of taps is slowed down.
+    accounts.resetLimits();
+    const statuses: number[] = [];
+    for (let i = 0; i < 12; i++) statuses.push((await ask('card')).status);
+    expect(statuses.slice(0, 10)).toEqual(Array(10).fill(200));
+    expect(statuses.slice(10)).toEqual([429, 429]);
+
+    // Deleting the account takes the looks with it.
+    expect((await post('/api/auth/delete-user', { password: 'correct horse' }, cookie)).status).toBe(200);
+    expect((await accounts.db.query('SELECT 1 FROM inventory WHERE user_id = $1', [id])).rowCount).toBe(0);
+  });
+
   it('hands a sign-in made in a browser tab to the Android app, only with the verifier the app kept', async () => {
     const challengeFor = (v: string) => createHash('sha256').update(v).digest('base64url');
     const verifier = randomBytes(32).toString('base64url');
@@ -1646,6 +1699,86 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     expect((await me(a.cookie)).level!.xp).toBe(CHALLENGE_XP);
     expect((await fetch(`${base}/api/challenge/board?kind=nope`)).status).toBe(400);
   }, 120_000);
+
+  it('pays a closed week’s challenge prizes once, tells the winner once, and holds an impossible score for the owner', async () => {
+    const { addDays, lastClosedWeek, thisWeek } = await import('../src/challenge/prizes');
+    const db = accounts.db;
+    await db.query('DELETE FROM challenge_prize; DELETE FROM challenge_week; DELETE FROM challenge_score');
+    // Prizes start with the week they first ran in: pretend that was ten weeks ago.
+    await db.query(`INSERT INTO done_once (name, at) VALUES ('challenge_prizes_start', now() - interval '70 days') ON CONFLICT (name) DO UPDATE SET at = EXCLUDED.at`);
+    const winner = await signUp('prize-winner@example.com');
+    const rookie = await signUp('prize-rookie@example.com');
+    const bot = await signUp('prize-bot@example.com');
+    await db.query(`UPDATE "user" SET "emailVerified" = true, "createdAt" = now() - interval '30 days' WHERE id = ANY($1)`, [[winner.id, bot.id]]);
+    for (const id of [winner.id, rookie.id, bot.id]) await db.query('INSERT INTO player_stats (user_id, online_played) VALUES ($1, 20) ON CONFLICT (user_id) DO UPDATE SET online_played = 20', [id]);
+    const closed = lastClosedWeek(new Date());
+    const before = addDays(closed, -7);
+    const put = (id: string, day: string, value: number, ticks: number) =>
+      db.query(`INSERT INTO challenge_score (day, kind, user_id, score, value, ticks) VALUES ($1::date, 'targets', $2, $3, $4, $5)`, [day, id, value * 1_000_000 - ticks, value, ticks]);
+    await put(rookie.id, addDays(closed, 1), 8, 3000); // the best score, from a new account whose email isn't confirmed
+    await put(winner.id, addDays(closed, 2), 7, 3000);
+    await put(bot.id, addDays(before, 1), 8, 900); // 8 targets in 18 seconds: nobody does that by hand
+
+    // Before a week is settled, the player sees how they can win; nothing has been paid.
+    const first = await me(winner.cookie);
+    expect(first.challengeNews).toBeUndefined();
+    expect(first.challengePrizes).toMatchObject({ week: thisWeek(new Date()), eligible: { ok: true, missing: [] } });
+    expect(first.challengePrizes!.kinds.map((k) => k.kind)).toEqual(['targets', 'rope']);
+    expect(first.challengePrizes!.last).toBeUndefined();
+
+    const settled = await accounts.settleChallengeWeeks();
+    expect(settled).toContain(closed);
+    expect(settled).toContain(before);
+    expect(await accounts.settleChallengeWeeks()).toEqual([]); // once
+    const m = await me(winner.cookie);
+    expect(m.challengeNews).toEqual({ coins: 100, wins: [{ kind: 'targets', reason: 'place', place: 1, coins: 100 }] });
+    expect(m.wallet.coins).toBe(100);
+    expect(m.challengePrizes!.last).toEqual({ week: closed, wins: [{ kind: 'targets', reason: 'place', place: 1, coins: 100, held: false }] });
+    const again = await me(winner.cookie); // told once
+    expect(again.challengeNews).toBeUndefined();
+    expect(again.wallet.coins).toBe(100);
+    const lot = await db.query('SELECT paid, coins FROM coin_lot WHERE user_id = $1', [winner.id]);
+    expect(lot.rows).toEqual([{ paid: false, coins: 100 }]);
+    // The rookie is shown why they can't win yet, and wasn't paid.
+    const r = await me(rookie.cookie);
+    expect(r.challengePrizes!.eligible).toMatchObject({ ok: false, missing: ['email', 'age'] });
+    expect(r.wallet.coins).toBe(0);
+
+    // A week's board: the prizes sit beside the places of players who can win; the rookie is first on it, with none.
+    type WeekBoard = { rows: { rank: number; name: string; prize?: number; you?: boolean }[]; me: { rank: number; prize?: number; you?: boolean } | null; prizes: number[] };
+    const wb = (await (await fetch(`${base}/api/challenge/board?kind=targets&week=${closed}`, { headers: { cookie: winner.cookie } })).json()) as WeekBoard;
+    expect(wb.rows.map((x) => [x.rank, x.prize])).toEqual([[1, undefined], [2, 100]]);
+    expect(wb.me).toMatchObject({ rank: 2, prize: 100, you: true });
+    expect(wb.prizes[0]).toBe(100);
+    expect((await fetch(`${base}/api/challenge/board?kind=targets&week=${addDays(closed, 1)}`)).status).toBe(400); // not a Monday
+    expect((await fetch(`${base}/api/challenge/board?kind=nope&week=${closed}`)).status).toBe(400);
+
+    // The impossible score waits for the owner: nothing paid, nothing said to the player.
+    const sign = await post('/api/auth/sign-in/email', { email: 'boss@example.com', password: 'correct horse' });
+    const boss = sign.status === 200 ? sign.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ') : (await signUp('boss@example.com')).cookie;
+    await db.query(`UPDATE "user" SET "emailVerified" = true WHERE email = 'boss@example.com'`);
+    const list = (cookie: string) => fetch(base + '/api/admin/challenge-prizes', { headers: { cookie } });
+    expect((await list(winner.cookie)).status).toBe(404);
+    expect((await list('')).status).toBe(404);
+    const held = ((await (await list(boss)).json()) as { held: { id: number; email: string; week: string; kind: string; place: number; coins: number }[] }).held;
+    expect(held.map((h) => [h.email, h.week, h.kind, h.place, h.coins])).toEqual([['prize-bot@example.com', before, 'targets', 1, 100]]);
+    const b0 = await me(bot.cookie);
+    expect(b0.wallet.coins).toBe(0);
+    expect(b0.challengeNews).toBeUndefined();
+    // Only the owner decides, with a real choice, once.
+    expect((await post(`/api/admin/challenge-prizes/${held[0].id}`, { action: 'pay' }, winner.cookie)).status).toBe(404);
+    expect((await post(`/api/admin/challenge-prizes/${held[0].id}`, { action: 'maybe' }, boss)).status).toBe(400);
+    const done = await post(`/api/admin/challenge-prizes/${held[0].id}`, { action: 'pay' }, boss);
+    expect(done.status).toBe(200);
+    expect(((await done.json()) as { held: unknown[] }).held).toEqual([]);
+    expect((await post(`/api/admin/challenge-prizes/${held[0].id}`, { action: 'pay' }, boss)).status).toBe(404);
+    expect((await post(`/api/admin/challenge-prizes/${held[0].id}`, { action: 'drop' }, boss)).status).toBe(404);
+    // Paid by the owner: the player is told, once.
+    const b1 = await me(bot.cookie);
+    expect(b1.wallet.coins).toBe(100);
+    expect(b1.challengeNews?.coins).toBe(100);
+    expect((await me(bot.cookie)).challengeNews).toBeUndefined();
+  }, 60_000);
 
   it('rates quick-play matches between accounts, and only those', async () => {
     const a = await signUp('ranked-a@example.com');

@@ -571,6 +571,9 @@ export const PROMO_ITEMS: ShopItem[] = [
   { id: 'hat:paintedegg', kind: 'hat', ref: 'paintedegg', name: 'Painted eggshell', blurb: 'Spring egg hunt: finish a match during the event to keep it. Never sold.', rarity: 'epic' },
   { id: 'hat:lantern', kind: 'hat', ref: 'lantern', name: 'Paper lantern', blurb: 'Lunar New Year: finish a match during the event to keep it. Never sold.', rarity: 'epic' },
   { id: 'hat:cake', kind: 'hat', ref: 'cake', name: 'Birthday cake', blurb: 'TardiGeddon’s birthday: finish a match during the event to keep it. Never sold.', rarity: 'epic' },
+  // Share looks (src/shop/shareRewards.ts): given once for tapping Share, never sold, no coins.
+  { id: 'hat:loudhailer', kind: 'hat', ref: 'loudhailer', name: 'Loud-hailer hat', blurb: 'Share reward: share your match card once to get it. Never sold.', rarity: 'epic' },
+  { id: 'aim:flashbulb', kind: 'aim', ref: 'flashbulb', name: 'Flashbulb sights', blurb: 'Share reward: share your best shot once to get it. Never sold.', rarity: 'epic' },
 ];
 
 /**

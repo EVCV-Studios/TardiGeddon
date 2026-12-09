@@ -30,7 +30,8 @@ const localDeck = (): MapDeck =>
     save: (v) => localStorage.setItem('tardigeddon.mapDeck', v),
   });
 import { arenaTheme, shownArena, type ArenaTheme } from './render/arenas';
-import { shareMatch } from './ui/share';
+import { bestShotDamage, shareMatch, shareShot } from './ui/share';
+import { earnShareReward, firstShareHint } from './ui/shareReward';
 import { MatchRecorder, type MatchReplay } from './stats/matchReplay';
 import { keepReplay } from './ui/replays';
 import { decodeWorld } from './net/snapshot';
@@ -426,7 +427,18 @@ export class Match {
       } : undefined,
       onRematch: host ? () => net!.client.send({ t: 'start', scheme: this.state.scheme }) : undefined,
       onReplay: this.recorder.winningShot() ? () => this.startReplay() : undefined,
-      onShare: stats ? () => shareMatch(this.state, stats) : undefined,
+      // Sharing earns a look, once each for the match card and the best shot (ui/shareReward.ts).
+      onShare: stats ? async () => {
+        const end = await shareMatch(this.state, stats);
+        await earnShareReward('card', end);
+        return end;
+      } : undefined,
+      onShareShot: stats && !this.state.race && bestShotDamage(stats) > 0 ? async () => {
+        const end = await shareShot(stats);
+        await earnShareReward('shot', end);
+        return end;
+      } : undefined,
+      shareHint: stats ? () => firstShareHint(!this.state.race && bestShotDamage(stats) > 0 ? ['card', 'shot'] : ['card']) : undefined,
       reviewUrl: this.reviewAsk() ?? undefined,
     });
   }

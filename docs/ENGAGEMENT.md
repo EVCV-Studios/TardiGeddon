@@ -225,12 +225,22 @@ Existing players get levels from the matches already on their account
 
 - **Slime** is the everyday reward: matches, goals, stamps, levels.
 - **Coins** only for rare, one-off milestones: levels 10, 20, 30, 40 and 50,
-  and later perhaps finishing a full mastery set. Never for daily goals,
-  stamps or opening the game. 400 coins buys roughly one lower-priced look,
+  and later perhaps finishing a full mastery set (and, from 1.9.0, the weekly
+  challenge prizes below). Never for daily goals, stamps or opening the game. 400 coins buys roughly one lower-priced look,
   so it's a taste of the Shop and doesn't replace it.
 - Coins need a confirmed email, are paid once, and are recorded as free coins
   (`grantFreeCoins`), so refunds and Japan's rules stay right. Free coins can
   buy gifts, so check farming with throwaway accounts before launch.
+- **Challenge prizes (1.9.0)** are a second, small, steady source of coins
+  (`docs/SHOP_REWORK.md` §4b). Each week (Monday to Sunday, UTC) the best
+  single score in each daily challenge, Targets and Rope Race, wins 100 coins
+  (1st), 60 (2nd), 40 (3rd) or 20 (4th to 10th); a gold run on 5 of the 7 days
+  pays 20 more, once a week per challenge. A player can win at most 140 coins a
+  week from challenges. To win a player needs a confirmed email, an account
+  at least 7 days old and 10 matches played; others stay on the boards but the
+  place goes to the next player down. Paid as free coins on the Tuesday after
+  the week ends, once, with a single pop-up the next time they open the game;
+  scores too fast to be played by hand wait for the owner on the Sales page.
 
 ## 9. Little incentives
 

@@ -43,6 +43,8 @@ export const AIM_STYLES: AimStyle[] = [
   { id: 'champion', name: 'Champion’s sights', marker: 0xffd84a, bar: [0xff5f7a, 0xffd84a], emblem: 'crown', laser: 0xffd84a, glow: 0xffe27a, sparkle: [0xffffff, 0xffd84a, 0xff8fa0, 0xb388ff], tail: true },
   // The Superfan pack's (a creator's code; never sold).
   { id: 'spotlight', name: 'Spotlight', marker: 0xffd84a, bar: [0xb388ff, 0xffd84a], shape: 'star', glow: 0xfff2a0, sparkle: [0xffffff, 0xffd84a, 0xb388ff] },
+  // The Share look for sharing a best shot (src/shop/shareRewards.ts; never sold): a camera flash going off.
+  { id: 'flashbulb', name: 'Flashbulb sights', marker: 0xffffff, bar: [0xd9f3ff, 0xfff27a], shape: 'star', glow: 0xfff6c2, sparkle: [0xffffff, 0xfff27a, 0xd9f3ff] },
 ];
 
 export function aimStyle(id: string | undefined): AimStyle {

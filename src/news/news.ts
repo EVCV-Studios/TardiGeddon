@@ -46,6 +46,79 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-11-challenge-prizes',
+    date: '2026-12-11',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'Coins for the best challenge players, and looks for sharing',
+        body: [
+          'Every week, the daily challenges now pay free coins.',
+          '- For each challenge (Targets and Rope Race): 100 coins for 1st, 60 for 2nd, 40 for 3rd and 20 for 4th to 10th, by your best run of the week.',
+          '- Get gold on 5 days of the week for 20 more coins.',
+          '- See your place, your gold days and the prizes on the Free stuff page, and the week’s board in each challenge.',
+          '- To win coins: a confirmed email, an account a week old and 10 matches played.',
+          '- Two new looks, never sold: tap Share on a match card for the Loud-hailer hat, and Share best shot for the Flashbulb sights.',
+        ],
+      },
+      es: {
+        title: 'Monedas para los mejores en los desafíos, y aspectos por compartir',
+        body: [
+          'Cada semana, los desafíos diarios ahora dan monedas gratis.',
+          '- En cada desafío (Objetivos y Carrera de Cuerda): 100 monedas al 1.º, 60 al 2.º, 40 al 3.º y 20 del 4.º al 10.º, según tu mejor intento de la semana.',
+          '- Consigue oro 5 días de la semana y gana 20 monedas más.',
+          '- Mira tu puesto, tus días de oro y los premios en la página Gratis, y la tabla de la semana en cada desafío.',
+          '- Para ganar monedas: correo confirmado, una cuenta de una semana y 10 partidas jugadas.',
+          '- Dos aspectos nuevos que nunca se venden: toca Compartir en una tarjeta de partida para el Sombrero megáfono, y Compartir mejor disparo para la Mira de flash.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Moedas para os melhores nos desafios, e visuais por compartilhar',
+        body: [
+          'Toda semana, os desafios diários agora dão moedas grátis.',
+          '- Em cada desafio (Alvos e Corrida de Corda): 100 moedas para o 1.º, 60 para o 2.º, 40 para o 3.º e 20 do 4.º ao 10.º, pela sua melhor tentativa da semana.',
+          '- Pegue ouro em 5 dias da semana e ganhe mais 20 moedas.',
+          '- Veja sua posição, seus dias de ouro e os prêmios na página Grátis, e o placar da semana em cada desafio.',
+          '- Para ganhar moedas: e-mail confirmado, uma conta com uma semana e 10 partidas jogadas.',
+          '- Dois visuais novos, nunca vendidos: toque em Compartilhar num cartão de partida para o Chapéu megafone, e Compartilhar melhor tiro para a Mira de flash.',
+        ],
+      },
+      de: {
+        title: 'Münzen für die Besten bei den Herausforderungen, und Looks fürs Teilen',
+        body: [
+          'Die täglichen Herausforderungen zahlen jetzt jede Woche Gratis-Münzen.',
+          '- Bei jeder Herausforderung (Ziele und Seilrennen): 100 Münzen für Platz 1, 60 für Platz 2, 40 für Platz 3 und 20 für Platz 4 bis 10, nach deinem besten Lauf der Woche.',
+          '- Hol an 5 Tagen der Woche Gold und bekomm 20 Münzen extra.',
+          '- Deinen Platz, deine Gold-Tage und die Preise siehst du unter Gratis, die Wochentabelle in jeder Herausforderung.',
+          '- Um Münzen zu gewinnen: bestätigte E-Mail, ein Konto, das eine Woche alt ist, und 10 gespielte Matches.',
+          '- Zwei neue Looks, nie zu kaufen: Tippe bei einer Match-Karte auf Teilen für den Megafon-Hut und auf Besten Schuss teilen für das Blitzlicht-Zielen.',
+        ],
+      },
+      fr: {
+        title: 'Des pièces pour les meilleurs aux défis, et des looks pour le partage',
+        body: [
+          'Chaque semaine, les défis du jour rapportent maintenant des pièces gratuites.',
+          '- Pour chaque défi (Cibles et Course à la corde) : 100 pièces pour le 1er, 60 pour le 2e, 40 pour le 3e et 20 du 4e au 10e, selon ton meilleur essai de la semaine.',
+          '- Décroche l’or 5 jours dans la semaine pour 20 pièces de plus.',
+          '- Ta place, tes jours d’or et les prix sont sur la page Gratuit, et le classement de la semaine dans chaque défi.',
+          '- Pour gagner des pièces : une adresse e-mail confirmée, un compte d’au moins une semaine et 10 matchs joués.',
+          '- Deux nouveaux looks, jamais vendus : touche Partager sur une carte de match pour le Chapeau mégaphone, et Partager le meilleur tir pour la Visée flash.',
+        ],
+      },
+      ja: {
+        title: 'チャレンジ上位にコイン、シェアで見た目をプレゼント',
+        body: [
+          'デイリーチャレンジで、毎週無料コインがもらえるようになりました。',
+          '- 各チャレンジ（的当てとロープレース）で、その週のベスト記録により1位100コイン、2位60、3位40、4〜10位20コイン。',
+          '- 週のうち5日で金メダルを取ると、さらに20コイン。',
+          '- 順位、金メダルの日数、賞品は「無料」ページで、週間ランキングは各チャレンジで見られます。',
+          '- コインを獲得する条件：メール確認済み、作成から1週間以上のアカウント、10試合以上のプレイ。',
+          '- 売らない新しい見た目が2つ：試合カードで「シェア」をタップするとメガホンの帽子、「ベストショットをシェア」でフラッシュ照準。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-10-try-on',
     date: '2026-12-10',
     kind: 'update',

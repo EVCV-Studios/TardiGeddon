@@ -117,6 +117,22 @@ for tapping Share on your best shot or match card. We reward the tap, since
 we can't check a post. Says plainly it's a reward. Nothing personal in the
 shared text. Adults only (age check as in `shop/ageSignals.ts`).
 
+*Built (1.9.0):* `src/shop/shareRewards.ts` (the two looks and the age rule),
+`server/shareRewards.ts` + `POST /api/share-reward { kind: 'card' | 'shot' }`
+(signed in; grants once, as inventory source `share`; the only record is
+owning the look), `src/ui/shareReward.ts` (the Free stuff card, the small line
+on the results, the reward pop-up). The looks are the Loud-hailer hat
+(`hat:loudhailer`, match card) and Flashbulb sights (`aim:flashbulb`, best
+shot), both in `PROMO_ITEMS`. The results box has a 📤 Share (match card) and a
+🎯 Share best shot (the match's biggest turn, as a message) button. The shared
+text names no team or player. Age rule: in the phone apps not offered when the
+store's age signal says under 18, a parent hasn't approved, the store wants the
+age confirmed, or the answer failed; on the website there is no age signal, so
+it's offered to any signed-in account, like buying coins (the sign-up 13+
+confirmation is all we have). The age answer never reaches the server, so the
+phone app decides whether to ask: a hand-made request from a child's account
+would still be granted a hat.
+
 **Decided (8 Dec 2026): no rewards for liking or following us on social media.**
 - We can't check that someone liked or followed, so it's honour system.
 - Apple's review rules (3.2.2) forbid rewarding players for actions like
@@ -180,13 +196,63 @@ pass coins on):
 Coins from anything new are free coins (`grantFreeCoins`, free `coin_lot`),
 so refunds and the Japan rules stay right.
 
+*Built (1.9.0):* the rules are pure and shared (`src/challenge/prizes.ts`:
+amounts, week maths, eligibility, ranking, gold, cap, the sanity ceiling;
+`tests/challengePrizes.test.ts`), the settling and paying is
+`server/challengePrizes.ts` (tables `challenge_week`, one row per week and
+challenge, and `challenge_prize`, unique on week, kind, player and reason),
+wired in `server/accounts.ts`. The menu side is `ui/challengePrizes.ts` (the
+"This week's prizes" card on Free stuff, the winner pop-up's words),
+`ui/challenge.ts` (a Today / This week switch on the result's board, with the
+coins beside places 1 to 10 and a one-line note) and a "Challenge prizes held"
+card on the Sales page. What `GET /api/me` adds: `challengePrizes` (this week
+and last week's result) and, once, `challengeNews`. Decisions:
+- **When:** a week is settled from Tuesday 00:00 UTC after it ends, not Monday,
+  because `acceptableDay` still takes Sunday's run on Monday. Lazily, on the
+  first `/api/me`, board or challenge request after that, plus an hourly check
+  in the server (no cron). Settling is once only (the `challenge_week` row, an
+  advisory lock, and the unique payout row), and the prize and its coins are
+  written in one transaction. Weeks before prizes first ran are never paid,
+  and at most eight weeks are caught up after a long quiet spell.
+- **Gold** is fixed in `prizes.ts` (there were no medals before): Targets 6 or
+  more of 8, Rope Race 40 seconds or less. They sit near a good normal-level
+  player (the in-game CPU at Normal gets 6 or more targets on about 86% of
+  days, and the Rope courses take it 7 to 20 seconds), well under the Expert
+  CPU's perfect score, so gold is a habit to keep, not a fluke. Gold counts the
+  days of the Monday-to-Sunday week with a gold run, 5 needed.
+- **Can't win yet:** such players stay on the board (their rank counts
+  everyone) but are skipped for prizes; the next eligible player takes the
+  place, so there are always up to ten paid places. The Free stuff card says
+  why (email, days to go, matches to go).
+- **Sanity ceiling:** a podium score faster than anyone plays by hand is held,
+  not paid, until the owner pays or drops it on the Sales page: Targets
+  under 3 seconds per target popped (the Expert CPU needs about 7), Rope Race
+  under 4 seconds (the shortest course takes the Expert CPU 6.7). It is loose
+  on purpose. There is no device id, so the same-device check isn't built.
+- **Cap:** 140 coins a player a week across both challenges. Podium prizes
+  count first, then gold weeks, so the cap cuts the smaller gold prizes first;
+  a prize that would pass the cap is paid in part. A held prize counts towards
+  the cap, so paying it later can't take a player past it.
+- **Ties:** the earlier `at` (when the best score was set) wins, then the
+  account id, so settling is repeatable.
+- **Told once:** `challenge_prize.told`; the winner's pop-up shows the coins
+  and each prize; held prizes aren't said until paid.
+- **Children's accounts:** the same, and nothing more is shown: the board names
+  are what the board already showed.
+- **Stored per account** (for the privacy wording): for each prize a player
+  won or was held for, the week, the challenge, why (place or gold week), the
+  place, the coins, the score behind it (targets popped and ticks), whether it
+  is paid, held or dropped, why it was held, whether they were told, and when.
+  Deleting the account deletes these rows. Nothing new is kept for players who
+  win nothing; the scores themselves were already kept (`challenge_score`).
+
 ## 5. Order of work
 
 | Release | What | Version |
 |---|---|---|
 | A | Phone layout (§2) + Free stuff page showing what exists (§4 first half) + Follow us (§4a). **Built** (`ui/shop.ts` renderPhoneShop, `ui/freeStuff.ts`, `ui/follow.ts`, `src/social.ts`; test `e2e/shop-phone.spec.ts`) | 1.7.0 |
 | B | Try on, fitting room, moving previews, wish list (§3) + Their style and Spotted online (§3b). **Built** (`ui/shop.ts` fitting room, `shop/fitting.ts`, `shop/tryOn.ts`, `account/tryOn.ts`, `ui/theirStyle.ts`, `server/tryOn.ts`; an online try is only used when 2+ humans play, so a CPU match costs none; Their style only in the online room, as friends lists carry no looks) | 1.8.0 |
-| C | Earn a look by sharing (§4) + challenge coin prizes (§4b) | 1.9.0 |
+| C | Earn a look by sharing (§4) + challenge coin prizes (§4b). **Challenge prizes built** (`src/challenge/prizes.ts`, `server/challengePrizes.ts`, `ui/challengePrizes.ts`, the Today / This week board in `ui/challenge.ts`, held prizes on the Sales page; tests `tests/challengePrizes.test.ts`, the prizes test in `tests/accounts.test.ts`, `e2e/shop-phone.spec.ts`); Terms and Privacy wording still the owner's | 1.9.0 |
 
 C needs owner-approved wording first: Terms (5.13-style for sharing, a
 challenge prizes clause for §4b), Privacy if share taps are stored, Google Play Data safety and App Store privacy answers.

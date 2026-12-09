@@ -12,6 +12,7 @@ import { serverUrl, setTicketSource } from '../net/client';
 import { authToken, saveAuthToken, signsInWithToken } from './token';
 import { canUse, shopItem, unlockedWeapons, type ItemKind } from '../shop/catalog';
 import { ONLINE_TRY_KINDS, cleanWishes } from '../shop/tryOn';
+import type { ChallengeNews, ChallengePrizeStatus, HeldPrize } from '../challenge/prizes';
 import { withEveryone } from '../shop/prizeRules';
 import { isNativeApp } from '../native';
 import { App } from '@capacitor/app';
@@ -82,6 +83,10 @@ export interface MeResponse {
   inviteNews?: { friends: number; coins: number; mine?: { coins: number; items: string[]; creator?: string } };
   /** The owner gave this player contest prizes since last time (said once; server/prizes.ts): the looks, now in `owned`. */
   prizeNews?: { items: string[]; badge?: 'winner' };
+  /** This week's challenge prizes for this player (src/challenge/prizes.ts): their place, gold days, whether they can win coins, last week's result. Signed in only. */
+  challengePrizes?: ChallengePrizeStatus;
+  /** Challenge prizes paid since last time (said once; the coins are in `wallet`). */
+  challengeNews?: ChallengeNews;
   /** Has the 🏆 Launch Winner badge (a contest prize; server/prizes.ts): shown by the name, below ⭐ and above 💖 💛 🌱 🐣. */
   winnerBadge?: boolean;
   /** An active creator (server/creators.ts): shows the ⭐ badge and may use the creator medal emblem. */
@@ -179,6 +184,15 @@ export function takePrizeNews(): MeResponse['prizeNews'] | null {
   prizeNewsWaiting = null;
   return n;
 }
+/** Weekly challenge prizes the server reported, until the hub's pop-up has shown them. */
+let challengeNewsWaiting: MeResponse['challengeNews'] | null = null;
+
+/** Challenge prizes waiting to be shown (once: taking them clears them). */
+export function takeChallengeNews(): MeResponse['challengeNews'] | null {
+  const n = challengeNewsWaiting;
+  challengeNewsWaiting = null;
+  return n;
+}
 let loaded = false;
 const listeners = new Set<() => void>();
 
@@ -221,6 +235,7 @@ function set(next: MeResponse | null): void {
   // Invite rewards are reported once: keep them until a screen shows them (takeInviteNews).
   if (next?.inviteNews) inviteNewsWaiting = next.inviteNews;
   if (next?.prizeNews) prizeNewsWaiting = next.prizeNews;
+  if (next?.challengeNews) challengeNewsWaiting = next.challengeNews;
   if (next?.levelNews) levelNewsWaiting = next.levelNews;
   me = next;
   loaded = true;
@@ -724,6 +739,13 @@ export async function unlock(item: string): Promise<void> {
   await refreshAccount();
 }
 
+/** The player tapped Share (src/shop/shareRewards.ts): ask for the look it earns. `granted` is false when they already had it. */
+export async function claimShareReward(kind: 'card' | 'shot'): Promise<{ item: string; granted: boolean }> {
+  const r = await call<{ item: string; granted: boolean }>('/api/share-reward', { kind });
+  await refreshAccount();
+  return r;
+}
+
 /** A creator's numbers, as the owner's Sales page shows them (server/creators.ts CreatorReport). */
 export interface CreatorReport {
   code: string;
@@ -1154,6 +1176,8 @@ export interface BoardRow {
   name: string;
   value: number;
   ticks: number;
+  /** Coins this place wins (a week's board only). */
+  prize?: number;
   you?: boolean;
 }
 
@@ -1164,6 +1188,25 @@ export async function challengeBoard(kind: string, day: string): Promise<{ rows:
   } catch {
     return null;
   }
+}
+
+/** A week's (a Monday's, YYYY-MM-DD) board for a daily challenge: each player's best of the week, with the coins each place wins; null if the server can't be reached. */
+export async function challengeWeekBoard(kind: string, week: string): Promise<{ rows: BoardRow[]; me: BoardRow | null } | null> {
+  try {
+    return await call<{ rows: BoardRow[]; me: BoardRow | null }>(`/api/challenge/board?kind=${encodeURIComponent(kind)}&week=${encodeURIComponent(week)}`);
+  } catch {
+    return null;
+  }
+}
+
+/** Challenge prizes held for the owner's look (the Sales page). */
+export async function heldChallengePrizes(): Promise<HeldPrize[]> {
+  return (await call<{ held: HeldPrize[] }>('/api/admin/challenge-prizes')).held;
+}
+
+/** The owner's decision on a held prize: pay it or drop it. Answers what is still held. */
+export async function decideChallengePrize(id: number, action: 'pay' | 'drop'): Promise<HeldPrize[]> {
+  return (await call<{ held: HeldPrize[] }>(`/api/admin/challenge-prizes/${id}`, { action })).held;
 }
 
 /** Send a finished run; the server plays it back and keeps the player's best. */

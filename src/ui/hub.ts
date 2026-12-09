@@ -24,10 +24,11 @@ import { compact } from './dashboard';
 import { playMusic, previewMusic } from '../audio/music';
 import { LEGAL } from './account';
 import { fitHub } from './hubFit';
-import { account, newsAsked, onAccountChange, peekInvite, refreshAccount, savedInvite, setNews, takeInviteNews, takeLevelNews, takePrizeNews, wearFace, wearHat, wearSkin } from '../account/session';
+import { account, newsAsked, onAccountChange, peekInvite, refreshAccount, savedInvite, setNews, takeChallengeNews, takeInviteNews, takeLevelNews, takePrizeNews, wearFace, wearHat, wearSkin } from '../account/session';
 import { newsWording } from './newsSignup';
 import { showRewardPop } from './rewardPop';
 import { reachedText } from './levels';
+import { challengeNewsText } from './challengePrizes';
 import { t } from '../i18n/i18n';
 import { tk } from '../i18n/tk';
 
@@ -271,6 +272,8 @@ export function showHub(
     // Levels reached since last time (told once), then invite rewards (both sides), and a welcome for an invite link opened while signed out.
     if (shell.isConnected) showLevelNews(go);
     if (shell.isConnected) showInviteNews(go);
+    // Last week's challenge prizes, paid since last time (told once).
+    if (shell.isConnected) showChallengeNews(() => { showCategory(shopState, 'free'); go('shop'); });
     // A contest prize the owner put on this account (told once).
     if (shell.isConnected) showPrizeNews();
     // Signed in and never asked about email news: ask once (never ticked for them).
@@ -485,6 +488,20 @@ function showInviteNews(go: (tab: HubTab) => void): void {
     items: mine.items,
     button: t('Brilliant!'),
     go: friends,
+  });
+}
+
+/** Challenge prizes paid since last time (src/account/session.ts takeChallengeNews), as one pop-up for all of them. */
+function showChallengeNews(openFreeStuff: () => void): void {
+  const news = takeChallengeNews();
+  if (!news || !news.wins.length) return;
+  showRewardPop({
+    badge: '🏆',
+    title: t('You won challenge prizes!'),
+    text: challengeNewsText(news),
+    coins: news.coins,
+    button: t('Brilliant!'),
+    other: { label: t('See this week’s prizes'), go: openFreeStuff },
   });
 }
 

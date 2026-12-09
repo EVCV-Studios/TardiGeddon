@@ -3,7 +3,10 @@
 // server's ADMIN_EMAILS (docs/ACCOUNTS.md); totals only, never who bought what.
 
 import { PRIZE_GRANT_MAX } from '../shop/prizeRules';
-import { creators, downloadNewsletter, givePrize, newsletterCounts, payCreator, recentPrizes, salesReport, saveCreator, suggestionList, updateSuggestion, type CreatorReport, type MeResponse, type PrizeRow, type SalesReport, type SuggestionRow } from '../account/session';
+import { creators, decideChallengePrize, downloadNewsletter, givePrize, heldChallengePrizes, newsletterCounts, payCreator, recentPrizes, salesReport, saveCreator, suggestionList, updateSuggestion, type CreatorReport, type MeResponse, type PrizeRow, type SalesReport, type SuggestionRow } from '../account/session';
+import type { HeldPrize } from '../challenge/prizes';
+import { TARGET_COUNT } from '../challenge/meta';
+import { TICK_RATE } from '../sim/types';
 import { ADMIN_NOTE_MAX, SUGGESTION_CATEGORIES, SUGGESTION_STATUSES, type SuggestionStatus } from '../news/suggest';
 import { BUNDLES, LAUNCH_CHAMPION_ITEMS, LAUNCH_WINNER_ITEMS, PROMO_ITEMS, SHOP_ITEMS, prizeLook, bundle, coinPack, formatNumber, packTotal, promoItem, shopItem, type ItemKind, type ShopItem } from '../shop/catalog';
 import { statTile } from './dashboard';
@@ -26,6 +29,8 @@ export interface SalesState {
   prize: PrizeState;
   /** The ideas players sent (server/roadmap.ts). */
   ideas: IdeasState;
+  /** Challenge prizes held for a look (server/challengePrizes.ts), once loaded (null: not asked yet). */
+  held: { list: HeldPrize[] | 'loading' | null; message: string; busy: boolean };
 }
 
 interface IdeasState {
@@ -56,7 +61,7 @@ interface PrizeState {
 }
 
 export function newSalesState(): SalesState {
-  return { days: 30, report: null, loadedDays: -1, error: '', creators: null, usage: newUsageState(), ideas: { filter: 'new', data: null, picks: new Map(), notes: new Map(), message: '', req: 0 }, prize: { email: '', note: '', search: '', picked: new Set(), badge: true, message: '', busy: false, recent: null } };
+  return { days: 30, report: null, loadedDays: -1, error: '', creators: null, usage: newUsageState(), ideas: { filter: 'new', data: null, picks: new Map(), notes: new Map(), message: '', req: 0 }, prize: { email: '', note: '', search: '', picked: new Set(), badge: true, message: '', busy: false, recent: null }, held: { list: null, message: '', busy: false } };
 }
 
 const PERIODS: [number, string][] = [
@@ -293,12 +298,81 @@ export function renderSalesPage(_me: MeResponse, ctx: HubContext, state: SalesSt
       ),
     ),
     creatorsCard(ctx, state),
+    heldPrizesCard(ctx, state.held),
     prizeCard(ctx, state.prize),
     newsletterCard(ctx, state),
     ideasCard(ctx, state.ideas),
     ...usageCards(ctx, state.usage, state.days),
   );
   return page;
+}
+
+/** How a held prize's score reads, in plain English (the owner's page isn't translated). */
+function heldScore(h: HeldPrize): string {
+  if (h.ticks === null || h.value === null) return 'no score recorded';
+  const secs = (h.ticks / TICK_RATE).toFixed(1);
+  return h.kind === 'rope' ? (h.value < 0 ? 'no finish' : `${(h.value / TICK_RATE).toFixed(2)} s`) : `${h.value} / ${TARGET_COUNT} targets in ${secs} s`;
+}
+
+/**
+ * Challenge prizes held for a look (server/challengePrizes.ts): a weekly prize
+ * whose score is faster than anyone plays by hand waits here. Pay gives the
+ * coins (and the player is told once); Drop never pays it. Each is decided once.
+ */
+function heldPrizesCard(ctx: HubContext, st: SalesState['held']): HTMLElement {
+  const box = el('div', 'creators prize-box');
+  if (st.list === null) {
+    st.list = 'loading';
+    heldChallengePrizes()
+      .then((l) => (st.list = l))
+      .catch((e: unknown) => {
+        st.list = [];
+        st.message = e instanceof Error ? e.message : String(e);
+      })
+      .finally(() => ctx.rerender());
+  }
+  const decide = (h: HeldPrize, action: 'pay' | 'drop') => {
+    const what = action === 'pay' ? `Pay ${h.coins} coins to ${h.email}?` : `Drop ${h.email}'s prize? It is never paid.`;
+    if (!confirm(what)) return;
+    st.busy = true;
+    st.message = '';
+    decideChallengePrize(h.id, action)
+      .then((l) => {
+        st.list = l;
+        st.message = action === 'pay' ? `Paid ${h.coins} coins to ${h.email}.` : 'Dropped.';
+      })
+      .catch((e: unknown) => {
+        st.message = e instanceof Error ? e.message : String(e);
+      })
+      .finally(() => {
+        st.busy = false;
+        ctx.rerender();
+      });
+  };
+  box.append(el('p', 'account-note', 'Weekly challenge prizes with a score faster than anyone plays by hand wait here until you pay or drop them.'));
+  if (st.message) {
+    const m = el('p', 'account-note', st.message);
+    m.setAttribute('role', 'status');
+    box.append(m);
+  }
+  if (st.list === 'loading') box.append(el('p', 'account-note', 'Loading…'));
+  else if (!st.list?.length) box.append(el('p', 'account-note', 'Nothing is being held.'));
+  else {
+    for (const h of st.list) {
+      const row = el('div', 'creator');
+      const place = h.place ? `place ${h.place}` : 'gold week';
+      row.append(el('b', '', `${h.name} (${h.email})`), el('span', 'account-note', `Week of ${h.week} · ${h.kind === 'rope' ? 'Rope Race' : 'Targets'} · ${place} · ${h.coins} coins · ${heldScore(h)} · held: ${h.why || 'checked by hand'}`));
+      const pay = el('button', 'hud-btn', `Pay ${h.coins} coins`);
+      pay.disabled = st.busy;
+      pay.onclick = () => decide(h, 'pay');
+      const drop = el('button', 'link-btn', 'Drop');
+      drop.disabled = st.busy;
+      drop.onclick = () => decide(h, 'drop');
+      row.append(pay, drop);
+      box.append(row);
+    }
+  }
+  return card('Challenge prizes held', box);
 }
 
 const KIND_LABEL: Record<string, string> = { hat: 'Hats', skin: 'Skins', aim: 'Aim styles', fx: 'Explosions', dance: 'Victory dances', grave: 'Gravestones', face: 'Faces', oops: 'Own-goal poses', party: 'Victory confetti', pop: 'Last pops', chute: 'Parachutes', rope: 'Ropes', trail: 'Shot trails', tag: 'Name tags', splash: 'Medal frames', emote: 'Emotes', hud: 'HUD themes', arena: 'Worlds', music: 'Music', sound: 'Sound packs' };
