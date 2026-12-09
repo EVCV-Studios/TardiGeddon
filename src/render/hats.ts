@@ -716,6 +716,18 @@ export const HATS: HatDef[] = [
       { k: 'circle', x: 0.55, y: -0.98, r: 0.18, fill: 'red' },
     ],
   },
+  // The Share look for sharing a match card (src/shop/shareRewards.ts; never sold): a megaphone tipped up on a team-colour band.
+  {
+    id: 'loudhailer',
+    name: 'Loud-hailer hat',
+    shapes: [
+      { k: 'poly', pts: [-1.0, 0.12, -1.0, -0.18, 1.0, -0.18, 1.0, 0.12], fill: 'team' },
+      { k: 'poly', pts: [-0.35, 0.09, 1.7, -0.4, 0.7, -2.02, -0.65, -0.39], fill: 'red' },
+      { k: 'poly', pts: [0.37, -0.08, 0.78, -0.18, 0.09, -1.28, -0.18, -0.96], fill: 'white' },
+      { k: 'poly', pts: [1.7, -0.4, 0.7, -2.02, 0.88, -2.14, 1.89, -0.52], fill: 'silver' },
+      { k: 'circle', x: -0.55, y: -0.2, r: 0.28, fill: 'black' },
+    ],
+  },
 ];
 
 /**

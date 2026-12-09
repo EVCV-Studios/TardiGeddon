@@ -1230,6 +1230,26 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .free-way-text, .free-way-note { margin: 0; font-weight: 600; }
 .free-way-art svg { width: 80px; height: auto; display: block; }
 .free-way .big-btn, .free-way .hud-btn { align-self: flex-start; }
+/* This week's challenge prizes (ui/challengePrizes.ts): one block per challenge, side by side where there is room */
+.prize-kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 8px; }
+.prize-kind { display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; border: 2px solid var(--line-soft); border-radius: 10px; background: var(--surface); min-width: 0; }
+.prize-kind-title { font-family: var(--title); font-weight: normal; font-size: 17px; }
+.prize-kind-line { display: flex; flex-wrap: wrap; gap: 0 12px; font-weight: 700; }
+.prize-now, .prize-gold { font-weight: 800; }
+.prize-hint { margin: 0; font-size: 13px; font-weight: 600; }
+.prize-ok { font-weight: 800; }
+.prize-why { display: flex; flex-direction: column; gap: 2px; }
+.prize-why-list { margin: 0; padding-left: 20px; font-weight: 600; }
+.prize-last { display: flex; flex-direction: column; gap: 1px; font-weight: 600; }
+/* Share and get a look (ui/shareReward.ts) */
+.share-card[hidden] { display: none; }
+.share-looks { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+.share-look { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 2px solid var(--line-soft); border-radius: 12px; background: var(--surface); }
+.share-look.got { border-color: #5aa83a; }
+.share-look-art svg { width: 64px; height: auto; display: block; }
+.share-look-words { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.share-look-name { font-family: var(--title); font-weight: normal; font-size: 17px; }
+.share-look-how { font-weight: 600; font-size: 14px; }
 .follow-us { display: flex; flex-direction: column; gap: 6px; }
 .follow-title { margin: 0; font-family: var(--title); font-weight: normal; font-size: 20px; }
 .follow-note { margin: 0; font-size: 13px; font-weight: 700; opacity: .8; }
@@ -2632,6 +2652,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .gameover-stats td.top { font-weight: 900; }
 .gameover-tools { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
 .gameover-note { font-size: 13px; }
+.gameover-reward { margin: 0; text-align: center; font-weight: 700; font-size: 13px; color: var(--text); }
+.gameover-reward[hidden] { display: none; }
 .gameover-review { display: block; margin: 10px auto 0; font-weight: 800; font-size: 15px; color: var(--text); }
 .gameover-go { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .gameover-go .big-btn { flex: 1 1 180px; }
@@ -2771,6 +2793,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .board-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .board-value { font-weight: 800; white-space: nowrap; }
 .board-empty { display: block !important; text-align: center; }
+/* A week's board (ui/challenge.ts): the coins each place wins in a fourth column; Today / This week above it */
+.board.prized li { grid-template-columns: 2.4em minmax(0, 1fr) auto 4.4em; }
+.board-prize { font-weight: 800; white-space: nowrap; text-align: right; }
+.board-seg { width: max-content; max-width: 100%; margin: 4px auto; }
+.board-note { margin: 6px 0 0; font-size: 12px; font-weight: 600; text-align: left; }
 
 /* ---------- Easter eggs ---------- */
 .egg-toast {

@@ -418,6 +418,10 @@ export class Hud {
       onRematch?: () => void;
       onReplay?: () => void;
       onShare?: () => Promise<string>;
+      /** Share the match's best shot (shown when someone hit someone). */
+      onShareShot?: () => Promise<string>;
+      /** The line about the look sharing earns, or null (ui/shareReward.ts). Asked again after each share. */
+      shareHint?: () => Promise<string | null>;
       reviewUrl?: string;
     } = {},
   ): void {
@@ -445,19 +449,37 @@ export class Hud {
       replay.onclick = extra.onReplay;
       tools.append(replay);
     }
-    if (extra.onShare) {
-      const share = el('button', 'hud-btn', t('📤 Share'));
+    // The look you can earn by sharing (ui/shareReward.ts), said once under the buttons until it's earned.
+    const reward = el('p', 'gameover-reward');
+    reward.hidden = true;
+    const showReward = () =>
+      void extra.shareHint?.().then((text) => {
+        reward.textContent = text ?? '';
+        reward.hidden = !text;
+      });
+    if (extra.onShare || extra.onShareShot) {
       const note = el('span', 'gameover-note');
       note.setAttribute('role', 'status');
-      share.onclick = async () => {
-        share.disabled = true;
-        const what = await extra.onShare!();
-        share.disabled = false;
-        note.textContent = what === 'saved' ? t('Picture saved, message copied.') : what === 'copied' ? t('Message copied.') : '';
+      const sharer = (label: string, go: () => Promise<string>) => {
+        const b = el('button', 'hud-btn', label);
+        b.onclick = async () => {
+          b.disabled = true;
+          const what = await go();
+          b.disabled = false;
+          note.textContent = what === 'saved' ? t('Picture saved, message copied.') : what === 'copied' ? t('Message copied.') : '';
+          showReward();
+        };
+        tools.append(b);
       };
-      tools.append(share, note);
+      if (extra.onShare) sharer(t('📤 Share'), extra.onShare);
+      if (extra.onShareShot) sharer(t('🎯 Share best shot'), extra.onShareShot);
+      tools.append(note);
     }
     if (tools.childElementCount) box.append(tools);
+    if (extra.shareHint) {
+      box.append(reward);
+      showReward();
+    }
     if (extra.reviewUrl) {
       const review = el('a', 'gameover-review', t('⭐ Enjoying TardiGeddon? Leave us a review'));
       review.setAttribute('href', extra.reviewUrl);

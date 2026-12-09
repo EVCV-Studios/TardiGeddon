@@ -62,6 +62,8 @@ export interface BoardRow {
   name: string;
   value: number;
   ticks: number;
+  /** Coins this place wins (a week's board only: server/challengePrizes.ts). */
+  prize?: number;
   /** This row is the player asking. */
   you?: boolean;
 }

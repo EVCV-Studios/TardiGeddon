@@ -9,6 +9,8 @@ import { inviteCard } from './account';
 import { aheadText, levelPill } from './levels';
 import { eventPerks } from './drops';
 import { followBlock } from './follow';
+import { shareRewardCard } from './shareReward';
+import { challengePrizesCard } from './challengePrizes';
 import { mascotSvg } from './mascot';
 import { loadProfiles } from './teams';
 import { seasonEnds, seasonsOn } from '../render/seasons';
@@ -65,6 +67,9 @@ export function freeStuff(me: MeResponse, ctx: HubContext): HTMLElement {
   today.onclick = () => ctx.go('lobby');
   page.append(way('🌿', t('Today goals and Moss stamps'), t('Three goals a day pay 20 Slime each, and every 7th Moss stamp pays 150 Slime. Stamps never reset.'), today));
 
+  // Weekly challenge prizes: coins for the best scores of the week (ui/challengePrizes.ts; paid by the server).
+  page.append(challengePrizesCard(me));
+
   // An event on now: its hat, free for finishing a match.
   for (const on of seasonsOn()) {
     const team = loadProfiles()[0];
@@ -75,6 +80,9 @@ export function freeStuff(me: MeResponse, ctx: HubContext): HTMLElement {
 
   // Slime from every match.
   page.append(way('🟢', t('Slime from every match'), t('Earn Slime in every online game and in one-on-one games against the CPU (up to 200 Slime a day from CPU games). Unlocked weapons appear in the matches you start.')));
+
+  // Two looks for tapping Share (shop/shareRewards.ts): there once the age rule has said yes.
+  page.append(shareRewardCard());
 
   page.append(followBlock('card'));
   page.append(el('p', 'shop-fair', t('✅ Fair play: coins only buy looks. Weapons are unlocked with Slime, which you earn by playing.')));

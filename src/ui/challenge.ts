@@ -4,8 +4,9 @@
 
 import { CHALLENGE_KINDS, TARGET_COUNT, TARGET_TURNS, challengeDay, type ChallengeKind } from '../challenge/meta';
 import type { ChallengeResult } from '../challenge/daily';
+import { PODIUM_COINS, thisWeek } from '../challenge/prizes';
 import { TICK_RATE } from '../sim/types';
-import { account, challengeBoard, submitChallenge, type BoardRow } from '../account/session';
+import { account, challengeBoard, challengeWeekBoard, submitChallenge, type BoardRow } from '../account/session';
 import { t } from '../i18n/i18n';
 import { tk } from '../i18n/tk';
 import { shareWords } from './shareWords';
@@ -52,18 +53,31 @@ export function challengeShareText(kind: ChallengeKind, day: string, result: { v
   return `TardiGeddon · ${challengeTitle(kind)} · ${day}\n${row}${resultText(kind, result.value, result.ticks)}\nhttps://tardigeddon.com/play/`;
 }
 
-/** A leaderboard list. */
-export function boardList(kind: ChallengeKind, rows: BoardRow[], me: BoardRow | null): HTMLElement {
-  const ol = el('ol', 'board');
-  if (!rows.length) ol.append(el('li', 'board-empty', t('Nobody yet today: be the first!')));
+/** The one line under a week's board: what the places win (the amounts are the rules', src/challenge/prizes.ts). */
+export function weekBoardNote(): string {
+  return t('Best score of the week wins coins: {first}, {second} and {third}, then {rest} each down to 10th. Paid on the Tuesday after the week ends.', {
+    first: PODIUM_COINS[0],
+    second: PODIUM_COINS[1],
+    third: PODIUM_COINS[2],
+    rest: PODIUM_COINS[3],
+  });
+}
+
+/** A leaderboard list; a week's board (rows with `prize`) shows the coins each place wins. */
+export function boardList(kind: ChallengeKind, rows: BoardRow[], me: BoardRow | null, week = false): HTMLElement {
+  const ol = el('ol', week ? 'board prized' : 'board');
+  if (!rows.length) ol.append(el('li', 'board-empty', week ? t('Nobody yet this week: be the first!') : t('Nobody yet today: be the first!')));
+  const prize = (r: BoardRow) => el('span', 'board-prize', r.prize ? `🪙 ${r.prize}` : '');
   for (const r of rows) {
     const li = el('li', r.you ? 'you' : '');
     li.append(el('span', 'board-rank', `${r.rank}`), el('span', 'board-name', r.name), el('span', 'board-value', resultText(kind, r.value, r.ticks)));
+    if (week) li.append(prize(r));
     ol.append(li);
   }
   if (me && !rows.some((r) => r.you)) {
     const li = el('li', 'you');
     li.append(el('span', 'board-rank', `${me.rank}`), el('span', 'board-name', t('{name} (you)', { name: me.name })), el('span', 'board-value', resultText(kind, me.value, me.ticks)));
+    if (week) li.append(prize(me));
     ol.append(li);
   }
   return ol;
@@ -137,9 +151,28 @@ export function showChallengeResult(
   status.setAttribute('role', 'status');
   const boardBox = el('div', 'gameover-stats');
   box.append(status, boardBox);
+  // Today's board, or this week's (each player's best of the week, with the coins each place wins).
+  let weekly = false;
   const showBoard = async () => {
-    const b = await challengeBoard(kind, day);
-    boardBox.replaceChildren(el('h2', 'card-title', t('Today’s leaderboard')), b ? boardList(kind, b.rows.slice(0, 10), b.me) : el('p', 'account-note', t('The leaderboard can’t be reached right now.')));
+    const seg = el('div', 'seg board-seg');
+    for (const [isWeek, label] of [[false, t('Today')], [true, t('This week')]] as const) {
+      const b = el('button', isWeek === weekly ? 'seg-btn on' : 'seg-btn', label);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(isWeek === weekly));
+      b.onclick = () => {
+        if (weekly === isWeek) return;
+        weekly = isWeek;
+        void showBoard();
+      };
+      seg.append(b);
+    }
+    const board = weekly ? await challengeWeekBoard(kind, thisWeek(new Date())) : await challengeBoard(kind, day);
+    boardBox.replaceChildren(
+      el('h2', 'card-title', weekly ? t('This week’s leaderboard') : t('Today’s leaderboard')),
+      seg,
+      board ? boardList(kind, board.rows.slice(0, 10), board.me, weekly) : el('p', 'account-note', t('The leaderboard can’t be reached right now.')),
+      el('p', 'board-note', weekBoardNote()),
+    );
   };
   if (!account().me?.user) {
     status.textContent = t('Sign in (Account in the menu) to put your score on the leaderboard.');

@@ -24,9 +24,9 @@ interface Kept {
 }
 
 /** The signed-in account the Shop shows, answered here instead of by a server. */
-async function mockAccount(page: Page): Promise<Kept> {
+async function mockAccount(page: Page, extra: object = {}): Promise<Kept> {
   const kept: Kept = { wishes: [] };
-  await page.route('http://localhost:8787/api/me', (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ ...ME, tries: { left: 3, used: [] }, wishes: kept.wishes }) }));
+  await page.route('http://localhost:8787/api/me', (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ ...ME, tries: { left: 3, used: [] }, wishes: kept.wishes, ...extra }) }));
   await page.route('http://localhost:8787/api/wishes', async (route) => {
     if (route.request().method() === 'OPTIONS') {
       await route.fulfill({ status: 204, headers: { ...cors, 'access-control-allow-headers': 'content-type, authorization', 'access-control-allow-methods': 'POST, OPTIONS' } });
@@ -38,9 +38,9 @@ async function mockAccount(page: Page): Promise<Kept> {
   return kept;
 }
 
-async function openShop(page: Page, lang = 'en'): Promise<Kept> {
+async function openShop(page: Page, lang = 'en', extra: object = {}): Promise<Kept> {
   await page.setViewportSize({ width: 844, height: 390 });
-  const kept = await mockAccount(page);
+  const kept = await mockAccount(page, extra);
   await page.goto(lang === 'en' ? '/' : `/?lang=${lang}`);
   await page.locator('[data-go=shop]:not(.nav-coins)').click();
   await expect(page.locator('.shop-tiles')).toBeVisible();
@@ -146,6 +146,76 @@ for (const lang of ['es', 'pt-BR', 'de', 'fr', 'ja']) {
     await page.screenshot({ path: `test-results/shop-${lang}-fitting.png` });
   });
 }
+
+/** What /api/me says about this week's challenge prizes (src/challenge/prizes.ts ChallengePrizeStatus): a player who can't win coins yet (all three reasons), with last week's wins. */
+const PRIZES_BLOCKED = {
+  challengePrizes: {
+    week: '2026-12-07',
+    ends: '2026-12-14T00:00:00.000Z',
+    eligible: { ok: false, missing: ['email', 'age', 'matches'], daysLeft: 5, matchesLeft: 7 },
+    kinds: [
+      { kind: 'targets', best: { value: 7, ticks: 4210 }, place: 4, prize: 0, gold: 3 },
+      { kind: 'rope', best: { value: 1337, ticks: 1337 }, place: 12, prize: 0, gold: 1 },
+    ],
+    last: {
+      week: '2026-11-30',
+      wins: [
+        { kind: 'targets', reason: 'place', place: 1, coins: 100, held: false },
+        { kind: 'rope', reason: 'gold', place: null, coins: 20, held: true },
+      ],
+    },
+  },
+};
+
+for (const lang of ['en', 'es', 'pt-BR', 'de', 'fr', 'ja']) {
+  test(`in ${lang} the Free stuff page's weekly prizes fit the phone`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'phones only');
+    await openShop(page, lang, PRIZES_BLOCKED);
+    await page.locator('.shop-strip-free').click();
+    const card = page.locator('.prize-week');
+    await expect(card).toHaveCount(1);
+    await card.scrollIntoViewIfNeeded();
+    // Both challenges, each reason they can't win yet, and last week's two prizes.
+    await expect(card.locator('.prize-kind')).toHaveCount(2);
+    await expect(card.locator('.prize-why-list li')).toHaveCount(3);
+    await expect(card.locator('.prize-last > span')).toHaveCount(2);
+    const spill = await card.evaluate((c) => ({
+      wide: c.scrollWidth - c.clientWidth,
+      outside: [...c.querySelectorAll<HTMLElement>('*')].filter((e) => e.getBoundingClientRect().right > window.innerWidth + 1).length,
+    }));
+    expect(spill.wide).toBeLessThanOrEqual(1);
+    expect(spill.outside).toBe(0);
+    await fits(page);
+    expect(await spilling(page)).toEqual([]);
+    await page.screenshot({ path: `test-results/shop-${lang}-prizes.png` });
+  });
+}
+
+test('the Free stuff page tells a player who can win coins their place, and no reasons why not', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'phones only');
+  const open = {
+    challengePrizes: {
+      ...PRIZES_BLOCKED.challengePrizes,
+      eligible: { ok: true, missing: [], daysLeft: 0, matchesLeft: 0 },
+      kinds: [
+        { kind: 'targets', best: { value: 8, ticks: 3000 }, place: 2, prize: 60, gold: 5 },
+        { kind: 'rope', best: null, place: null, prize: 0, gold: 0 },
+      ],
+      last: undefined,
+    },
+  };
+  await openShop(page, 'en', open);
+  await page.locator('.shop-strip-free').click();
+  const card = page.locator('.prize-week');
+  await expect(card.locator('.prize-ok')).toHaveText('✅ You can win coins.');
+  await expect(card.locator('.prize-why')).toHaveCount(0);
+  await expect(card.locator('.prize-last')).toHaveCount(0);
+  const targets = card.locator('.prize-kind').first();
+  await expect(targets).toContainText('Place 2');
+  await expect(targets).toContainText('60 coins right now');
+  await expect(targets).toContainText('Gold days: 5 of 5');
+  await expect(card.locator('.prize-kind').nth(1)).toContainText('No score yet this week.');
+});
 
 test('Try on two looks: the fitting room shows both with their total, and Clear empties it', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'phones only');
