@@ -302,8 +302,9 @@ them on in Settings, at most 2 a week, only "your friend challenged you" or
 
 **Selling (pull, not push)**
 - A "Try on" preview of any look on your own tardigrade.
-- Pin one wished-for item; the Today card can show Slime progress to it
-  (Slime items only).
+- Pin up to three wished-for items (owner, 8 Dec 2026; built in 1.8.0); the Today
+  card shows Slime progress to one of them (Slime items only). Coin looks on the
+  wish list show only inside the Shop.
 - New looks: the existing closable drop banner, once.
 - Coin packs appear only when the player opens the Shop or taps an item they
   can't afford. Never after a loss.

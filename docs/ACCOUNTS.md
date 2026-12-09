@@ -16,7 +16,8 @@ free without an account.
   `spend` (the Sales page's log, not linked to players), `done_once`,
   `challenge_score` (each player's best daily challenge run per day),
   `friend_code`, `friend`, `invite`, `founder`, `early_bird`, `creator`,
-  `creator_player`, `creator_payout` and `prize`.
+  `creator_player`, `creator_payout` and `prize`, plus `online_try` (one row per
+  online try used) and `wish_list` (a player's pinned looks).
 - **Sign-in:** [Better Auth](https://www.better-auth.com), running inside the
   game server (`server/accounts.ts`) at `/api/auth/*`. Email + password
   always; Google and Apple once their keys are set. The session is a cookie
@@ -61,6 +62,17 @@ free without an account.
   replaced by skips) and keeps the player's best for the day. Nothing the
   game says about its score is trusted. `GET /api/challenge/board?kind=&day=`
   is public; the website's /leaderboards page reads it.
+- **Online tries and the wish list** (`server/tryOn.ts`, rules in `src/shop/tryOn.ts`,
+  plan in `docs/SHOP_REWORK.md` §3): a signed-in player gets 3 online tries ever (`ONLINE_TRIES`). The game
+  sends the look in `try` on `create`/`join`/`quick`; the server adds only that one look to what counts
+  as owned for that team (`triedLook` + `wearableTeam`, `server/main.ts`) if the account has a try left
+  (`playerFor` reads `triesLeft` with the player). The room uses the try up when the match **starts**
+  (`Room.startMatch` → `onTryUsed`, one per account whose team wears it, only when at least two humans
+  are in it) by adding a row to `online_try`, under a per-account lock so the cap holds even for matches
+  starting together; after that match the look goes back to the default. A match that never starts costs
+  nothing. `GET /api/me` (signed in) adds `tries: { left, used }` and `wishes: string[]`; `POST /api/wishes`
+  `{ wishes }` saves up to 3 looks (cleaned by `cleanWishes`; one save a second) and returns `{ wishes }`.
+  Both tables are `ON DELETE CASCADE`, so account deletion removes them.
 - **Unlocking:** `POST /api/shop/unlock` spends coins or Slime and adds the
   item to the `inventory`, all or nothing.
 - **Gifts** (Terms 5.8): `POST /api/gift/buy` spends the sender's coins on a

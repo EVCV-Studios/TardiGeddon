@@ -42,3 +42,19 @@ export function cleanWishes(raw: unknown): string[] {
   }
   return out;
 }
+
+/** Does this team (a lobby team's looks, by kind) wear the look `itemId` right now? */
+export function wearsLook(team: unknown, itemId: string): boolean {
+  const item = shopItem(itemId);
+  if (!item || !team || typeof team !== 'object') return false;
+  return (team as Record<string, unknown>)[item.kind] === item.ref;
+}
+
+/**
+ * The look an online player may wear as a try, from what their game sent: only for a signed-in
+ * player with a try left, and only a shop look of a kind others see that they don't own yet.
+ * Anything else is no try (the look falls back to the default, as for any look they don't own).
+ */
+export function triedLook(raw: unknown, signedIn: boolean, triesLeft: number | undefined, owned: readonly string[]): string | undefined {
+  return typeof raw === 'string' && signedIn && (triesLeft ?? 0) > 0 && canTryOnline(raw, owned) ? raw : undefined;
+}

@@ -122,7 +122,7 @@ export function oopsSvg(teamColor = 0xe04848, hat = 'beanie', skinId = 'classic'
   const sweat = (x = -12, y = -22) => `<path d="M${x} ${y} q-2.8 4 0 5.6 q2.8 -1.6 0 -5.6z" fill="#7cc4ff" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>`;
   const hatEl = hatSvg(hat, teamColor, 5, -15, 9);
   const open = (inner: string, after = '', box = '-34 -36 72 62') => `
-<svg viewBox="${box}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<svg class="mv-oops" viewBox="${box}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <g stroke="${INK}" stroke-linejoin="round" stroke-linecap="round">${inner}</g>
   ${after}
 </svg>`;

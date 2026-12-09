@@ -18,12 +18,41 @@ const ME = {
   invite: { code: 'MYCODE12', rewarded: 1, rewardedEver: 2, waiting: 0, invited: 'no', canEnter: false },
 };
 
-async function openShop(page: Page, lang = 'en'): Promise<void> {
+/** What the account says about Try on (docs/SHOP_REWORK.md §3): online tries left, and the wish list (kept here, as the server would). */
+interface Kept {
+  wishes: string[];
+}
+
+/** The signed-in account the Shop shows, answered here instead of by a server. */
+async function mockAccount(page: Page): Promise<Kept> {
+  const kept: Kept = { wishes: [] };
+  await page.route('http://localhost:8787/api/me', (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ ...ME, tries: { left: 3, used: [] }, wishes: kept.wishes }) }));
+  await page.route('http://localhost:8787/api/wishes', async (route) => {
+    if (route.request().method() === 'OPTIONS') {
+      await route.fulfill({ status: 204, headers: { ...cors, 'access-control-allow-headers': 'content-type, authorization', 'access-control-allow-methods': 'POST, OPTIONS' } });
+      return;
+    }
+    kept.wishes = (route.request().postDataJSON() as { wishes: string[] }).wishes;
+    await route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ wishes: kept.wishes }) });
+  });
+  return kept;
+}
+
+async function openShop(page: Page, lang = 'en'): Promise<Kept> {
   await page.setViewportSize({ width: 844, height: 390 });
-  await page.route('http://localhost:8787/api/me', (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(ME) }));
+  const kept = await mockAccount(page);
   await page.goto(lang === 'en' ? '/' : `/?lang=${lang}`);
   await page.locator('[data-go=shop]:not(.nav-coins)').click();
   await expect(page.locator('.shop-tiles')).toBeVisible();
+  return kept;
+}
+
+/** From the Shop's home to the first look of a kind in "Your tardi" (a page of its own). */
+async function openFirstLook(page: Page, kind: string): Promise<void> {
+  await page.locator('.shop-tile', { hasText: 'Your tardi' }).click();
+  await page.locator('.shop-pills .seg-btn', { hasText: kind }).click();
+  await page.locator('.shop-card').first().click();
+  await expect(page.locator('.shop-item-page .shop-stage')).toBeVisible();
 }
 
 /** The page fits the screen (the Shop's lists scroll inside their own box). */
@@ -104,5 +133,171 @@ for (const lang of ['es', 'pt-BR', 'de', 'fr', 'ja']) {
     await fits(page);
     expect(await spilling(page)).toEqual([]);
     await page.screenshot({ path: `test-results/shop-${lang}-item.png` });
+    // Try on, Try in practice, Wish and Wear it online: all there, and each at least 40px tall to tap.
+    for (const sel of ['.shop-tryon', '.shop-practice', '.shop-wish', '.shop-online-btn']) {
+      const box = await page.locator(sel).boundingBox();
+      expect(box, sel).not.toBeNull();
+      expect(box!.height, sel).toBeGreaterThanOrEqual(39);
+    }
+    await page.locator('.shop-tryon').click();
+    await expect(page.locator('.fitting')).toBeVisible();
+    await fits(page);
+    expect(await spilling(page)).toEqual([]);
+    await page.screenshot({ path: `test-results/shop-${lang}-fitting.png` });
   });
 }
+
+test('Try on two looks: the fitting room shows both with their total, and Clear empties it', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'phones only');
+  await openShop(page);
+  await openFirstLook(page, 'Hats');
+  await page.locator('.shop-tryon').click();
+  await expect(page.locator('.fit-chip')).toHaveCount(1);
+  await page.locator('.hub-back').click();
+  await page.locator('.shop-pills .seg-btn', { hasText: 'Skins' }).click();
+  await page.locator('.shop-card').first().click();
+  await page.locator('.shop-tryon').click();
+  await expect(page.locator('.fit-chip')).toHaveCount(2);
+  await expect(page.locator('.fit-total')).toContainText(/🪙|🟢/);
+  await expect(page.locator('.fitting .big-btn').first()).toBeVisible();
+  await fits(page);
+  await page.screenshot({ path: 'test-results/shop-tryon-two.png' });
+
+  // Nothing was put on the real team: it's only in the fitting room.
+  expect(await page.evaluate(() => localStorage.getItem('tardigeddon.teams') ?? '')).not.toMatch(/witch|hardhat/);
+
+  await page.locator('.fitting-clear').click();
+  await expect(page.locator('.fitting')).toHaveCount(0);
+});
+
+test('Wish: up to three go on a shelf on the Shop home, and a fourth asks which to swap out', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'phones only');
+  const kept = await openShop(page);
+  await page.locator('.shop-tile', { hasText: 'Your tardi' }).click();
+  await page.locator('.shop-pills .seg-btn', { hasText: 'Hats' }).click();
+  for (let i = 0; i < 3; i++) {
+    await page.locator('.shop-card').nth(i).click();
+    await page.locator('.shop-wish').click();
+    await expect(page.locator('.shop-wish')).toHaveClass(/\bon\b/);
+    await page.locator('.hub-back').click();
+  }
+  expect(kept.wishes).toHaveLength(3);
+
+  // The fourth: the page asks which wish makes way (no pop-up), and nothing changes until one is picked.
+  await page.locator('.shop-card').nth(3).click();
+  await page.locator('.shop-wish').click();
+  await expect(page.locator('.wish-swap')).toBeVisible();
+  await expect(page.locator('.wish-swap-btn')).toHaveCount(3);
+  expect(kept.wishes).toHaveLength(3);
+  await fits(page);
+  await page.screenshot({ path: 'test-results/shop-wish-swap.png' });
+  const out = kept.wishes[0];
+  await page.locator('.wish-swap-btn').first().click();
+  await expect(page.locator('.wish-swap')).toHaveCount(0);
+  await expect(page.locator('.shop-wish')).toHaveClass(/\bon\b/);
+  expect(kept.wishes).toHaveLength(3);
+  expect(kept.wishes).not.toContain(out);
+
+  // On the Shop's home, the shelf.
+  await page.locator('.hub-back').click();
+  await page.locator('.hub-back').click();
+  await expect(page.locator('.shop-tiles')).toBeVisible();
+  await expect(page.locator('.shop-wishes .shop-card')).toHaveCount(3);
+  await fits(page);
+  await page.screenshot({ path: 'test-results/shop-wish-shelf.png' });
+});
+
+test('looks that move (a dance, a trail) play on their page, and hold still with Reduce motion', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'phones only');
+  await openShop(page);
+  await page.locator('.shop-tile', { hasText: 'Show off' }).click();
+  await page.locator('.shop-pills .seg-btn', { hasText: 'Dances' }).click();
+  await page.locator('.shop-card').first().click();
+  await expect(page.locator('.shop-stage-art.moving')).toBeVisible();
+  const playing = () => page.locator('.shop-stage-art.moving .mv').first().evaluate((e) => getComputedStyle(e).animationName);
+  expect(await playing()).not.toBe('none');
+  await page.screenshot({ path: 'test-results/shop-dance-moving.png' });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(playing).toBe('none');
+});
+
+test('online room: tap a tardigrade to see its style, tap a look to open it in the Shop, and Back returns to the room', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'phones only');
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.route('http://localhost:8787/api/me', (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ ...ME, tries: { left: 3, used: [] }, wishes: [] }) }));
+  // A pretend game server: it answers "create a room" with a lobby of two, the other player in a witch hat.
+  const team = (name: string, color: number, extra = {}) => ({ name, color, hat: 'beanie', names: ['a', 'b', 'c', 'd'], ...extra });
+  const room = {
+    t: 'room',
+    code: 'ABCDE',
+    token: 'tok',
+    you: 0,
+    started: false,
+    slots: [
+      { team: team('Me', 0xe04848), cpu: false, host: true, connected: true },
+      { team: team('Pip', 0x4a8fe0, { hat: 'witch', skin: 'ghost', fx: 'shadow' }), cpu: false, host: false, connected: true, pid: 'p2' },
+    ],
+  };
+  await page.routeWebSocket(/localhost:8787/, (ws) => {
+    ws.onMessage((raw) => {
+      const m = JSON.parse(String(raw)) as { t: string };
+      if (m.t === 'create') ws.send(JSON.stringify(room));
+    });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Play online' }).click();
+  await page.getByRole('button', { name: 'Create a room' }).click();
+  await expect(page.locator('.room-code')).toHaveText('ABCDE');
+  await expect(page.locator('.online-hint')).toBeVisible();
+
+  await page.locator('.lobby-slot').nth(1).locator('.lobby-pic').click();
+  await expect(page.locator('.their-grid .their-look')).toHaveCount(15);
+  // The paid looks are buttons into the Shop; the free ones are just shown.
+  expect(await page.locator('.their-grid button.their-look').count()).toBe(3);
+  expect(await page.locator('.their-grid .their-look.free').count()).toBe(12);
+  await page.screenshot({ path: 'test-results/their-style.png' });
+  // Back to the room, then in again and on to the Shop.
+  await page.getByRole('button', { name: '← Back to the room' }).click();
+  await expect(page.locator('.room-code')).toHaveText('ABCDE');
+  await page.locator('.lobby-slot').nth(1).locator('.lobby-pic').click();
+  await page.locator('.their-grid button.their-look').first().click();
+  await expect(page.locator('.shop-item-page .shop-stage-info > b')).toBeVisible();
+  await expect(page.locator('.shop-tryon')).toBeVisible();
+  await fits(page);
+  await page.screenshot({ path: 'test-results/their-style-shop.png' });
+  await page.locator('.hub-back').click();
+  await expect(page.locator('.room-code')).toHaveText('ABCDE');
+  await expect(page.locator('.lobby-slot')).toHaveCount(2);
+});
+
+test('Try in practice: the practice match wears the look, and the real team is never changed', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'phones only');
+  await openShop(page);
+  await page.locator('.shop-tile', { hasText: 'Your tardi' }).click();
+  await page.locator('.shop-pills .seg-btn', { hasText: 'Hats' }).click();
+  await page.locator('.shop-card[aria-label^="Witch hat,"]').click();
+  await page.locator('.shop-practice').click();
+  await expect(page.locator('.hud-timer')).toBeVisible({ timeout: 30_000 });
+  const worn = await page.evaluate(() => (window as unknown as { __tardi: { state: { teams: { hat: string }[] } } }).__tardi.state.teams[0].hat);
+  expect(worn).toBe('witch');
+  expect(await page.evaluate(() => localStorage.getItem('tardigeddon.teams') ?? '')).not.toContain('witch');
+});
+
+test('on a desktop the fitting room sits under the picture, and the wish list shows above Everything', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop only');
+  await mockAccount(page);
+  await page.goto('/');
+  await page.locator('.hub-tabs').getByRole('button', { name: /Shop/ }).click();
+  await expect(page.locator('.page-shop')).toBeVisible();
+  // The first cards are bundles; a single look is what has Try on.
+  const cards = page.locator('.shop-main .shop-card:not(.bundle-card)');
+  await cards.first().click();
+  await page.locator('.shop-side .shop-tryon').click();
+  await expect(page.locator('.shop-side .fitting .fit-chip')).toHaveCount(1);
+  await expect(page.locator('.shop-side .fit-total')).toBeVisible();
+  await page.locator('.shop-side .shop-wish').click();
+  await expect(page.locator('.shop-main .shop-wishes .shop-card')).toHaveCount(1);
+  await page.screenshot({ path: 'test-results/shop-desktop-tryon.png' });
+  await page.locator('.shop-side .fitting-clear').click();
+  await expect(page.locator('.shop-side .fitting')).toHaveCount(0);
+});

@@ -35,7 +35,7 @@ This page explains how to delete your TardiGeddon account, or just some of your 
 
 2.0.2 Everything the account owns and has earned: shop items, coins and Slime (coins can't be refunded once the account is gone), the record of where your coins came from, your game stats, level, daily goals and Moss stamps, your roadmap votes and the ideas you sent us from the Roadmap.
 
-2.0.3 Your control settings saved to the account, and every sign-in session. If you signed in with Apple, we also ask Apple to revoke our sign-in token, so TardiGeddon no longer shows in the apps using your Apple ID (in your Apple ID settings, under Sign in with Apple).
+2.0.3 Your control settings, wish list and online tries saved to the account, and every sign-in session. If you signed in with Apple, we also ask Apple to revoke our sign-in token, so TardiGeddon no longer shows in the apps using your Apple ID (in your Apple ID settings, under Sign in with Apple).
 
 2.0.4 Copies in our database provider's backups are overwritten within its normal backup cycle.
 

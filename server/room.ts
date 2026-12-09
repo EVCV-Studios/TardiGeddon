@@ -17,6 +17,7 @@ import { tk } from '../src/i18n/tk';
 import { presetTeamName, safeTeamNames } from '../src/names';
 import { CpuPlayer } from '../src/ai/cpu';
 import { canUse } from '../src/shop/catalog';
+import { wearsLook } from '../src/shop/tryOn';
 import { EMOTE_GAP, emoteById } from '../src/render/emotes';
 import { MatchTally } from '../src/stats/tally';
 import type { MatchResult } from './store';
@@ -62,6 +63,10 @@ export interface Member {
    * their game is too old to say.
    */
   stats?: boolean;
+  /** Online tries (src/shop/tryOn.ts) this signed-in player has left, from their account. */
+  triesLeft?: number;
+  /** The look they're trying online with the team they last sent (checked by the server, which then counted it as theirs for that team). */
+  tryItem?: string;
 }
 
 export type { MatchResult };
@@ -102,6 +107,10 @@ interface Slot {
   userId?: string;
   unlocked?: string[];
   owned?: string[];
+  /** The shop look this player is trying online (their team may wear it without owning it). */
+  tried?: string;
+  /** The try was used at the start of a match: the look goes back to the default after it. */
+  triedUsed?: boolean;
   level?: number;
   badge?: 'founder' | 'earlybird' | 'creator' | 'winner' | 'supporter' | 'patron';
   token: string;
@@ -249,6 +258,11 @@ export class Room {
   quick = false;
   /** Told when someone new joins, and when a match (or a rematch) starts: for the anonymous play statistics. */
   onUsage: ((what: 'joined' | 'started' | 'rematch', who: Member[]) => void) | null = null;
+  /**
+   * A signed-in player's online try is used: a match has started with their team wearing the look
+   * they tried, seen by at least one other player. The server records it against their account.
+   */
+  onTryUsed: ((member: Member, item: string) => void) | null = null;
   /** Matches started in this room. */
   private played = 0;
 
@@ -316,6 +330,7 @@ export class Room {
     slot.userId = member.userId;
     slot.unlocked = member.unlocked;
     slot.owned = member.owned;
+    slot.tried = member.userId && (member.triesLeft ?? 0) > 0 ? member.tryItem : undefined;
     slot.badge = member.badge;
     slot.level = member.level;
     if (this.slots.length === 1 || !this.slots[this.host]?.member) this.host = this.slots.length - 1;
@@ -471,6 +486,13 @@ export class Room {
       const ranked = this.quick && paid.length >= 2;
       const results: MatchResult[] = paid.map(({ i, userId }) => ({ userId, mode: 'online' as const, slime, won: s.turn.winner === i, ...this.tally!.teams[i], ...(ranked ? { ranked } : {}) }));
       if (results.length) this.onResult?.(results);
+      // A look tried online was for that one match: back to the default for any rematch.
+      for (const sl of this.slots) {
+        if (!sl.triedUsed) continue;
+        sl.team = wearableTeam(sl.team, sl.owned ?? []);
+        sl.tried = undefined;
+        sl.triedUsed = false;
+      }
       // Back to the lobby for a rematch; disconnected players' slots are freed.
       this.state = null;
       this.slots = this.slots.filter((sl) => sl.cpu || sl.member);
@@ -537,6 +559,7 @@ export class Room {
       return;
     }
     this.cpus.clear();
+    this.useTries();
     // (The players, not anyone watching.)
     this.onUsage?.(this.played++ ? 'rematch' : 'started', this.slots.flatMap((s) => (s.member ? [s.member] : [])));
     this.tally = new MatchTally(this.teams.length);
@@ -550,6 +573,22 @@ export class Room {
     this.broadcastRoom();
     this.slots.forEach((s, i) => s.member?.send({ t: 'start', seed, scheme: this.scheme, teams: this.teams, you: i }));
     for (const w of this.watchers) w.send({ t: 'start', seed, scheme: this.scheme, teams: this.teams, you: -1 });
+  }
+
+  /**
+   * Online tries: a try is used when a match starts with the team wearing the look, and only if
+   * someone else is there to see it (not a CPU-only game). Each account's try counts once per start.
+   */
+  private useTries(): void {
+    const humans = this.slots.filter((s) => !s.cpu && s.member);
+    if (humans.length < 2) return;
+    for (const sl of humans) {
+      const who = sl.member!;
+      if (!sl.tried || sl.triedUsed || !who.userId || (who.triesLeft ?? 0) <= 0 || !wearsLook(sl.team, sl.tried)) continue;
+      sl.triedUsed = true;
+      who.triesLeft = Math.max(0, (who.triesLeft ?? 0) - 1);
+      this.onTryUsed?.(who, sl.tried);
+    }
   }
 
   /** Tell a player their Fire came after their turn had run out (once per turn). */

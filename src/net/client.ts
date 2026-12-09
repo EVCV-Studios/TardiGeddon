@@ -8,6 +8,9 @@ import { usageAllowed } from '../usage/consent';
 /** Whether the server may count this player in its anonymous statistics (docs/USAGE.md): always said, either way. */
 const stats = (): { stats: boolean } => ({ stats: usageAllowed() });
 
+/** The online try to send, if any. */
+const tried = (id: string | undefined): { try?: string } => (id ? { try: id } : {});
+
 /** Where the game server lives, or null if online play isn't set up for this build. */
 export function serverUrl(): string | null {
   const env = import.meta.env.VITE_SERVER_URL as string | undefined;
@@ -85,13 +88,14 @@ export class NetClient {
     if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(msg));
   }
 
-  create(team: LobbyTeam): void {
-    this.send({ t: 'create', v: PROTOCOL_VERSION, team, ...stats() });
+  /** `tryId`: one shop look to wear in this match as an online try (docs/SHOP_REWORK.md §3); the server checks it and counts it when the match starts. */
+  create(team: LobbyTeam, tryId?: string): void {
+    this.send({ t: 'create', v: PROTOCOL_VERSION, team, ...stats(), ...tried(tryId) });
   }
 
-  quick(team: LobbyTeam): void {
+  quick(team: LobbyTeam, tryId?: string): void {
     // Never matched with players we've blocked.
-    this.send({ t: 'quick', v: PROTOCOL_VERSION, team, blocks: blockedPlayers().map((b) => b.pid), ...stats() });
+    this.send({ t: 'quick', v: PROTOCOL_VERSION, team, blocks: blockedPlayers().map((b) => b.pid), ...stats(), ...tried(tryId) });
   }
 
   /** Spectate a room by its code. */
@@ -99,8 +103,8 @@ export class NetClient {
     this.send({ t: 'watch', v: PROTOCOL_VERSION, code });
   }
 
-  join(code: string, team: LobbyTeam, token?: string): void {
-    this.send({ t: 'join', v: PROTOCOL_VERSION, code, team, token, ...stats() });
+  join(code: string, team: LobbyTeam, token?: string, tryId?: string): void {
+    this.send({ t: 'join', v: PROTOCOL_VERSION, code, team, token, ...stats(), ...tried(tryId) });
   }
 
   /** Report the player in this slot. */

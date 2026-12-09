@@ -185,7 +185,7 @@ so refunds and the Japan rules stay right.
 | Release | What | Version |
 |---|---|---|
 | A | Phone layout (§2) + Free stuff page showing what exists (§4 first half) + Follow us (§4a). **Built** (`ui/shop.ts` renderPhoneShop, `ui/freeStuff.ts`, `ui/follow.ts`, `src/social.ts`; test `e2e/shop-phone.spec.ts`) | 1.7.0 |
-| B | Try on, fitting room, moving previews, wish list (§3) + Their style and Spotted online (§3b) | 1.8.0 |
+| B | Try on, fitting room, moving previews, wish list (§3) + Their style and Spotted online (§3b). **Built** (`ui/shop.ts` fitting room, `shop/fitting.ts`, `shop/tryOn.ts`, `account/tryOn.ts`, `ui/theirStyle.ts`, `server/tryOn.ts`; an online try is only used when 2+ humans play, so a CPU match costs none; Their style only in the online room, as friends lists carry no looks) | 1.8.0 |
 | C | Earn a look by sharing (§4) + challenge coin prizes (§4b) | 1.9.0 |
 
 C needs owner-approved wording first: Terms (5.13-style for sharing, a

@@ -9,7 +9,7 @@ import { applyAccess } from './ui/access';
 import { initDeviceDisplay } from './ui/device';
 import { lang, loadLang, t } from './i18n/i18n';
 import { setUsagePlace, startUsage, usage, usageLoad } from './usage/usage';
-import { confirmEmail, recheckEmailConfirmed, finishStorePurchases, listenForAppSignIn, refreshAccount, saveInvite, confirmNews, unsubscribeNews } from './account/session';
+import { confirmEmail, recheckEmailConfirmed, finishStorePurchases, listenForAppSignIn, refreshAccount, saveInvite, confirmNews, unsubscribeNews, stopTrying, tryLooks } from './account/session';
 import { showHub, type Hub } from './ui/hub';
 import type { Match, MatchMode } from './match';
 import { choosePractice, tutorialSeen } from './ui/learn';
@@ -73,16 +73,49 @@ async function boot(): Promise<void> {
   let current: Match | null = null;
   let hub = null as Hub | null; // set by menu()
   let onlineScreen = null as ReturnType<OnlineModule['showOnline']> | null; // set by online()
+  /**
+   * An online room waiting while the player looks at one of its looks in the Shop ("Their style"):
+   * its connection stays open (a start still starts the match), and Back returns to it.
+   */
+  let parked = null as { client: NetClient; screen: ReturnType<OnlineModule['showOnline']> } | null;
+  const closeParked = () => {
+    parked?.screen.close();
+    parked = null;
+  };
   /** Bumped by every new screen, so a match that finishes loading late doesn't start over it. */
   let screen = 0;
 
+  /** The hub's ways into a match; "Try in practice" is the Shop's (looks worn for that one practice match, never saved). */
+  const hubOptions = { tryPractice: (looks: string[]) => {
+    tryLooks(looks);
+    practice(false);
+  } };
   const menu = () => {
     screen++;
     current?.destroy();
     current = null;
     onlineScreen = null;
+    closeParked();
+    stopTrying(); // looks tried in a practice match end with it
     setUsagePlace('menu');
-    hub = showHub(ui, (setup) => start(setup), () => online(), () => school(), () => choosePractice(ui, practice), () => chooseChallenge(ui, challenge), () => openReplays(ui, watch), () => void mapEditor());
+    hub = showHub(ui, (setup) => start(setup), () => online(), () => school(), () => choosePractice(ui, practice), () => chooseChallenge(ui, challenge), () => openReplays(ui, watch), () => void mapEditor(), undefined, hubOptions);
+  };
+  /** "Their style" in an online room: one of the looks opens on the Shop's page for it, the room waiting for you. */
+  const lookFromRoom = (client: NetClient, id: string) => {
+    if (!onlineScreen) return;
+    screen++;
+    parked = { client, screen: onlineScreen };
+    onlineScreen = null;
+    setUsagePlace('menu');
+    const room = client.room ?? undefined;
+    hub = showHub(ui, (setup) => start(setup), () => online(), () => school(), () => choosePractice(ui, practice), () => chooseChallenge(ui, challenge), () => openReplays(ui, watch), () => void mapEditor(), 'shop', {
+      ...hubOptions,
+      look: {
+        id,
+        back: () => void online({ client, room: client.room ?? room }),
+        leave: closeParked,
+      },
+    });
   };
   /** Start a match, loading the game (renderer and all) the first time. */
   const play = async (mode: MatchMode, onMenu: () => void, onAgain: () => void): Promise<Match | null> => {
@@ -91,6 +124,9 @@ async function boot(): Promise<void> {
     current?.destroy();
     current = null;
     hub = onlineScreen = null;
+    if (mode.kind === 'online') parked = null; // (the room's own screen already let go: the match took the connection)
+    else closeParked();
+    if (mode.kind !== 'practice') stopTrying();
     ui.innerHTML = `<p class="loading-game" role="status">${t('Loading…')}</p>`;
     unlockAudio();
     const { Match, gameApp } = await loadGame();
@@ -122,11 +158,17 @@ async function boot(): Promise<void> {
     current?.destroy();
     current = null;
     hub = null;
+    stopTrying();
+    // Back from the Shop to the room it left waiting: that screen lets go of the room, the new one takes it over.
+    if (parked && opts.client === parked.client) {
+      parked.screen.detach();
+      parked = null;
+    } else closeParked();
     setUsagePlace('menu');
     usage('page', { page: 'online' });
     const { showOnline } = await import('./ui/online');
     if (mine !== screen) return;
-    onlineScreen = showOnline(ui, { onBack: menu, onStart: (c, ls) => void startOnline(c, ls) }, opts);
+    onlineScreen = showOnline(ui, { onBack: menu, onStart: (c, ls) => void startOnline(c, ls), onLook: lookFromRoom }, opts);
   };
   const startOnline = async (client: NetClient, ls: Lockstep) => {
     // Frames the server sends while the game is still loading: kept, then handed over.

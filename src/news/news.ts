@@ -46,6 +46,92 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-10-try-on',
+    date: '2026-12-10',
+    kind: 'update',
+    ships: '2026-12-07-try-on',
+    text: {
+      en: {
+        title: 'Try on, wish list and Their style',
+        body: [
+          'See a look on your own tardi before you decide.',
+          '- Try on: tap Try on in the Shop. Try a hat, then a skin, then a face, and your tardi wears them all, with the total price.',
+          '- Moving looks move: dances, confetti, pops, trails, ropes and parachutes play on the look’s page.',
+          '- Try in practice: play a practice match wearing what you tried, as often as you like.',
+          '- Wear it online: signed in, you get 3 online tries, ever. Wear a look you don’t own for one online match, and everyone sees it.',
+          '- Wish list: pin up to 3 looks with ♡. A Slime look shows on your Today card with how much Slime is left to go.',
+          '- Their style: in an online room, tap a player’s team to see their looks, and try any of them on.',
+          '- Spotted online: looks you saw in your last online matches wait for you on the Shop’s first page.',
+        ],
+      },
+      es: {
+        title: 'Pruébatelo, lista de deseos y Su estilo',
+        body: [
+          'Mira un aspecto en tu propio tardi antes de decidir.',
+          '- Pruébatelo: toca Probar en la tienda. Prueba un sombrero, luego una piel y luego una cara, y tu tardi los lleva todos, con el precio total.',
+          '- Los aspectos con movimiento se mueven: bailes, confeti, explosiones, estelas, cuerdas y paracaídas se ven en acción en su página.',
+          '- Prueba en práctica: juega una partida de práctica con lo que te probaste, todas las veces que quieras.',
+          '- Llévalo en línea: con tu cuenta tienes 3 pruebas en línea, para siempre. Lleva un aspecto que no tienes durante una partida en línea, y todos lo ven.',
+          '- Lista de deseos: fija hasta 3 aspectos con ♡. Un aspecto de Baba aparece en tu tarjeta de Hoy con la Baba que te falta.',
+          '- Su estilo: en una sala en línea, toca el equipo de un jugador para ver sus aspectos y probarte cualquiera.',
+          '- Visto en línea: los aspectos que viste en tus últimas partidas en línea te esperan en la primera página de la tienda.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Experimentar, lista de desejos e Estilo deles',
+        body: [
+          'Veja um visual no seu próprio tardi antes de decidir.',
+          '- Experimentar: toque em Experimentar na loja. Experimente um chapéu, depois uma pele e depois um rosto, e seu tardi usa todos, com o preço total.',
+          '- Visuais que se mexem se mexem: danças, confete, estouros, rastros, cordas e paraquedas aparecem em ação na página deles.',
+          '- Experimente no treino: jogue uma partida de treino usando o que experimentou, quantas vezes quiser.',
+          '- Use online: com sua conta você tem 3 testes online, para sempre. Use um visual que você não tem em uma partida online, e todos veem.',
+          '- Lista de desejos: fixe até 3 visuais com ♡. Um visual de Gosma aparece no seu cartão de Hoje com quanta Gosma falta.',
+          '- Estilo deles: numa sala online, toque no time de um jogador para ver os visuais dele e experimentar qualquer um.',
+          '- Visto online: visuais que você viu nas suas últimas partidas online esperam por você na primeira página da loja.',
+        ],
+      },
+      de: {
+        title: 'Anprobieren, Wunschliste und Ihr Style',
+        body: [
+          'Sieh dir einen Look an deinem eigenen Tardi an, bevor du dich entscheidest.',
+          '- Anprobieren: Tippe im Shop auf Anprobieren. Probier einen Hut, dann eine Haut, dann ein Gesicht, und dein Tardi trägt alles, mit dem Gesamtpreis.',
+          '- Bewegte Looks bewegen sich: Tänze, Konfetti, Plopps, Spuren, Seile und Fallschirme laufen auf der Seite des Looks.',
+          '- Im Training ausprobieren: Spiel ein Trainingsmatch mit dem, was du anprobiert hast, so oft du willst.',
+          '- Online tragen: Angemeldet hast du 3 Online-Versuche, für immer. Trag einen Look, der dir nicht gehört, ein Online-Match lang, und alle sehen ihn.',
+          '- Wunschliste: Merk dir bis zu 3 Looks mit ♡. Ein Schleim-Look erscheint auf deiner Heute-Karte, mit dem Schleim, der noch fehlt.',
+          '- Ihr Style: Tippe in einem Online-Raum auf das Team eines Spielers, um seine Looks zu sehen und jeden davon anzuprobieren.',
+          '- Online gesehen: Looks aus deinen letzten Online-Matches warten auf der ersten Seite des Shops auf dich.',
+        ],
+      },
+      fr: {
+        title: 'Essayer, liste d’envies et Son style',
+        body: [
+          'Vois un look sur ton propre tardi avant de te décider.',
+          '- Essayer : touche Essayer dans la boutique. Essaie un chapeau, puis une peau, puis un visage, et ton tardi porte tout, avec le prix total.',
+          '- Les looks animés bougent : danses, confettis, explosions, traînées, cordes et parachutes s’animent sur la page du look.',
+          '- Essayer à l’entraînement : joue un match d’entraînement avec ce que tu as essayé, autant de fois que tu veux.',
+          '- Le porter en ligne : connecté, tu as 3 essais en ligne, pour toujours. Porte un look que tu n’as pas pendant un match en ligne, et tout le monde le voit.',
+          '- Liste d’envies : épingle jusqu’à 3 looks avec ♡. Un look en Slime s’affiche sur ta carte Aujourd’hui, avec le Slime qu’il te reste à gagner.',
+          '- Son style : dans un salon en ligne, touche l’équipe d’un joueur pour voir ses looks et essayer celui que tu veux.',
+          '- Vu en ligne : les looks vus lors de tes derniers matchs en ligne t’attendent sur la première page de la boutique.',
+        ],
+      },
+      ja: {
+        title: '試着、ほしいものリスト、あの人のスタイル',
+        body: [
+          '決める前に、自分のクマムシで見た目を確かめられます。',
+          '- 試着：ショップで「試着」をタップ。帽子、スキン、顔と順に試すと、クマムシが全部身につけ、合計の値段も表示されます。',
+          '- 動く見た目は動きます：ダンス、紙吹雪、ポップ、軌跡、ロープ、パラシュートが、その見た目のページで動きます。',
+          '- 練習で試す：試着した見た目で練習試合を何度でもできます。',
+          '- オンラインで着る：サインインすると、オンラインで3回まで試せます（回数は増えません）。持っていない見た目を1試合だけ身につけられ、みんなに見えます。',
+          '- ほしいものリスト：♡で3つまでピン留め。スライムの見た目は「今日」カードに、あとどれだけスライムが必要か表示されます。',
+          '- あの人のスタイル：オンラインのルームでプレイヤーのチームをタップすると、その見た目を見て試着できます。',
+          '- オンラインで見かけた：最近のオンライン試合で見かけた見た目が、ショップの最初のページで待っています。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-09-shop-phones',
     date: '2026-12-09',
     kind: 'update',
