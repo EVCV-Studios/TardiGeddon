@@ -2144,5 +2144,7 @@
  "{place} in {challenge}: {coins} coins": "{challenge}で{place}：{coins}コイン",
  "✅ You can win coins.": "✅ コインを獲得できます。",
  "🥇 Gold days: {n} of {total}": "🥇 金の日：{n}／{total}",
- "🪙 {n} coins right now": "🪙 現在{n}コイン"
+ "🪙 {n} coins right now": "🪙 現在{n}コイン",
+ "↺ From earlier days: {left} of {n} left": "↺ 前の日から：{n}個中あと{left}個",
+ "ⓘ How Slime and stamps work": "ⓘ スライムとスタンプのしくみ"
 }

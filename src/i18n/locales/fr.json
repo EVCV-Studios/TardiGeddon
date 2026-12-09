@@ -2144,5 +2144,7 @@
  "{place} in {challenge}: {coins} coins": "{place} dans {challenge} : {coins} pièces",
  "✅ You can win coins.": "✅ Tu peux gagner des pièces.",
  "🥇 Gold days: {n} of {total}": "🥇 Jours d’or : {n} sur {total}",
- "🪙 {n} coins right now": "🪙 {n} pièces pour l’instant"
+ "🪙 {n} coins right now": "🪙 {n} pièces pour l’instant",
+ "↺ From earlier days: {left} of {n} left": "↺ Des jours précédents : encore {left} sur {n}",
+ "ⓘ How Slime and stamps work": "ⓘ Comment marchent le Slime et les tampons"
 }

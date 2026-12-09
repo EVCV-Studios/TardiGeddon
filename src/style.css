@@ -1452,8 +1452,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .lobby-play .menu-buttons { gap: 12px; }
   .lobby-play .big-btn { font-size: 28px; padding: 12px 20px; }
   .lobby-play .online-btn { font-size: 22px; padding: 10px 20px; }
-  .lobby-learn { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
-  .lobby-learn .learn-btn { grid-column: 1 / -1; }
+  /* Tardi School across the top, then the others as wide as their names, wrapping (two rows, not four), so the lobby fits the screen. */
+  .lobby-learn { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .lobby-learn .learn-btn { flex: 1 1 100%; }
+  .lobby-learn .hud-btn:not(.learn-btn) { flex: 1 1 auto; padding-inline: 8px; font-size: 13px; }
   .lobby-learn .hud-btn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .lobby .custom-panel { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px 10px; padding-top: 10px; }
   .lobby .custom-panel select { padding: 4px 8px; }
@@ -3095,3 +3097,11 @@ button.their-look:active { transform: translateY(2px); box-shadow: 0 1px 0 var(-
 :where(:root[data-phone-menu]) .shop-item-page .shop-online-try .shop-note { font-size: 11px; line-height: 1.2; }
 :where(:root[data-phone-menu]) .shop-item-page .shop-stage:has(> .fitting) .shop-stage-action .big-btn { font-size: 15px; padding: 6px 12px; min-height: 40px; }
 :where(:root[data-phone-menu]) .shop-item-page .shop-stage:has(> .fitting) .shop-stage-info { gap: 2px; }
+
+/* Today: goals left from earlier days, and how it works, each one line that opens. */
+.today-carried-row { display: block !important; }
+.today-carried > summary, .today-how > summary { cursor: pointer; font-size: 13px; font-weight: 800; opacity: .85; list-style: none; }
+.today-carried > summary::-webkit-details-marker, .today-how > summary::-webkit-details-marker { display: none; }
+.today-carried > .today-list { margin: 4px 0 0; }
+.today-how { margin: 2px 0 4px; }
+.today-how > .today-foot { margin: 2px 0 0; }
