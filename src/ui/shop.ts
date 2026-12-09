@@ -26,21 +26,98 @@ import { lang, t } from '../i18n/i18n';
 import { tk } from '../i18n/tk';
 import { usage } from '../usage/usage';
 import { showRewardPop } from './rewardPop';
+import { phoneMenu } from './textSize';
+import { freeStuff } from './freeStuff';
 
-type Category = 'all' | 'hat' | 'skin' | 'face' | 'aim' | 'fx' | 'dance' | 'grave' | 'oops' | 'party' | 'pop' | 'chute' | 'rope' | 'trail' | 'tag' | 'splash' | 'emote' | 'hud' | 'arena' | 'music' | 'sound' | 'bundle' | 'weapon' | 'gift' | 'coins';
+type Category = 'all' | 'hat' | 'skin' | 'face' | 'aim' | 'fx' | 'dance' | 'grave' | 'oops' | 'party' | 'pop' | 'chute' | 'rope' | 'trail' | 'tag' | 'splash' | 'emote' | 'hud' | 'arena' | 'music' | 'sound' | 'bundle' | 'weapon' | 'gift' | 'free' | 'coins';
+type Kind = ShopItem['kind'];
+
+/**
+ * On phones the Shop is a tap-through: a home page of big group tiles, a
+ * list for one group (or bundles, gifts, coins, Free stuff), and a full-screen
+ * page for one item. On bigger screens it stays one page (stage + catalogue).
+ */
+type PhoneView = 'home' | 'list' | 'item';
+type GroupId = 'tardi' | 'shots' | 'show' | 'world' | 'weapons';
+/** The phone list's price filter. */
+type Money = 'any' | 'afford' | 'coins' | 'slime';
+
+const GROUPS: { id: GroupId; label: string; kinds: Kind[] }[] = [
+  { id: 'tardi', label: tk('🐻 Your tardi'), kinds: ['hat', 'skin', 'face'] },
+  { id: 'shots', label: tk('🎯 Your shots'), kinds: ['aim', 'fx', 'trail', 'rope', 'chute'] },
+  { id: 'show', label: tk('🎉 Show off'), kinds: ['emote', 'dance', 'party', 'splash', 'tag', 'oops', 'pop', 'grave'] },
+  { id: 'world', label: tk('🏞️ Your world'), kinds: ['arena', 'music', 'sound', 'hud'] },
+  { id: 'weapons', label: tk('💥 Weapons'), kinds: ['weapon'] },
+];
 
 export interface ShopState {
   category: Category;
+  /** Phones: which page of the Shop (see PhoneView)... */
+  view: PhoneView;
+  /** ...the group the list shows (null: bundles, gifts, coins or Free stuff, from `category`)... */
+  group: GroupId | null;
+  /** ...where the item page was opened from, for Back... */
+  from: 'home' | 'list';
+  /** ...and the list's filters. */
+  notOwned: boolean;
+  money: Money;
   /** Item shown on the preview stage... */
   preview: ShopItem | null;
   /** ...or a bundle. */
   bundle: Bundle | null;
-  /** Where the catalogue was scrolled to, on which tab. */
-  scroll: { key: Category; top: number };
+  /** Where the catalogue was scrolled to, on which tab (or phone page). */
+  scroll: { key: string; top: number };
   gifts: GiftsState;
 }
 
-export const newShopState = (): ShopState => ({ category: 'all', preview: null, bundle: null, scroll: { key: 'all', top: 0 }, gifts: newGiftsState() });
+export const newShopState = (): ShopState => ({
+  category: 'all',
+  view: 'home',
+  group: null,
+  from: 'home',
+  notOwned: true,
+  money: 'any',
+  preview: null,
+  bundle: null,
+  scroll: { key: 'all', top: 0 },
+  gifts: newGiftsState(),
+});
+
+/** Open a tab of the Shop: on phones, its list page. */
+export function showCategory(state: ShopState, c: Category): void {
+  state.category = c;
+  state.group = GROUPS.find((g) => g.kinds.includes(c as Kind))?.id ?? null;
+  state.view = 'list';
+  state.preview = null;
+  state.bundle = null;
+}
+
+/** The coin packs (from any "Get coins" button). */
+export const showCoins = (state: ShopState): void => showCategory(state, 'coins');
+
+/** Show an item: on the stage, and on phones on its own page. */
+function openItem(state: ShopState, item: ShopItem | null, bundle: Bundle | null = null): void {
+  if (state.view !== 'item') state.from = state.view === 'list' ? 'list' : 'home';
+  state.preview = item;
+  state.bundle = bundle;
+  state.view = 'item';
+}
+
+/** Phones' Back inside the Shop: item → list → home. False when already home (leave the Shop). */
+export function shopBack(state: ShopState): boolean {
+  if (!phoneMenu()) return false;
+  if (state.view === 'item') {
+    state.view = state.from;
+    state.preview = null;
+    state.bundle = null;
+    return true;
+  }
+  if (state.view === 'list') {
+    state.view = 'home';
+    return true;
+  }
+  return false;
+}
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -106,6 +183,7 @@ const CATEGORIES: [Category, string][] = [
   ['bundle', tk('🎁 Bundles')],
   ['weapon', tk('💥 Weapons')],
   ['gift', tk('🎀 Gifts')],
+  ['free', tk('🎁 Free stuff')],
   ['coins', tk('🪙 Get coins')],
 ];
 
@@ -117,6 +195,7 @@ const affordable = (item: ShopItem, me: MeResponse) =>
   item.coins !== undefined ? me.wallet.coins >= item.coins : me.wallet.slime >= (item.slime ?? 0);
 
 export function renderShop(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
+  if (phoneMenu()) return renderPhoneShop(me, ctx, state);
   const page = el('div', 'page page-shop');
   const side = el('aside', 'card shop-side');
   const main = el('section', 'card shop-main');
@@ -170,6 +249,7 @@ export function renderShop(me: MeResponse, ctx: HubContext, state: ShopState): H
   if (supporters) body.append(supporters);
   if (state.category === 'coins') body.append(coinPacks(me, ctx, state));
   else if (state.category === 'gift') body.append(giftsTab(me, ctx, state.gifts, giftName));
+  else if (state.category === 'free') body.append(freeStuff(me, ctx));
   else if (state.category === 'bundle') {
     body.append(bundleGrid(me, ctx, state), el('p', 'account-note', t('A bundle costs less than its looks one by one. Already own some of it? You only pay for the rest, at the same discount.')));
   } else {
@@ -291,7 +371,7 @@ function stage(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
     if (base) {
       const go = el('button', 'hud-btn', t('Show me'));
       go.onclick = () => {
-        state.preview = base;
+        openItem(state, base);
         ctx.rerender();
       };
       action.append(go);
@@ -305,7 +385,7 @@ function stage(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
         const get = el('button', 'big-btn', t('Get coins'));
         get.onclick = () => {
           usage('coinstap', { from: 'item' });
-          state.category = 'coins';
+          showCoins(state);
           ctx.rerender();
         };
         action.append(get);
@@ -352,8 +432,7 @@ function card(item: ShopItem, me: MeResponse, ctx: HubContext, state: ShopState)
   const c = el('button', 'shop-card' + (has ? ' owned' : '') + (state.preview === item ? ' previewing' : ''));
   c.setAttribute('aria-label', has ? t('{name}, owned', { name: t(item.name) }) : `${t(item.name)}, ${priceLabel(item)}`);
   c.onclick = () => {
-    state.preview = item;
-    state.bundle = null;
+    openItem(state, item);
     ctx.rerender();
     // On narrow screens the stage is above the grid: bring it into view.
     document.querySelector('.shop-stage')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -404,8 +483,7 @@ function bundleGrid(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElem
       price === 0 ? t('{name} bundle, owned', { name: t(b.name) }) : t('{name} bundle, {n} coins', { name: t(b.name), n: formatNumber(price) }),
     );
     c.onclick = () => {
-      state.bundle = b;
-      state.preview = null;
+      openItem(state, null, b);
       ctx.rerender();
       document.querySelector('.shop-stage')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     };
@@ -484,7 +562,7 @@ function bundleStage(b: Bundle, me: MeResponse, ctx: HubContext, state: ShopStat
       const get = el('button', 'big-btn', t('Get coins'));
       get.onclick = () => {
         usage('coinstap', { from: 'bundle' });
-        state.category = 'coins';
+        showCoins(state);
         ctx.rerender();
       };
       action.append(get);
@@ -621,9 +699,8 @@ function featureBanner(me: MeResponse, ctx: HubContext, state: ShopState): HTMLE
   text.append(el('span', 'banner-kicker', t('✨ Featured looks')), el('b', 'banner-title', t(items[0].name)), el('span', 'banner-sub', t(items[0].blurb)));
   const go = el('button', 'big-btn banner-go', t('Try it on'));
   go.onclick = () => {
-    state.preview = items[0];
-    state.bundle = null;
     if (state.category === 'coins') state.category = 'all';
+    openItem(state, items[0]);
     ctx.rerender();
   };
   text.append(go);
@@ -635,8 +712,7 @@ function featureBanner(me: MeResponse, ctx: HubContext, state: ShopState): HTMLE
     art.innerHTML = itemArt(item);
     b.append(el('span', `rarity rarity-${item.rarity}`, rarityLabel(item)), art, el('span', 'banner-mini-name', t(item.name)), el('span', 'shop-price', priceLabel(item)));
     b.onclick = () => {
-      state.preview = item;
-      state.bundle = null;
+      openItem(state, item);
       ctx.rerender();
     };
     minis.append(b);
@@ -960,4 +1036,227 @@ function coinPacks(me: MeResponse, ctx: HubContext, state: ShopState): HTMLEleme
   for (const line of trustLines) trust.append(el('li', '', line));
   box.append(trust, el('p', 'account-note', t('Coins have no cash value. Under 18? Please ask a parent or carer before buying.')));
   return box;
+}
+
+// ---- Phones: home, list and item pages (docs/SHOP_REWORK.md §2) ----
+
+const kindLabel = (k: Category): string => t(CATEGORIES.find(([c]) => c === k)?.[1] ?? k);
+/** A label without its leading emoji (the tiles show a picture instead). */
+const plain = (label: string): string => label.replace(/^\S+\s+/u, '');
+
+/** The items the phone list shows: the group (or one kind of it), then the filters. */
+function listItems(me: MeResponse, state: ShopState): ShopItem[] {
+  const group = GROUPS.find((g) => g.id === state.group);
+  if (!group) return [];
+  return SHOP_ITEMS.filter((i) => {
+    if (!group.kinds.includes(i.kind)) return false;
+    if (state.category !== 'all' && i.kind !== state.category) return false;
+    if (state.notOwned && me.owned.includes(i.id)) return false;
+    if (state.money === 'coins' && i.coins === undefined) return false;
+    if (state.money === 'slime' && i.coins !== undefined) return false;
+    if (state.money === 'afford' && (!me.user || !affordable(i, me))) return false;
+    return true;
+  });
+}
+
+/** One scrolling area that remembers where it was for this page. */
+function scrolled(body: HTMLElement, key: string, state: ShopState): HTMLElement {
+  if (state.scroll.key !== key) state.scroll = { key, top: 0 };
+  body.onscroll = () => (state.scroll = { key, top: body.scrollTop });
+  queueMicrotask(() => {
+    if (state.scroll.key === key) body.scrollTop = state.scroll.top;
+  });
+  return body;
+}
+
+function renderPhoneShop(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
+  const page = el('div', 'page page-shop page-shop-phone');
+  if (state.view === 'item' && (state.preview || state.bundle)) page.append(itemPage(me, ctx, state));
+  else if (state.view === 'list') page.append(listPage(me, ctx, state));
+  else {
+    state.view = 'home';
+    page.append(homePage(me, ctx, state));
+  }
+  return page;
+}
+
+function homePage(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
+  const body = el('div', 'shop-body shop-home');
+
+  const strip = el('div', 'shop-strip');
+  if (me.shop) {
+    const coins = el('button', 'big-btn shop-strip-btn', t('🪙 Get coins'));
+    coins.onclick = () => {
+      usage('coinstap', { from: 'tab' });
+      showCoins(state);
+      ctx.rerender();
+    };
+    strip.append(coins);
+  }
+  const free = el('button', 'big-btn shop-strip-btn shop-strip-free', t('🎁 Free stuff'));
+  free.onclick = () => {
+    showCategory(state, 'free');
+    ctx.rerender();
+  };
+  strip.append(free);
+  if (!me.user) {
+    const sign = el('button', 'hud-btn shop-strip-btn', t('Sign in to start collecting'));
+    sign.onclick = () => ctx.go('account');
+    strip.append(sign);
+  }
+  body.append(strip);
+
+  const tiles = el('div', 'shop-tiles');
+  for (const g of GROUPS) {
+    const items = SHOP_ITEMS.filter((i) => g.kinds.includes(i.kind));
+    const have = items.filter((i) => me.owned.includes(i.id)).length;
+    const tile = el('button', 'shop-tile');
+    tile.setAttribute('aria-label', `${t(g.label)}: ${t('{have} of {n} owned', { have, n: items.length })}`);
+    const art = el('span', 'shop-tile-art');
+    art.innerHTML = g.id === 'tardi' ? itemArt(null) : itemArt(items.find((i) => i.rarity !== 'common') ?? items[0] ?? null);
+    tile.append(art, el('b', 'shop-tile-name', plain(t(g.label))), el('span', 'shop-tile-count', t('{have} of {n} owned', { have, n: items.length })));
+    tile.onclick = () => {
+      state.group = g.id;
+      state.category = 'all';
+      state.view = 'list';
+      ctx.rerender();
+    };
+    tiles.append(tile);
+  }
+  const extra: [Category, string, string][] = [['bundle', t('🎁 Bundles'), '<span class="shop-tile-emoji">🎁</span>']];
+  if (me.user) extra.push(['gift', t('🎀 Gifts'), '<span class="shop-tile-emoji">🎀</span>']);
+  for (const [c, label, artHtml] of extra) {
+    const tile = el('button', 'shop-tile');
+    const art = el('span', 'shop-tile-art');
+    art.innerHTML = artHtml;
+    tile.append(art, el('b', 'shop-tile-name', plain(label)));
+    if (c === 'bundle') tile.append(el('span', 'shop-tile-count', t('{n} sets', { n: BUNDLES.length })));
+    tile.onclick = () => {
+      showCategory(state, c);
+      ctx.rerender();
+    };
+    tiles.append(tile);
+  }
+  body.append(tiles);
+
+  body.append(el('h3', 'shop-section', t('✨ Featured looks')));
+  const shelf = el('div', 'shop-shelf');
+  for (const item of featured(me.owned)) shelf.append(card(item, me, ctx, state));
+  body.append(shelf);
+
+  const supporters = me.supporterSale && me.shop ? supporterSection(me, ctx) : null;
+  if (supporters) body.append(supporters);
+  return scrolled(body, 'home', state);
+}
+
+function listPage(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
+  const wrap = el('div', 'shop-list');
+  const group = GROUPS.find((g) => g.id === state.group);
+  const head = el('div', 'shop-list-head');
+  // (The coin packs have their own heading.)
+  if (state.category !== 'coins' || group) head.append(el('h2', 'shop-list-title', group ? t(group.label) : kindLabel(state.category)));
+  if (head.childElementCount) wrap.append(head);
+  const body = el('div', 'shop-body');
+
+  if (!group) {
+    if (state.category === 'coins') {
+      const supporters = me.supporterSale && me.shop ? supporterSection(me, ctx) : null;
+      if (supporters) body.append(supporters);
+      body.append(coinPacks(me, ctx, state));
+      if (me.shop && me.user && me.receipts !== false) {
+        const manage = el('button', 'hud-btn shop-manage', t('🧾 Purchases & receipts'));
+        manage.disabled = ctx.busy;
+        manage.onclick = () => ctx.run(managePurchases);
+        body.append(manage);
+      }
+    } else if (state.category === 'gift') body.append(giftsTab(me, ctx, state.gifts, giftName));
+    else if (state.category === 'free') body.append(freeStuff(me, ctx));
+    else {
+      body.append(
+        bundleGrid(me, ctx, state),
+        el('p', 'account-note', t('A bundle costs less than its looks one by one. Already own some of it? You only pay for the rest, at the same discount.')),
+      );
+    }
+    wrap.append(scrolled(body, `list:${state.category}`, state));
+    return wrap;
+  }
+
+  // The group's kinds (when there's more than one), then the filters.
+  if (group.kinds.length > 1) {
+    const pills = el('div', 'seg shop-pills');
+    for (const c of ['all', ...group.kinds] as Category[]) {
+      const b = el('button', 'seg-btn' + (state.category === c ? ' on' : ''), c === 'all' ? t('All') : kindLabel(c));
+      b.setAttribute('aria-pressed', String(state.category === c));
+      b.onclick = () => {
+        state.category = c;
+        ctx.rerender();
+      };
+      pills.append(b);
+    }
+    head.append(pills);
+  }
+  const filters = el('div', 'shop-filters');
+  const chip = (label: string, on: boolean, onTap: () => void) => {
+    const b = el('button', 'shop-chip' + (on ? ' on' : ''), label);
+    b.setAttribute('aria-pressed', String(on));
+    b.onclick = () => {
+      onTap();
+      ctx.rerender();
+    };
+    filters.append(b);
+  };
+  chip(t('Not owned'), state.notOwned, () => (state.notOwned = !state.notOwned));
+  if (me.user) chip(t('Can afford'), state.money === 'afford', () => (state.money = state.money === 'afford' ? 'any' : 'afford'));
+  if (group.id !== 'weapons') {
+    chip(t('🪙 Coins'), state.money === 'coins', () => (state.money = state.money === 'coins' ? 'any' : 'coins'));
+    chip(t('🟢 Slime'), state.money === 'slime', () => (state.money = state.money === 'slime' ? 'any' : 'slime'));
+  }
+  head.append(filters);
+
+  const items = listItems(me, state);
+  if (items.length) {
+    const grid = el('div', 'shop-grid');
+    for (const item of items) grid.append(card(item, me, ctx, state));
+    body.append(grid);
+  } else {
+    const empty = el('div', 'shop-empty');
+    const all = el('button', 'hud-btn', t('Show everything'));
+    all.onclick = () => {
+      state.notOwned = false;
+      state.money = 'any';
+      state.category = 'all';
+      ctx.rerender();
+    };
+    empty.append(el('p', '', state.notOwned && state.money === 'any' ? t('You own everything here. Nice!') : t('Nothing here with these filters.')), all);
+    body.append(empty);
+  }
+  if (group.id === 'weapons') {
+    body.append(el('p', 'account-note', t('Earn Slime in every online game and in one-on-one games against the CPU (up to 200 Slime a day from CPU games). Unlocked weapons appear in the matches you start.')));
+  }
+  wrap.append(scrolled(body, `list:${group.id}:${state.category}`, state));
+  return wrap;
+}
+
+/** One look (or bundle) on its own page, with the list's previous and next beside it. */
+function itemPage(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
+  const wrap = el('div', 'shop-item-page');
+  const list = state.from === 'list' && state.preview ? listItems(me, state) : [];
+  const at = state.preview ? list.indexOf(state.preview) : -1;
+  const step = (by: number, label: string, text: string) => {
+    const b = el('button', 'hud-btn shop-step', text);
+    b.setAttribute('aria-label', label);
+    const to = list[at + by];
+    b.disabled = !to;
+    b.onclick = () => {
+      if (!to) return;
+      state.preview = to;
+      ctx.rerender();
+    };
+    return b;
+  };
+  const show = at >= 0 && list.length > 1;
+  if (show) wrap.append(step(-1, t('Previous look'), '‹'));
+  wrap.append(stage(me, ctx, state));
+  if (show) wrap.append(step(1, t('Next look'), '›'));
+  return wrap;
 }

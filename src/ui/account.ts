@@ -178,7 +178,7 @@ export function renderAccountPage(me: MeResponse, ctx: HubContext, form: SignInS
  * code instead, which is worth more to the player (CREATOR_INVITE_COINS and
  * the Superfan pack).
  */
-function inviteCard(me: MeResponse, inv: NonNullable<MeResponse['invite']>, ctx: HubContext): HTMLElement {
+export function inviteCard(me: MeResponse, inv: NonNullable<MeResponse['invite']>, ctx: HubContext): HTMLElement {
   const card = el('section', 'card account-invite');
   card.append(el('h2', 'card-title', t('🎁 Invite friends')));
   const creator = me.creator;

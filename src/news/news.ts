@@ -46,6 +46,79 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-09-shop-phones',
+    date: '2026-12-09',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'An easier Shop on phones, and Free stuff',
+        body: [
+          'The Shop on phones is now a few big taps instead of one long list.',
+          '- Five groups to start from: Your tardi, Your shots, Show off, Your world and Weapons.',
+          '- Filters: hide what you already own, or show only what you can afford, coin looks or Slime looks.',
+          '- Tap a look to see it big on its own page, and step through the rest with the arrows.',
+          '- New Free stuff page (on every screen): every way to get coins and looks without paying, and how close you are.',
+          '- Follow TardiGeddon: links to our YouTube, Discord, TikTok and more, in Free stuff, Settings and News.',
+        ],
+      },
+      es: {
+        title: 'Una tienda más fácil en el móvil, y la sección Gratis',
+        body: [
+          'En el móvil, la tienda ahora son unos pocos toques grandes en vez de una lista larga.',
+          '- Cinco grupos para empezar: Tu tardi, Tus disparos, Para presumir, Tu mundo y Armas.',
+          '- Filtros: oculta lo que ya tienes, o muestra solo lo que puedes pagar, los aspectos de monedas o los de Baba.',
+          '- Toca un aspecto para verlo en grande en su propia página y pasa al siguiente con las flechas.',
+          '- Nueva página Gratis (en todas las pantallas): todas las formas de conseguir monedas y aspectos sin pagar, y cuánto te falta.',
+          '- Sigue a TardiGeddon: enlaces a nuestro YouTube, Discord, TikTok y más, en Gratis, Ajustes y Noticias.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Uma loja mais fácil no celular, e a seção Grátis',
+        body: [
+          'No celular, a loja agora são poucos toques grandes em vez de uma lista comprida.',
+          '- Cinco grupos para começar: Seu tardi, Seus tiros, Para exibir, Seu mundo e Armas.',
+          '- Filtros: esconda o que você já tem, ou mostre só o que dá para comprar, os visuais de moedas ou os de Gosma.',
+          '- Toque num visual para vê-lo grande na própria página e passe para os outros com as setas.',
+          '- Nova página Grátis (em todas as telas): todas as formas de ganhar moedas e visuais sem pagar, e quanto falta.',
+          '- Siga o TardiGeddon: links para nosso YouTube, Discord, TikTok e mais, em Grátis, Ajustes e Novidades.',
+        ],
+      },
+      de: {
+        title: 'Ein einfacherer Shop am Handy, und Gratis',
+        body: [
+          'Am Handy ist der Shop jetzt ein paar große Tipps statt einer langen Liste.',
+          '- Fünf Gruppen zum Start: Dein Tardi, Deine Schüsse, Angeben, Deine Welt und Waffen.',
+          '- Filter: Blende aus, was dir schon gehört, oder zeig nur, was du dir leisten kannst, Münz-Looks oder Schleim-Looks.',
+          '- Tippe auf einen Look, um ihn groß auf einer eigenen Seite zu sehen, und blättere mit den Pfeilen weiter.',
+          '- Neue Seite Gratis (auf jedem Bildschirm): alle Wege zu Münzen und Looks ohne Bezahlen, und wie nah du dran bist.',
+          '- Folge TardiGeddon: Links zu unserem YouTube, Discord, TikTok und mehr, unter Gratis, Einstellungen und Neuigkeiten.',
+        ],
+      },
+      fr: {
+        title: 'Une boutique plus simple sur téléphone, et Gratuit',
+        body: [
+          'Sur téléphone, la boutique, c’est maintenant quelques grands boutons au lieu d’une longue liste.',
+          '- Cinq groupes pour commencer : Ton tardi, Tes tirs, Pour frimer, Ton monde et Armes.',
+          '- Des filtres : cache ce que tu as déjà, ou n’affiche que ce qui est dans tes moyens, les looks en pièces ou en Slime.',
+          '- Touche un look pour le voir en grand sur sa propre page, et passe aux autres avec les flèches.',
+          '- Nouvelle page Gratuit (sur tous les écrans) : toutes les façons d’obtenir des pièces et des looks sans payer, et où tu en es.',
+          '- Suivre TardiGeddon : des liens vers notre YouTube, Discord, TikTok et plus, dans Gratuit, Paramètres et Actus.',
+        ],
+      },
+      ja: {
+        title: 'スマホで使いやすくなったショップと「無料」',
+        body: [
+          'スマホのショップが、長いリストではなく大きなボタンを数回タップするだけになりました。',
+          '- 5つのグループから選べます：クマムシ、ショット、見せびらかす、ワールド、武器。',
+          '- 絞り込み：持っているものを隠したり、買えるもの・コインの見た目・スライムの見た目だけを表示したりできます。',
+          '- 見た目をタップすると専用ページで大きく表示。矢印でほかの見た目も見られます。',
+          '- 新しい「無料」ページ（どの画面でも）：お金を払わずにコインや見た目を手に入れる方法と、あとどれくらいかがわかります。',
+          '- TardiGeddonをフォロー：YouTube、Discord、TikTokなどへのリンクを「無料」、設定、お知らせに追加しました。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-09-new-icon',
     date: '2026-12-09',
     kind: 'update',
