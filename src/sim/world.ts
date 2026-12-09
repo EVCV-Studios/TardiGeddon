@@ -43,12 +43,24 @@ export const AIM_STEP = 12;
 /** Aiming starts slow for fine control and speeds up while held. */
 const AIM_STEP_MIN = 2;
 const AIM_STEP_MAX = 16;
-/** Rope Race: how close (px) counts as touching the flag. */
-const RACE_GOAL_R = 22;
+/**
+ * Rope Race: the finish line stands this far (px) before the flag, at the left
+ * edge of the flat finish pad every course ends with (terrain/generate.ts
+ * RACE_PAD, 220 wide, ending 20 px past the flag). The whole end of the course
+ * is the finish: cross the line at any height (on the rope, in the air or
+ * walking) and the run is over, so a swing that sails across the last pit
+ * isn't made to drop to the ground and walk to the flag.
+ */
+export const RACE_FINISH_BEFORE = 200;
 /** Rope Race mines go off this soon after you come near (ticks): swing past quick, or get blown off course. */
 const RACE_MINE_FUSE = 12;
-/** Rope Race: no mines this close to the start or the flag. */
+/** Rope Race: no mines this close to the start or the flag (so at least 100 px before the finish line). */
 const RACE_HAZARD_CLEAR = 300;
+
+/** Rope Race: where the finish line is (x): a vertical line across the whole height of the cave. */
+export function raceFinishX(r: { goalX: number }): number {
+  return r.goalX - RACE_FINISH_BEFORE;
+}
 export const AIM_MAX = ANGLE_QUARTER;
 export const POWER_STEP = 20;
 /**
@@ -1695,14 +1707,16 @@ function placeAtStart(s: WorldState, t: Tardi): void {
   t.facing = 1; // the flag is to the right
 }
 
-/** Rope Race: has the active tardi reached the flag? */
+/**
+ * Rope Race: has the active tardi crossed the finish line? The line runs the
+ * whole height of the cave (raceFinishX), so crossing it anywhere counts: on
+ * the rope, in the air or on foot. (Dunked, it is back at the start by now.)
+ */
 function checkFinish(s: WorldState, events: SimEvent[]): void {
   const r = s.race!;
   const t = activeTardi(s);
   if (!t || s.turn.phase !== 'aim') return;
-  const dx = t.x - r.goalX;
-  const dy = t.y - r.goalY;
-  if (dx * dx + dy * dy > RACE_GOAL_R * RACE_GOAL_R) return;
+  if (t.x < raceFinishX(r) || t.y > s.waterY) return;
   const ticks = s.scheme.turnTime * TICK_RATE - s.turn.timer;
   const prev = r.best[t.team];
   const best = prev < 0 || ticks < prev;

@@ -2,7 +2,7 @@
 
 import { Application, Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 import type { SimEvent, Tardi, WorldState } from '../sim/types';
-import { AIM_MAX, aimVector, activeTardi, girderFits, predictPath, ropeTrace, TARDI_R } from '../sim/world';
+import { AIM_MAX, aimVector, activeTardi, girderFits, predictPath, raceFinishX, ropeTrace, TARDI_R } from '../sim/world';
 import { isSolid } from '../sim/terrain/terrain';
 import { WEAPONS } from '../sim/weapons';
 import { TerrainView } from './terrainView';
@@ -126,6 +126,9 @@ export class GameRenderer {
   private markers = new Container();
   /** Rope Race flag and start sign (redrawn each frame so the flag waves). */
   private course = new Graphics();
+  /** Rope Race finish line: a chequered band across the whole cave (drawn once per course). */
+  private finishLine = new Graphics();
+  private finishFor: { terrain: unknown; goalX: number } | null = null;
   private tardiViews = new Map<number, TardiView>();
   private objectViews = new Map<number, ObjectView>();
   private objectLayer = new Container();
@@ -189,6 +192,7 @@ export class GameRenderer {
       this.terrainView.root,
       this.ground.root,
       this.markers,
+      this.finishLine,
       this.course,
       this.trailLayer,
       this.objectLayer,
@@ -473,9 +477,46 @@ export class GameRenderer {
     return 'none';
   }
 
-  /** Rope Race: a waving flag at the finish and a sign at the start. */
+  /**
+   * Rope Race: the finish line (sim raceFinishX), a chequered band from the
+   * cave's roof down to the ground or the water. Cross it anywhere, high on
+   * the rope or on foot, and you've finished. The course never changes, so it
+   * is drawn once.
+   */
+  private drawFinishLine(s: WorldState): void {
+    const r = s.race!;
+    if (this.finishFor && this.finishFor.terrain === s.terrain && this.finishFor.goalX === r.goalX) return;
+    this.finishFor = { terrain: s.terrain, goalX: r.goalX };
+    const g = this.finishLine;
+    g.clear();
+    const SQ = 8;
+    const fx = Math.round(raceFinishX(r));
+    // Two columns of squares astride the line, each from the roof's underside to the first ground below (or the water).
+    const cols = [fx - SQ, fx].map((x) => {
+      const cx = x + SQ / 2;
+      let top = 0;
+      while (top < s.waterY && isSolid(s.terrain, cx, top)) top++;
+      let bottom = top;
+      while (bottom < s.waterY && !isSolid(s.terrain, cx, bottom)) bottom++;
+      return { x, top, bottom };
+    });
+    // A pale glow so the band reads against dark rock, then white, the dark squares, and the ink outline.
+    for (const c of cols) g.rect(c.x - 3, c.top, SQ + 6, c.bottom - c.top);
+    g.fill({ color: 0xffd84a, alpha: 0.28 });
+    for (const c of cols) g.rect(c.x, c.top, SQ, c.bottom - c.top);
+    g.fill(0xffffff);
+    cols.forEach((c, i) => {
+      for (let y = c.top, row = 0; y < c.bottom; y += SQ, row++) if ((row + i) % 2) g.rect(c.x, y, SQ, Math.min(SQ, c.bottom - y));
+    });
+    g.fill(PALETTE.outline);
+    for (const c of cols) g.rect(c.x, c.top, SQ, c.bottom - c.top);
+    g.stroke({ width: 1.5, color: PALETTE.outline });
+  }
+
+  /** Rope Race: the finish line, a waving flag at the end and a sign at the start. */
   private drawCourse(s: WorldState): void {
     const r = s.race!;
+    this.drawFinishLine(s);
     const g = this.course;
     const O = PALETTE.outline;
     g.clear();

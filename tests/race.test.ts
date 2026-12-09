@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AIM_MAX, TARDI_R, activeTardi, createWorld, ropeTrace, tick } from '../src/sim/world';
+import { AIM_MAX, RACE_FINISH_BEFORE, TARDI_R, activeTardi, createWorld, raceFinishX, ropeTrace, tick } from '../src/sim/world';
 import { BTN_DOWN, BTN_FIRE, BTN_RIGHT, BTN_UP, EMPTY_INPUT, PRESS_JUMP, TICK_RATE, type Command, type InputFrame, type SimEvent, type Tardi, type WorldState } from '../src/sim/types';
 import { presetScheme } from '../src/sim/schemes';
 import { isSolid } from '../src/sim/terrain/terrain';
@@ -85,6 +85,140 @@ describe('Rope Race', () => {
     expect(s.turn.phase).toBe('gameover');
     expect(s.turn.winner).toBe(1);
     expect(s.race!.best[1]).toBeLessThan(s.race!.best[0]);
+  });
+});
+
+/** The y of the first ground below the roof at x. */
+function groundAt(s: WorldState, x: number): number {
+  let y = 0;
+  while (y < s.terrain.h && isSolid(s.terrain, x, y)) y++;
+  while (y < s.terrain.h && !isSolid(s.terrain, x, y)) y++;
+  return y;
+}
+
+/** The y of the underside of the roof at x. */
+function roofAt(s: WorldState, x: number): number {
+  let y = 0;
+  while (y < s.terrain.h && isSolid(s.terrain, x, y)) y++;
+  return y;
+}
+
+describe('Rope Race finish line', () => {
+  it('runs across the whole cave at the start of the finish pad, well before the flag and past every mine', () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const s = race(seed * 7919);
+      const r = s.race!;
+      const line = raceFinishX(r);
+      expect(line).toBe(r.goalX - RACE_FINISH_BEFORE);
+      expect(line).toBeGreaterThan(r.startX + s.terrain.w / 2);
+      // The pad from the line to the flag is solid dry ground (the last stretch of the course), and so is the stretch under the flag.
+      for (let x = line + 4; x <= r.goalX; x += 8) expect(isSolid(s.terrain, x, r.goalY + 24 + 30), `seed ${seed * 7919} x ${x}`).toBe(true);
+      // A roof over it all, so the line has a top to hang from.
+      expect(roofAt(s, line)).toBeGreaterThan(0);
+      // No mine within 90 px of the line either.
+      for (const m of s.objects.filter((o) => o.kind === 'mine')) expect(line - m.x).toBeGreaterThan(90);
+    }
+  });
+
+  it('counts the moment a tardi crosses it high up on the rope, nowhere near the flag', () => {
+    const s = race();
+    runUntilPhase(s, 'aim');
+    run(s, 100);
+    const r = s.race!;
+    const line = raceFinishX(r);
+    const t = activeTardi(s)!;
+    // Hanging in the cave a little short of the line, 45 px under the roof...
+    t.x = line - 60;
+    t.y = roofAt(s, line - 60) + 45;
+    t.vx = 0;
+    t.vy = 0;
+    t.airborne = true;
+    t.fallStartY = t.y;
+    run(s, 1, { held: 0, pressed: 0, cmd: { t: 'weapon', id: 'rope' } });
+    run(s, 1, { held: 0, pressed: 0, cmd: { t: 'aim', facing: 1, aim: Math.round(AIM_MAX * 0.55) } });
+    run(s, 1, { held: BTN_FIRE, pressed: 0 });
+    expect(t.rope).not.toBeNull();
+    // ...it rope-swings across, and that is the finish.
+    const ev: SimEvent[] = [];
+    let y = t.y;
+    for (let i = 0; i < 200 && !ev.some((e) => e.t === 'finish'); i++) {
+      y = t.y;
+      tick(s, { held: BTN_RIGHT, pressed: 0 }, ev);
+    }
+    const fin = ev.find((e) => e.t === 'finish');
+    expect(fin).toMatchObject({ team: t.team, best: true });
+    expect(t.x).toBeGreaterThanOrEqual(line);
+    // Far above the flag (the old finish was within 22 px of it), and still in the air.
+    expect(r.goalY - y).toBeGreaterThan(80);
+    expect(Math.hypot(t.x - r.goalX, t.y - r.goalY)).toBeGreaterThan(100);
+    expect(s.race!.best[t.team]).toBe(fin && fin.t === 'finish' ? fin.ticks : -1);
+    expect(s.race!.best[t.team]).toBeGreaterThanOrEqual(100);
+    expect(s.turn.phase).toBe('settle');
+  });
+
+  it('counts a tardi that flies across it, or walks across it, at the right tick', () => {
+    // Flying across, high up, at 4 px a tick.
+    const a = race();
+    runUntilPhase(a, 'aim');
+    run(a, 100);
+    const line = raceFinishX(a.race!);
+    const ta = activeTardi(a)!;
+    ta.x = line - 6;
+    ta.y = roofAt(a, line) + 60;
+    ta.vx = 4;
+    ta.vy = 0;
+    ta.airborne = true;
+    const ev = run(a, 5);
+    const fin = ev.find((e) => e.t === 'finish');
+    expect(fin).toBeDefined();
+    expect(a.race!.best[ta.team]).toBeGreaterThanOrEqual(101);
+    expect(a.race!.best[ta.team]).toBeLessThanOrEqual(103);
+    // Walking across, on the pad, a long way from the flag.
+    const b = race();
+    runUntilPhase(b, 'aim');
+    const tb = activeTardi(b)!;
+    tb.x = line - 4;
+    tb.y = groundAt(b, line - 4) - TARDI_R - 1;
+    tb.airborne = true;
+    const evb = run(b, 40, { held: BTN_RIGHT, pressed: 0 });
+    expect(evb.some((e) => e.t === 'finish')).toBe(true);
+    expect(tb.x).toBeLessThan(b.race!.goalX - 100);
+  });
+
+  it('does not count a tardi that has not crossed it, or one that goes in the water at the line', () => {
+    const s = race();
+    runUntilPhase(s, 'aim');
+    run(s, 50);
+    const r = s.race!;
+    const line = raceFinishX(r);
+    const t = activeTardi(s)!;
+    // Just short of the line, right above the flag's height, even: not there yet.
+    t.x = line - 5;
+    t.y = r.goalY;
+    t.vx = 0;
+    t.vy = 0;
+    let ev = run(s, 1);
+    expect(ev.some((e) => e.t === 'finish')).toBe(false);
+    expect(s.turn.phase).toBe('aim');
+    // Over the line but in the water: dunked and back at the start, not finished.
+    t.x = line + 30;
+    t.y = s.waterY + 20;
+    ev = run(s, 1);
+    expect(ev.some((e) => e.t === 'finish')).toBe(false);
+    expect(ev.some((e) => e.t === 'drown')).toBe(true);
+    expect(t.x).toBe(r.startX);
+    expect(s.race!.best[t.team]).toBe(-1);
+  });
+
+  it('still counts reaching the flag itself, as before', () => {
+    const s = race();
+    runUntilPhase(s, 'aim');
+    run(s, 100);
+    const t = activeTardi(s)!;
+    t.x = s.race!.goalX;
+    t.y = s.race!.goalY;
+    const ev = run(s, 1);
+    expect(ev.some((e) => e.t === 'finish')).toBe(true);
   });
 });
 

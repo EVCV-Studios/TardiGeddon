@@ -10,7 +10,7 @@ import { cloneWorld, girderFits, launchVelocity, ropeTrace, stepProjectile, acti
 import { circleCollides, surfaceBelow } from '../sim/terrain/terrain';
 import { BTN_DOWN, BTN_FIRE, BTN_LEFT, BTN_RIGHT, BTN_UP, EMPTY_INPUT, PRESS_JUMP, TICK_RATE, type InputFrame, type Projectile, type SimEvent, type Tardi, type WorldState } from '../sim/types';
 import { WEAPONS } from '../sim/weapons';
-import { planRace } from './race';
+import { RACE_STYLES, planRace } from './race';
 
 export { CPU_SKILLS, type CpuSkill } from './skills';
 import type { CpuSkill } from './skills';
@@ -66,6 +66,11 @@ function humanShot(me: Tardi, plan: Plan, x: number, y: number): boolean {
   return plan.aim >= -AIM_MAX / 2 || y - me.y > Math.abs(dx);
 }
 
+/** A whole number from `range[0]` to `range[1]`. */
+function between(range: [number, number]): number {
+  return range[0] + Math.floor(Math.random() * (range[1] - range[0] + 1));
+}
+
 /** Bell-curve noise with a standard deviation of 1. */
 function gauss(): number {
   return Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
@@ -104,6 +109,8 @@ export class CpuPlayer {
 
   private readonly base: SkillDef;
   private skill: SkillDef;
+  /** Which skill it is (how it races: ai/race.ts RACE_STYLES). */
+  private readonly skillId: CpuSkill;
 
   constructor(
     skill: CpuSkill = 'normal',
@@ -116,24 +123,28 @@ export class CpuPlayer {
      */
     private form = 0,
   ) {
-    this.base = SKILL_DEFS[skill] ?? SKILL_DEFS.normal;
+    this.skillId = SKILL_DEFS[skill] ? skill : 'normal';
+    this.base = SKILL_DEFS[this.skillId];
     this.skill = this.base;
   }
 
   /**
    * Rope Race: work out the run (ai/race.ts) while standing still, then press
-   * exactly those buttons. If the plan stops short, it waits to land and plans
-   * again from there.
+   * exactly those buttons. A person studies the course before setting off and
+   * looks round whenever they are back on the ground; the pauses between casts
+   * are in the plan itself. If the plan stops short, it waits to land and
+   * plans again from there.
    */
   private raceNext(s: WorldState): InputFrame {
     const turn = s.turn;
+    const style = RACE_STYLES[this.skillId];
     if (this.planTurn !== turn.turnNumber) {
       this.planTurn = turn.turnNumber;
       this.skill = this.turnSkill();
       this.racing = null;
       this.raceFrames = [];
       // A moment to look at the course first.
-      this.think = this.skill.human ? 40 + Math.floor(Math.random() * 50) : 10;
+      this.think = between(style.think);
     }
     if (this.think > 0) {
       // A person looks first (standing still, so the plan still fits the world it plays in).
@@ -150,7 +161,11 @@ export class CpuPlayer {
       // Plan only from a standstill, so the world it plans on is the one it plays.
       const t = activeTardi(s);
       if (!t || t.airborne) return EMPTY_INPUT;
+      // The last plan is used up and it is on the ground again: a look round, then the next stretch.
+      this.think = between(style.look);
       this.startRacePlan(s);
+      this.stepRacePlan();
+      return EMPTY_INPUT;
     }
     this.stepRacePlan();
     // Still working it out: stand still meanwhile.
@@ -158,8 +173,9 @@ export class CpuPlayer {
   }
 
   private startRacePlan(s: WorldState): void {
-    const sloppy = this.skill.human ? Math.min(0.6, this.skill.spread / 400) : 0;
-    this.racing = planRace(s, sloppy);
+    // When the player's form has nudged this turn's skill, it is a little quicker or slower about it.
+    const pace = this.skill.spread < this.base.spread ? 0.8 : this.skill.spread > this.base.spread ? 1.25 : 1;
+    this.racing = planRace(s, RACE_STYLES[this.skillId], this.think, pace);
   }
 
   /** Work on the run for a slice of this tick. */

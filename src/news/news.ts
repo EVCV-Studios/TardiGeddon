@@ -46,6 +46,19 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-13-rope-race-fair',
+    date: '2026-12-13',
+    kind: 'update',
+    text: {
+      en: { title: 'Rope Race: a finish line, and a fairer CPU', body: ['The end of every Rope Race course is now a finish line from top to bottom: cross it at any height, swinging, flying or walking, and you’re done. No more dropping down to touch the flag. The CPU also races like a person now: it takes a moment to aim, reacts between swings and sometimes fluffs one, so Normal is beatable with a good run.'] },
+      es: { title: 'Carrera de Cuerda: línea de meta y una CPU más justa', body: ['El final de cada recorrido de la Carrera de Cuerda es ahora una línea de meta de arriba abajo: crúzala a cualquier altura, balanceándote, volando o andando, y habrás terminado. Ya no hace falta bajar a tocar la bandera. La CPU también corre como una persona: tarda un momento en apuntar, reacciona entre balanceos y a veces falla uno, así que en Normal se le puede ganar con una buena carrera.'] },
+      'pt-BR': { title: 'Corrida de Corda: linha de chegada e uma CPU mais justa', body: ['O fim de cada percurso da Corrida de Corda agora é uma linha de chegada de cima a baixo: cruze em qualquer altura, balançando, voando ou andando, e pronto. Não precisa mais descer para tocar a bandeira. A CPU também corre como uma pessoa: leva um momento para mirar, reage entre os balanços e às vezes erra um, então no Normal dá para vencer com uma boa corrida.'] },
+      de: { title: 'Seilrennen: eine Ziellinie und eine fairere CPU', body: ['Am Ende jeder Seilrennen-Strecke ist jetzt eine Ziellinie von oben bis unten: Überquere sie in jeder Höhe, schwingend, fliegend oder laufend, und du bist im Ziel. Kein Runterfallen mehr, um die Flagge zu berühren. Die CPU fährt jetzt auch wie ein Mensch: Sie zielt kurz, reagiert zwischen den Schwüngen und verpatzt manchmal einen, also ist Normal mit einem guten Lauf zu schlagen.'] },
+      fr: { title: 'Course à la corde : une ligne d’arrivée et un CPU plus juste', body: ['La fin de chaque parcours de Course à la corde est maintenant une ligne d’arrivée de haut en bas : franchis-la à n’importe quelle hauteur, en te balançant, en volant ou en marchant, et c’est fini. Plus besoin de descendre toucher le drapeau. Le CPU court aussi comme une personne : il prend un instant pour viser, réagit entre les balancements et en rate parfois un, donc en Normal, on peut le battre avec une bonne course.'] },
+      ja: { title: 'ロープレース：ゴールラインと公平になったCPU', body: ['ロープレースのコースの終わりが、上から下までのゴールラインになりました。ロープでも、飛んでいても、歩いていても、どの高さでも横切ればゴールです。旗に触るために下まで落ちる必要はもうありません。CPUも人のように走るようになりました。狙うのに少し時間をかけ、スイングの合間に反応し、ときどき失敗するので、ノーマルならうまく走れば勝てます。'] },
+    },
+  },
+  {
     id: '2026-12-12-shop-look',
     date: '2026-12-12',
     kind: 'update',

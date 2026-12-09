@@ -724,12 +724,20 @@ monetisation (cosmetics only, no ads, no power for sale).
 - Speech-bubble banter: CPU taunts and excuses, "Missed me!" on near misses,
   reactions to big hits and drownings.
 - Rope Race game style: a roofed course, swing from the start sign to the
-  chequered flag; one go each by default (Customise → Goes each); fastest
+  finish line; one go each by default (Customise → Goes each); fastest
   wins; a dunking sends you back to the start with the clock still running.
-  Courses vary in difficulty (pits, climbs, stalactite gauntlets, a split
-  route over or under floating rocks) and have mines to dodge, some floating
-  (they push, never hurt or dig, and are all back for every go). The CPU
-  plans its whole run on copies of the world (`src/ai/race.ts`).
+  The finish is the whole end of the course: a chequered band from the roof
+  to the ground or the water at the left edge of the finish pad
+  (`raceFinishX`, 200 px before the flag), and crossing it at any height,
+  on the rope, in the air or on foot, finishes the go. Courses vary in
+  difficulty (pits, climbs, stalactite gauntlets, a split route over or
+  under floating rocks) and have mines to dodge, some floating (they push,
+  never hurt or dig, and are all back for every go). The CPU plans its
+  whole run on copies of the world (`src/ai/race.ts`) and races like a
+  person: pauses to react, aim and look round are part of the plan, lower
+  skills slip and fall in now and then, and each skill has a time it takes
+  (Expert about 22 s, Hard 32, Normal 45, Easy and Super easy about 50, near
+  the 60 s a go).
 - Quick play: a matchmaking queue (up to 4; starts with 2+ after a few
   seconds) with a "Play a CPU instead" button while you wait.
 - Aim feel: Up/Down start with fine 0.2° nudges and speed up the longer
