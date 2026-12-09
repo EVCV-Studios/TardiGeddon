@@ -63,10 +63,12 @@ export type WireFrame = 0 | [number, number] | [number, number, Command];
 export type ClientMsg =
   // stats: the player allows anonymous statistics (docs/USAGE.md). Always sent; the server only
   // counts a player who said true, so older games (which never send it) aren't counted.
-  | { t: 'create'; v: number; team: LobbyTeam; stats?: boolean }
-  | { t: 'join'; v: number; code: string; team: LobbyTeam; token?: string; stats?: boolean }
+  // try: one shop look (an item id, e.g. 'hat:crown') the player is trying online, if any
+  // (docs/SHOP_REWORK.md §3). The server checks it and counts it; older servers ignore it.
+  | { t: 'create'; v: number; team: LobbyTeam; stats?: boolean; try?: string }
+  | { t: 'join'; v: number; code: string; team: LobbyTeam; token?: string; stats?: boolean; try?: string }
   /** Quick play: wait in the queue to be matched with other players (never with anyone in `blocks`, player ids). */
-  | { t: 'quick'; v: number; team: LobbyTeam; blocks?: string[]; stats?: boolean }
+  | { t: 'quick'; v: number; team: LobbyTeam; blocks?: string[]; stats?: boolean; try?: string }
   /** Watch a room (spectate): no team, no say. */
   | { t: 'watch'; v: number; code: string }
   | { t: 'quickCancel' }
