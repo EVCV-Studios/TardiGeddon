@@ -1,8 +1,9 @@
-// The Shop page of the menu hub: a preview stage with the wallet on one side,
-// category pills and the catalogue on the other. Coins are bought in packs
-// (the only thing paid for with money) and spent on looks; Slime is earned by
-// playing and unlocks weapons and some looks. Picking a card shows it on the
-// stage, which is where it's unlocked (no pop-ups).
+// The Shop page of the menu hub: a home (a featured showcase, the groups of looks and a few
+// shelves), a list for one group, and a page for one look, where it's unlocked (no pop-ups).
+// Phones and big screens share these pages (docs/SHOP_REWORK.md §2); the layout is the CSS's:
+// the phone menu's tap-through, or `.page-shop-desk` on bigger screens. Coins are bought in packs
+// (the only thing paid for with money) and spent on looks; Slime is earned by playing and
+// unlocks weapons and some looks.
 
 import { mascotSvg, oopsSvg } from './mascot';
 import { aimSvg, arenaSvg, danceSvg, fxSvg, chuteSvg, graveSvg, musicSvg, partySvg, popSvg, ropeSvg, soundSvg, emoteArt, hudSvg, splashArt, tagSvg, trailSvg } from './cosmeticArt';
@@ -36,9 +37,8 @@ type Category = 'all' | 'hat' | 'skin' | 'face' | 'aim' | 'fx' | 'dance' | 'grav
 type Kind = ShopItem['kind'];
 
 /**
- * On phones the Shop is a tap-through: a home page of big group tiles, a
- * list for one group (or bundles, gifts, coins, Free stuff), and a full-screen
- * page for one item. On bigger screens it stays one page (stage + catalogue).
+ * The Shop is a tap-through on every screen: a home page (group tiles and shelves), a list
+ * for one group (or bundles, gifts, coins, Free stuff), and a page for one item.
  */
 type PhoneView = 'home' | 'list' | 'item';
 type GroupId = 'tardi' | 'shots' | 'show' | 'world' | 'weapons';
@@ -55,7 +55,7 @@ const GROUPS: { id: GroupId; label: string; kinds: Kind[] }[] = [
 
 export interface ShopState {
   category: Category;
-  /** Phones: which page of the Shop (see PhoneView)... */
+  /** Which page of the Shop (see PhoneView)... */
   view: PhoneView;
   /** ...the group the list shows (null: bundles, gifts, coins or Free stuff, from `category`)... */
   group: GroupId | null;
@@ -64,6 +64,8 @@ export interface ShopState {
   /** ...and the list's filters. */
   notOwned: boolean;
   money: Money;
+  /** Which of today's featured looks the home's showcase shows (null: the first that moves, else the first). */
+  pick: number | null;
   /** Item shown on the preview stage... */
   preview: ShopItem | null;
   /** ...or a bundle. */
@@ -84,6 +86,7 @@ export const newShopState = (): ShopState => ({
   from: 'home',
   notOwned: true,
   money: 'any',
+  pick: null,
   preview: null,
   bundle: null,
   scroll: { key: 'all', top: 0 },
@@ -111,10 +114,20 @@ export function showCategory(state: ShopState, c: Category): void {
   state.bundle = null;
 }
 
+/** The Shop's home: what the Shop tab opens, whatever page you left it on (a visit from an online room stays where it is). */
+export function shopHome(state: ShopState): void {
+  if (state.room) return;
+  state.view = 'home';
+  state.category = 'all';
+  state.group = null;
+  state.preview = null;
+  state.bundle = null;
+}
+
 /** The coin packs (from any "Get coins" button). */
 export const showCoins = (state: ShopState): void => showCategory(state, 'coins');
 
-/** Show an item: on the stage, and on phones on its own page. */
+/** Show an item on its own page. */
 function openItem(state: ShopState, item: ShopItem | null, bundle: Bundle | null = null): void {
   if (state.view !== 'item') state.from = state.view === 'list' ? 'list' : 'home';
   state.preview = item;
@@ -122,9 +135,8 @@ function openItem(state: ShopState, item: ShopItem | null, bundle: Bundle | null
   state.view = 'item';
 }
 
-/** Phones' Back inside the Shop: item → list → home. False when already home (leave the Shop). */
+/** Back (the button, Escape, the phone's back key) inside the Shop: item → list → home. False when already home (leave the Shop). */
 export function shopBack(state: ShopState): boolean {
-  if (!phoneMenu()) return false;
   if (state.view === 'item') {
     if (state.room) {
       const room = state.room;
@@ -204,6 +216,21 @@ export function itemArt(item: ShopItem | null, as: Dress = {}): string {
   return mascotSvg(as.color ?? team.color, as.hat ?? wearHat(team.hat), as.skin ?? wearSkin(team.skin), as.face ?? wearFace(team.face));
 }
 
+/**
+ * What a list card zooms on. A hat or a face is a part of the tardi, and the whole tardi is too small
+ * on a card to see it: those crop to the head (an SVG viewBox on the mascot's 80 x 60 picture). A skin
+ * is the whole tardi; an aim, a trail or an effect is its own picture and fills the box.
+ */
+const CARD_CROP: Partial<Record<ItemKind, string>> = { hat: '-17 -42 54 36', face: '-4 -19 42 28' };
+
+function cardArt(item: ShopItem): string {
+  const crop = CARD_CROP[item.kind];
+  if (!crop) return itemArt(item);
+  // A face is looked at on its own: no hat over it.
+  const svg = itemArt(item, item.kind === 'face' ? { hat: 'none' } : {});
+  return svg.replace('viewBox="-40 -40 80 60"', `viewBox="${crop}"`);
+}
+
 /** Looks that move: their picture plays on the item page (style.css, `.moving`), as the look does in a match. */
 const MOVING: readonly ItemKind[] = ['dance', 'party', 'pop', 'trail', 'oops', 'rope', 'chute'];
 
@@ -244,90 +271,13 @@ const affordable = (item: ShopItem, me: MeResponse) =>
   item.coins !== undefined ? me.wallet.coins >= item.coins : me.wallet.slime >= (item.slime ?? 0);
 
 export function renderShop(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
-  if (phoneMenu()) return renderPhoneShop(me, ctx, state);
-  const page = el('div', 'page page-shop');
-  const side = el('aside', 'card shop-side');
-  const main = el('section', 'card shop-main');
-  page.append(side, main);
-
-  // Side: wallet, stage, fair-play promise, receipts.
-  if (me.user) {
-    const wallet = el('div', 'shop-wallet');
-    const coinBox = el('div', 'wallet-chip');
-    coinBox.append(el('b', '', `🪙 ${formatNumber(me.wallet.coins)}`), el('span', '', t('coins')));
-    const slimeBox = el('div', 'wallet-chip slime');
-    slimeBox.append(el('b', '', `🟢 ${formatNumber(me.wallet.slime)}`), el('span', '', t('Slime')));
-    wallet.append(coinBox, slimeBox);
-    side.append(wallet);
+  const page = el('div', 'page page-shop ' + (phoneMenu() ? 'page-shop-phone' : 'page-shop-desk'));
+  if (state.view === 'item' && (state.preview || state.bundle)) page.append(itemPage(me, ctx, state));
+  else if (state.view === 'list') page.append(listPage(me, ctx, state));
+  else {
+    state.view = 'home';
+    page.append(homePage(me, ctx, state));
   }
-  if (state.room) {
-    // Opened from an online room's "Their style": one tap back to the room (phones: the top bar's Back).
-    const back = el('button', 'hud-btn shop-room-back', t('← Back to the room'));
-    back.onclick = () => {
-      const room = state.room!;
-      state.room = null;
-      room.back();
-    };
-    side.append(back);
-  }
-  side.append(stage(me, ctx, state));
-  if (!me.user) {
-    const cta = el('div', 'shop-cta');
-    const b = el('button', 'big-btn', t('Sign in to start collecting'));
-    b.onclick = () => ctx.go('account');
-    cta.append(el('p', '', t('Earn Slime every game you play, unlock weapons and looks, and keep them on every device.')), b);
-    side.append(cta);
-  }
-  side.append(el('p', 'shop-fair', t('✅ Fair play: coins only buy looks. Weapons are unlocked with Slime, which you earn by playing.')));
-  if (me.shop && me.user && me.receipts !== false) {
-    const manage = el('button', 'hud-btn shop-manage', t('🧾 Purchases & receipts'));
-    manage.disabled = ctx.busy;
-    manage.onclick = () => ctx.run(managePurchases);
-    side.append(manage);
-  }
-
-  // Main: category pills, then the catalogue or the coin packs.
-  const pills = el('div', 'seg shop-pills');
-  for (const [c, label] of CATEGORIES) {
-    if (c === 'coins' && !me.shop) continue;
-    const b = el('button', 'seg-btn' + (state.category === c ? ' on' : ''), t(label));
-    b.onclick = () => {
-      if (c === 'coins' && state.category !== 'coins') usage('coinstap', { from: 'tab' });
-      state.category = c;
-      ctx.rerender();
-    };
-    pills.append(b);
-  }
-  main.append(pills);
-
-  // The catalogue scrolls inside the box, so the box is the same size on every tab.
-  const body = el('div', 'shop-body');
-  main.append(body);
-  // Supporter packs (while their sale runs) on top of the coins and everything tabs.
-  const supporters = me.supporterSale && me.shop && (state.category === 'coins' || state.category === 'all') ? supporterSection(me, ctx) : null;
-  if (supporters) body.append(supporters);
-  if (state.category === 'coins') body.append(coinPacks(me, ctx, state));
-  else if (state.category === 'gift') body.append(giftsTab(me, ctx, state.gifts, giftName));
-  else if (state.category === 'free') body.append(freeStuff(me, ctx));
-  else if (state.category === 'bundle') {
-    body.append(bundleGrid(me, ctx, state), el('p', 'account-note', t('A bundle costs less than its looks one by one. Already own some of it? You only pay for the rest, at the same discount.')));
-  } else {
-    const items = SHOP_ITEMS.filter((i) => state.category === 'all' || i.kind === state.category);
-    const grid = el('div', 'shop-grid');
-    for (const item of items) grid.append(card(item, me, ctx, state));
-    if (state.category === 'all') body.append(...shelves(me, ctx, state), featureBanner(me, ctx, state), el('h3', 'shop-section', t('🎁 Bundles')), bundleGrid(me, ctx, state), el('h3', 'shop-section', t('Everything')));
-    body.append(
-      grid,
-      el('p', 'account-note', t('Earn Slime in every online game and in one-on-one games against the CPU (up to 200 Slime a day from CPU games). Unlocked weapons appear in the matches you start.')),
-    );
-  }
-  // Redraws (picking an item, unlocking) keep the scroll position; a new tab starts at the top.
-  const key = state.category;
-  if (state.scroll.key !== key) state.scroll = { key, top: 0 };
-  body.onscroll = () => (state.scroll = { key, top: body.scrollTop });
-  queueMicrotask(() => {
-    if (state.scroll.key === key) body.scrollTop = state.scroll.top;
-  });
   return page;
 }
 
@@ -351,13 +301,11 @@ function stageFor(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElemen
   const box = el('div', 'shop-stage');
   const art = el('div', 'shop-stage-art' + (item && MOVING.includes(item.kind) ? ' moving' : ''));
   art.innerHTML = itemArt(item, fittingWorn(fittingRoom()));
+  if (item) box.dataset.rarity = item.rarity;
   box.append(art);
   const info = el('div', 'shop-stage-info');
   box.append(info);
-  if (!item) {
-    info.append(el('b', '', t('Dress-up stage')), el('span', '', t('Pick anything in the shop to try it on your team.')));
-    return box;
-  }
+  if (!item) return box;
   info.append(el('span', `rarity rarity-${item.rarity}`, rarityLabel(item)), el('b', '', t(item.name)), el('span', '', t(item.blurb)));
   // An online try used it before: said once on its page, never on a results screen.
   if (me.tries?.used.includes(item.id)) info.append(el('span', 'shop-tried', t('You tried this')));
@@ -724,12 +672,21 @@ function fittingBox(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElem
   return box;
 }
 
-/** A row of looks: sideways on phones, a grid on bigger screens. */
+/** A row of looks that scrolls sideways (the phone's home). */
 function lookShelf(items: ShopItem[], me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
-  const shelf = el('div', phoneMenu() ? 'shop-shelf' : 'shop-grid');
+  const shelf = el('div', 'shop-shelf');
   for (const item of items) shelf.append(card(item, me, ctx, state));
   return shelf;
 }
+
+/** The wish list and the looks spotted on other players online (kept on this device): only what they hold. */
+function shelfLooks(): { wishes: ShopItem[]; seen: ShopItem[] } {
+  const known = (ids: string[]) => ids.map(shopItem).filter((i): i is ShopItem => !!i);
+  return { wishes: known(wishesToGet()), seen: known(spottedLooks()) };
+}
+
+/** What the "Spotted online" shelf says about itself. */
+const spottedNote = (): string => t('Looks you saw on other players in your online matches. Kept on this device only.');
 
 /**
  * The Shop's own shelves, only when they have something: the wish list, and looks spotted on other
@@ -737,24 +694,30 @@ function lookShelf(items: ShopItem[], me: MeResponse, ctx: HubContext, state: Sh
  */
 function shelves(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement[] {
   const out: HTMLElement[] = [];
-  const wishes = wishesToGet().map(shopItem).filter((i): i is ShopItem => !!i);
+  const { wishes, seen } = shelfLooks();
   if (wishes.length) {
     const sec = el('section', 'shop-wishes');
     sec.append(el('h3', 'shop-section', t('♡ Wish list')), lookShelf(wishes, me, ctx, state));
     out.push(sec);
   }
-  const seen = spottedLooks().map(shopItem).filter((i): i is ShopItem => !!i);
   if (seen.length) {
     const sec = el('section', 'shop-spotted');
-    sec.append(el('h3', 'shop-section', t('👀 Spotted online')), lookShelf(seen, me, ctx, state), el('p', 'account-note', t('Looks you saw on other players in your online matches. Kept on this device only.')));
+    sec.append(el('h3', 'shop-section', t('👀 Spotted online')), lookShelf(seen, me, ctx, state), el('p', 'account-note', spottedNote()));
     out.push(sec);
   }
   return out;
 }
 
+/** Its price (coins or Slime) in a small chip, or that you own it. */
+function priceChip(item: ShopItem, me: MeResponse): HTMLElement {
+  if (me.owned.includes(item.id)) return el('span', 'shop-owned', t('Owned ✓'));
+  return el('span', 'shop-price' + (me.user && affordable(item, me) ? ' can' : ''), priceLabel(item));
+}
+
 function card(item: ShopItem, me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
   const has = me.owned.includes(item.id);
   const c = el('button', 'shop-card' + (has ? ' owned' : '') + (state.preview === item ? ' previewing' : ''));
+  c.dataset.rarity = item.rarity;
   c.setAttribute('aria-label', has ? t('{name}, owned', { name: t(item.name) }) : `${t(item.name)}, ${priceLabel(item)}`);
   c.onclick = () => {
     openItem(state, item);
@@ -765,11 +728,36 @@ function card(item: ShopItem, me: MeResponse, ctx: HubContext, state: ShopState)
   const top = el('span', 'shop-card-top');
   top.append(el('span', `rarity rarity-${item.rarity}`, rarityLabel(item)));
   const art = el('span', 'shop-card-art');
-  art.innerHTML = itemArt(item);
+  art.innerHTML = cardArt(item);
   const foot = el('span', 'shop-card-foot');
-  if (has) foot.append(el('span', 'shop-owned', t('Owned ✓')));
-  else foot.append(el('span', 'shop-price' + (me.user && affordable(item, me) ? ' can' : ''), priceLabel(item)));
+  foot.append(priceChip(item, me));
   c.append(top, art, el('b', 'shop-card-name', t(item.name)), foot);
+  // Big screens: a look that moves plays its move while the mouse (or the keyboard) is on it.
+  if (!phoneMenu() && MOVING.includes(item.kind)) {
+    const play = (on: boolean) => art.classList.toggle('moving', on);
+    c.onmouseenter = () => play(true);
+    c.onmouseleave = () => play(false);
+    c.onfocus = () => play(true);
+    c.onblur = () => play(false);
+  }
+  return c;
+}
+
+/** A look on the big-screen home's shelves: small, its picture beside its name and price. */
+function miniCard(item: ShopItem, me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
+  const has = me.owned.includes(item.id);
+  const c = el('button', 'shop-mini' + (has ? ' owned' : ''));
+  c.dataset.rarity = item.rarity;
+  c.setAttribute('aria-label', has ? t('{name}, owned', { name: t(item.name) }) : `${t(item.name)}, ${priceLabel(item)}`);
+  c.onclick = () => {
+    openItem(state, item);
+    ctx.rerender();
+  };
+  const art = el('span', 'shop-mini-art');
+  art.innerHTML = cardArt(item);
+  const words = el('span', 'shop-mini-words');
+  words.append(el('b', 'shop-mini-name', t(item.name)), priceChip(item, me));
+  c.append(art, words);
   return c;
 }
 
@@ -831,6 +819,7 @@ function bundleGrid(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElem
 /** The stage for a bundle: what's in it, what it costs, and unlocking or wearing the whole set. */
 function bundleStage(b: Bundle, me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
   const box = el('div', 'shop-stage');
+  box.dataset.rarity = 'bundle';
   const art = el('div', 'shop-stage-art');
   art.innerHTML = bundleArt(b);
   const info = el('div', 'shop-stage-info');
@@ -1012,38 +1001,6 @@ function featured(owned: string[]): ShopItem[] {
   const list = fresh.length >= 3 ? fresh : pool;
   const day = Math.floor(Date.now() / 86_400_000);
   return [0, 1, 2].map((k) => list[(day * 3 + k) % list.length]);
-}
-
-/** A banner of featured looks at the top of the shop. Picking one shows it on the stage. */
-function featureBanner(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
-  const items = featured(me.owned);
-  const banner = el('section', 'shop-banner');
-  const hero = el('div', 'banner-hero');
-  hero.innerHTML = itemArt(items[0]);
-  const text = el('div', 'banner-text');
-  text.append(el('span', 'banner-kicker', t('✨ Featured looks')), el('b', 'banner-title', t(items[0].name)), el('span', 'banner-sub', t(items[0].blurb)));
-  const go = el('button', 'big-btn banner-go', t('Try it on'));
-  go.onclick = () => {
-    if (state.category === 'coins') state.category = 'all';
-    openItem(state, items[0]);
-    ctx.rerender();
-  };
-  text.append(go);
-  const minis = el('div', 'banner-minis');
-  for (const item of items) {
-    const b = el('button', 'banner-mini');
-    b.setAttribute('aria-label', t('Show {name}', { name: t(item.name) }));
-    const art = el('span', 'banner-mini-art');
-    art.innerHTML = itemArt(item);
-    b.append(el('span', `rarity rarity-${item.rarity}`, rarityLabel(item)), art, el('span', 'banner-mini-name', t(item.name)), el('span', 'shop-price', priceLabel(item)));
-    b.onclick = () => {
-      openItem(state, item);
-      ctx.rerender();
-    };
-    minis.append(b);
-  }
-  banner.append(hero, text, minis);
-  return banner;
 }
 
 /**
@@ -1266,22 +1223,59 @@ function supporterSection(me: MeResponse, ctx: HubContext): HTMLElement | null {
     grid.append(card);
   }
   box.append(grid);
-  // Apple requires a way to get one-time purchases back (a new phone, a reinstall).
-  if (inApp() && apple() && me.user) {
-    const restore = el('button', 'link-btn supporter-restore', t('Restore purchases'));
-    restore.onclick = () =>
-      ctx.run(async () => {
-        const n = await restoreAppStorePurchases();
-        ctx.notify(n ? t('Your supporter packs are back.') : t('No supporter packs to restore on this Apple ID.'));
-      });
-    box.append(restore);
-  }
+  const restore = restoreButton(me, ctx);
+  if (restore) box.append(restore);
   return box;
 }
 
-function coinPacks(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
+/** Apple requires a way to get one-time purchases back (a new phone, a reinstall). */
+function restoreButton(me: MeResponse, ctx: HubContext): HTMLElement | null {
+  if (!(inApp() && apple() && me.user)) return null;
+  const restore = el('button', 'link-btn supporter-restore', t('Restore purchases'));
+  restore.onclick = () =>
+    ctx.run(async () => {
+      const n = await restoreAppStorePurchases();
+      ctx.notify(n ? t('Your supporter packs are back.') : t('No supporter packs to restore on this Apple ID.'));
+    });
+  return restore;
+}
+
+/**
+ * The big-screen home's slim take on the Supporter packs while their sale runs: a heading and a
+ * line, then each pack's picture, name and price in one row, with the same checkout.
+ */
+function supporterStrip(me: MeResponse, ctx: HubContext): HTMLElement | null {
+  if (inApp()) loadInAppPrices(ctx);
+  const packs = SUPPORTER_PACKS.filter((p) => !inApp() || inAppPrices?.[p.id]);
+  if (!packs.length) return null;
+  const box = el('section', 'supporter-strip');
+  const head = el('div', 'supporter-strip-head');
+  head.append(
+    el('h3', 'supporter-strip-title', t('💛 Back TardiGeddon at launch')),
+    el('p', 'supporter-strip-sub', t('Limited time: on sale until {date}, then never again. Looks only, like everything here.', { date: saleEnds() })),
+  );
+  box.append(head);
+  const row = el('div', 'supporter-strip-packs');
+  for (const p of packs) {
+    const owned = p.items.every((i) => me.owned.includes(i));
+    const chip = el('div', 'supporter-chip' + (p.badge === 'patron' ? ' patron' : ''));
+    const art = el('span', 'supporter-chip-art');
+    art.innerHTML = supporterArt(p);
+    const buy = el('button', 'big-btn supporter-chip-buy', owned ? t('✔ Yours') : packPrice(p));
+    buy.disabled = owned;
+    buy.setAttribute('aria-label', `${t(p.name)}: ${owned ? t('✔ Yours') : packPrice(p)}`);
+    buy.onclick = () => openCheckout(me, ctx, p, buy);
+    chip.append(art, el('b', 'supporter-chip-name', t(p.name)), buy);
+    row.append(chip);
+  }
+  box.append(row);
+  const restore = restoreButton(me, ctx);
+  if (restore) box.append(restore);
+  return box;
+}
+
+function coinPacks(me: MeResponse, ctx: HubContext): HTMLElement {
   const box = el('div', 'shop-coins');
-  box.append(featureBanner(me, ctx, state));
 
   const head = el('div', 'coins-head');
   const icon = el('span', 'coins-head-icon');
@@ -1397,21 +1391,18 @@ function scrolled(body: HTMLElement, key: string, state: ShopState): HTMLElement
   return body;
 }
 
-function renderPhoneShop(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
-  const page = el('div', 'page page-shop page-shop-phone');
-  if (state.view === 'item' && (state.preview || state.bundle)) page.append(itemPage(me, ctx, state));
-  else if (state.view === 'list') page.append(listPage(me, ctx, state));
-  else {
-    state.view = 'home';
-    page.append(homePage(me, ctx, state));
-  }
-  return page;
-}
-
-function homePage(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
-  const body = el('div', 'shop-body shop-home');
-
+/** The wallet strip along the top of the home: Get coins and Free stuff (big screens also show what's in the wallet). */
+function shopStrip(me: MeResponse, ctx: HubContext, state: ShopState, wide: boolean): HTMLElement {
   const strip = el('div', 'shop-strip');
+  if (wide && me.user) {
+    const wallet = el('div', 'shop-wallet');
+    const coinBox = el('div', 'wallet-chip');
+    coinBox.append(el('b', '', `🪙 ${formatNumber(me.wallet.coins)}`), el('span', '', t('coins')));
+    const slimeBox = el('div', 'wallet-chip slime');
+    slimeBox.append(el('b', '', `🟢 ${formatNumber(me.wallet.slime)}`), el('span', '', t('Slime')));
+    wallet.append(coinBox, slimeBox);
+    strip.append(wallet);
+  }
   if (me.shop) {
     const coins = el('button', 'big-btn shop-strip-btn', t('🪙 Get coins'));
     coins.onclick = () => {
@@ -1432,17 +1423,29 @@ function homePage(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElemen
     sign.onclick = () => ctx.go('account');
     strip.append(sign);
   }
-  body.append(strip);
+  return strip;
+}
 
+/** The group tiles (and Bundles, and Gifts for a signed-in player): each opens a list. Big screens add how much of it you own, as a bar. */
+function shopTiles(me: MeResponse, ctx: HubContext, state: ShopState, wide: boolean): HTMLElement {
   const tiles = el('div', 'shop-tiles');
   for (const g of GROUPS) {
     const items = SHOP_ITEMS.filter((i) => g.kinds.includes(i.kind));
     const have = items.filter((i) => me.owned.includes(i.id)).length;
     const tile = el('button', 'shop-tile');
+    tile.dataset.group = g.id;
     tile.setAttribute('aria-label', `${t(g.label)}: ${t('{have} of {n} owned', { have, n: items.length })}`);
     const art = el('span', 'shop-tile-art');
-    art.innerHTML = g.id === 'tardi' ? itemArt(null) : itemArt(items.find((i) => i.rarity !== 'common') ?? items[0] ?? null);
+    art.innerHTML = g.id === 'tardi' ? itemArt(null) : g.id === 'weapons' ? '<span class="shop-tile-emoji">💥</span>' : itemArt(items.find((i) => i.rarity !== 'common') ?? items[0] ?? null);
     tile.append(art, el('b', 'shop-tile-name', plain(t(g.label))), el('span', 'shop-tile-count', t('{have} of {n} owned', { have, n: items.length })));
+    if (wide) {
+      const bar = el('span', 'shop-tile-bar');
+      bar.setAttribute('aria-hidden', 'true');
+      const fill = el('i');
+      fill.style.setProperty('--have', String(items.length ? have / items.length : 0));
+      bar.append(fill);
+      tile.append(bar);
+    }
     tile.onclick = () => {
       state.group = g.id;
       state.category = 'all';
@@ -1453,8 +1456,11 @@ function homePage(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElemen
   }
   const extra: [Category, string, string][] = [['bundle', t('🎁 Bundles'), '<span class="shop-tile-emoji">🎁</span>']];
   if (me.user) extra.push(['gift', t('🎀 Gifts'), '<span class="shop-tile-emoji">🎀</span>']);
+  // Big screens: Bundles last, so with an odd number of tiles it's the wide one.
+  if (wide) extra.reverse();
   for (const [c, label, artHtml] of extra) {
     const tile = el('button', 'shop-tile');
+    tile.dataset.group = c;
     const art = el('span', 'shop-tile-art');
     art.innerHTML = artHtml;
     tile.append(art, el('b', 'shop-tile-name', plain(label)));
@@ -1465,7 +1471,13 @@ function homePage(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElemen
     };
     tiles.append(tile);
   }
-  body.append(tiles, ...shelves(me, ctx, state));
+  return tiles;
+}
+
+function homePage(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
+  if (!phoneMenu()) return deskHomePage(me, ctx, state);
+  const body = el('div', 'shop-body shop-home');
+  body.append(shopStrip(me, ctx, state, false), shopTiles(me, ctx, state, false), ...shelves(me, ctx, state));
 
   body.append(el('h3', 'shop-section', t('✨ Featured looks')));
   const shelf = el('div', 'shop-shelf');
@@ -1477,20 +1489,131 @@ function homePage(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElemen
   return scrolled(body, 'home', state);
 }
 
+// ---- Big screens: the home is a storefront that fits the screen (docs/SHOP_REWORK.md §2) ----
+
+/** The wallet strip; the showcase beside the group tiles; then one row of shelves (wish list, spotted online, Supporter packs). */
+function deskHomePage(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
+  const body = el('div', 'shop-body shop-home shop-home-desk');
+  const main = el('div', 'shop-home-main');
+  main.append(showcase(me, ctx, state), shopTiles(me, ctx, state, true));
+  body.append(shopStrip(me, ctx, state, true), main);
+  const shelves = deskShelves(me, ctx, state);
+  if (shelves) body.append(shelves);
+  return scrolled(body, 'home', state);
+}
+
+/**
+ * Today's featured look, big, on a spotlight in its rarity's colour; a look that moves plays its move
+ * (the same pictures as the item page). The other two picks are small buttons that swap it in.
+ */
+function showcase(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
+  const picks = featured(me.owned);
+  const lead = picks.findIndex((i) => MOVING.includes(i.kind));
+  const at = state.pick !== null && picks[state.pick] ? state.pick : Math.max(0, lead);
+  const item = picks[at];
+  const open = () => {
+    openItem(state, item);
+    ctx.rerender();
+  };
+
+  const box = el('section', 'shop-showcase');
+  box.dataset.rarity = item.rarity;
+  box.setAttribute('aria-label', t('✨ Featured looks'));
+  const body = el('div', 'show-body');
+  const stage = el('div', 'show-stage');
+  stage.onclick = open;
+  const rays = el('span', 'show-rays');
+  rays.setAttribute('aria-hidden', 'true');
+  const art = el('div', 'show-art' + (MOVING.includes(item.kind) ? ' moving' : ''));
+  art.innerHTML = itemArt(item);
+  art.setAttribute('aria-hidden', 'true');
+  stage.append(rays, el('span', 'show-ground'), art);
+  for (let i = 0; i < 5; i++) {
+    const spark = el('span', 'show-spark', '✦');
+    spark.setAttribute('aria-hidden', 'true');
+    spark.style.setProperty('--i', String(i));
+    stage.append(spark);
+  }
+
+  const info = el('div', 'show-info');
+  const kicker = el('div', 'show-kicker');
+  kicker.append(el('span', 'show-kicker-label', t('✨ Featured looks')), el('span', `rarity rarity-${item.rarity}`, rarityLabel(item)));
+  const buy = el('div', 'show-buy');
+  const go = el('button', 'big-btn show-go', canFit(item) ? t('Try it on') : t('Take a look'));
+  go.onclick = open;
+  buy.append(priceChip(item, me), go);
+  // The other picks sit on the stage's floor: tap one and it takes the spotlight.
+  const picksRow = el('div', 'show-picks');
+  picks.forEach((pick, k) => {
+    const b = el('button', 'show-pick' + (k === at ? ' on' : ''));
+    b.dataset.rarity = pick.rarity;
+    b.title = t(pick.name);
+    b.setAttribute('aria-label', t('Show {name}', { name: t(pick.name) }));
+    b.setAttribute('aria-pressed', String(k === at));
+    b.innerHTML = `<span class="show-pick-art">${itemArt(pick)}</span>`;
+    b.onclick = (e) => {
+      e.stopPropagation();
+      state.pick = k;
+      ctx.rerender();
+    };
+    picksRow.append(b);
+  });
+  stage.append(picksRow);
+  info.append(kicker, el('b', 'show-name', t(item.name)), el('span', 'show-blurb', t(item.blurb)), buy);
+  body.append(stage, info);
+  box.append(body);
+  return box;
+}
+
+/** One row under the showcase: only the shelves that have something (wish list, spotted online, the Supporter packs). Null when none. */
+function deskShelves(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement | null {
+  const { wishes, seen } = shelfLooks();
+  const supporters = me.supporterSale && me.shop ? supporterStrip(me, ctx) : null;
+  if (!wishes.length && !seen.length && !supporters) return null;
+  const row = el('div', 'shop-shelves');
+  const shelf = (cls: string, title: string, items: ShopItem[], note?: string) => {
+    const sec = el('section', `shop-shelf-panel ${cls}`);
+    const head = el('div', 'shop-shelf-head');
+    head.append(el('h3', 'shop-section', title));
+    if (note) head.append(el('p', 'shop-shelf-note', note));
+    const minis = el('div', 'shop-minis');
+    for (const item of items) minis.append(miniCard(item, me, ctx, state));
+    sec.append(head, minis);
+    row.append(sec);
+  };
+  if (wishes.length) shelf('shop-wishes', t('♡ Wish list'), wishes);
+  if (seen.length) shelf('shop-spotted', t('👀 Spotted online'), seen.slice(0, 3), spottedNote());
+  if (supporters) row.append(supporters);
+  return row;
+}
+
+/** ← Back on big screens (the phone has the top bar's): one step out, like Escape. Says so when it goes back to an online room. */
+function backButton(ctx: HubContext, state: ShopState): HTMLElement {
+  const b = el('button', 'hud-btn shop-back', state.room ? t('← Back to the room') : t('← Back'));
+  b.onclick = () => {
+    if (shopBack(state)) ctx.rerender();
+  };
+  return b;
+}
+
 function listPage(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
+  const desk = !phoneMenu();
   const wrap = el('div', 'shop-list');
   const group = GROUPS.find((g) => g.id === state.group);
   const head = el('div', 'shop-list-head');
+  if (desk) head.append(backButton(ctx, state));
   // (The coin packs have their own heading.)
   if (state.category !== 'coins' || group) head.append(el('h2', 'shop-list-title', group ? t(group.label) : kindLabel(state.category)));
   if (head.childElementCount) wrap.append(head);
   const body = el('div', 'shop-body');
 
   if (!group) {
+    // Bundles, gifts, the coin packs and Free stuff sit on the page; Free stuff is made of cards of its own.
+    if (desk && state.category !== 'free') wrap.classList.add('card');
     if (state.category === 'coins') {
       const supporters = me.supporterSale && me.shop ? supporterSection(me, ctx) : null;
       if (supporters) body.append(supporters);
-      body.append(coinPacks(me, ctx, state));
+      body.append(coinPacks(me, ctx));
       if (me.shop && me.user && me.receipts !== false) {
         const manage = el('button', 'hud-btn shop-manage', t('🧾 Purchases & receipts'));
         manage.disabled = ctx.busy;
@@ -1508,6 +1631,7 @@ function listPage(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElemen
     wrap.append(scrolled(body, `list:${state.category}`, state));
     return wrap;
   }
+  if (desk) wrap.classList.add('card');
 
   // The group's kinds (when there's more than one), then the filters.
   if (group.kinds.length > 1) {
@@ -1542,6 +1666,7 @@ function listPage(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElemen
   head.append(filters);
 
   const items = listItems(me, state);
+  if (desk) head.querySelector('.shop-list-title')?.after(el('span', 'shop-list-count', t('{n} looks', { n: items.length })));
   if (items.length) {
     const grid = el('div', 'shop-grid');
     for (const item of items) grid.append(card(item, me, ctx, state));
@@ -1568,6 +1693,7 @@ function listPage(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElemen
 /** One look (or bundle) on its own page, with the list's previous and next beside it. */
 function itemPage(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
   const wrap = el('div', 'shop-item-page');
+  if (!phoneMenu()) wrap.append(backButton(ctx, state));
   const list = state.from === 'list' && state.preview ? listItems(me, state) : [];
   const at = state.preview ? list.indexOf(state.preview) : -1;
   const step = (by: number, label: string, text: string) => {
