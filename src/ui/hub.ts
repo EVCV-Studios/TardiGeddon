@@ -15,7 +15,7 @@ import { mascotSvg } from './mascot';
 import { loadProfiles } from './teams';
 import { buildLobby, trySetup, type Lobby, type MatchSetup } from './menu';
 import { newSignInState, renderAccountPage, renderStatsPage } from './account';
-import { newShopState, renderShop, shopBack, showCategory, showCoins } from './shop';
+import { newShopState, renderShop, shopBack, showCategory, showCoins, showLook } from './shop';
 import { EARLY_BIRD_COINS, FOUNDER_COINS, INVITE_MATCHES } from '../shop/rewards';
 import { promoItem, shopItem } from '../shop/catalog';
 import { newSalesState, renderSalesPage } from './sales';
@@ -40,9 +40,19 @@ export interface HubContext {
   /** Run an action, showing its error (if any) in the notice bar. */
   run: (fn: () => Promise<void>) => void;
   go: (tab: HubTab) => void;
+  /** Start a practice match wearing these looks (shop item ids): the Shop's "Try in practice". Never saved. */
+  practice: (looks: string[]) => void;
   /** Show a message in the notice bar ('' clears it) and redraw. */
   notify: (msg: string) => void;
   rerender: () => void;
+}
+
+/** What else the hub is opened with. */
+export interface HubOptions {
+  /** Start a practice match wearing these looks (shop item ids). */
+  tryPractice?: (looks: string[]) => void;
+  /** Open on a look's page in the Shop, from an online room ("Their style"): Back goes `back`, leaving the Shop `leave`s the room. */
+  look?: { id: string; back: () => void; leave: () => void };
 }
 
 export interface Hub {
@@ -88,6 +98,7 @@ export function showHub(
   onReplays: () => void = () => {},
   onMapEditor: () => void = () => {},
   tab: HubTab = 'lobby',
+  opts: HubOptions = {},
 ): Hub {
   root.innerHTML = '';
   const shell = el('div', 'menu hub');
@@ -128,10 +139,13 @@ export function showHub(
   const newsState = newNewsState();
   let lobby: Lobby | null = null;
 
+  if (opts.look) showLook(shopState, opts.look.id, { back: opts.look.back, leave: opts.look.leave });
+
   const ctx: HubContext = {
     busy: false,
     run: (fn) => void run(fn),
     go: (to) => go(to),
+    practice: (looks) => opts.tryPractice?.(looks),
     notify: (msg) => {
       status = msg;
       render();
@@ -155,6 +169,12 @@ export function showHub(
 
   const go = (to: HubTab, msg = '') => {
     if (!shell.isConnected) return;
+    // Leaving the Shop for somewhere else while visiting it from a room leaves the room.
+    if (to !== 'shop' && shopState.room) {
+      const room = shopState.room;
+      shopState.room = null;
+      room.leave();
+    }
     tab = to;
     status = msg;
     usage('page', { page: to });

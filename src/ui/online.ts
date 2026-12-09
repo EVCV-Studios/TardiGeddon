@@ -12,7 +12,9 @@ import { loadProfiles, matchNames } from './teams';
 import { chargeStyle, controls } from '../input/controls';
 import { savedScheme } from './menu';
 import { NetClient, serverUrl } from '../net/client';
-import { account, usableArenas, wornLooks } from '../account/session';
+import { account, refreshAccount, usableArenas, wornLooks } from '../account/session';
+import { markOnlineTry, noteSpotted, onlineTry, onlineTryStarted } from '../account/tryOn';
+import { theirStyle } from './theirStyle';
 import { tierFor } from '../stats/rank';
 import { friendsPanel, showInvite } from './friends';
 import { myMaps } from './myMaps';
@@ -29,6 +31,17 @@ const REJOIN_KEY = 'tardigeddon.rejoin';
 export interface OnlineHooks {
   onBack: () => void;
   onStart: (client: NetClient, ls: Lockstep) => void;
+  /** Open a look from "Their style" on the Shop's item page (the room waits, and comes back with Back). */
+  onLook?: (client: NetClient, itemId: string) => void;
+}
+
+/** What the online screen gives back: the phone's back button, and ways for the page to let go of it. */
+export interface OnlineScreen {
+  back: () => void;
+  /** Stop listening to the room (the connection stays: another screen takes it over). */
+  detach: () => void;
+  /** Leave the room without going to the menu (the Shop took over from it). */
+  close: () => void;
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -41,11 +54,17 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 /** The host's map and world picks for the room (kept while the page is open). */
 const roomPick = { map: 'random', world: '' };
 
-/** Our team (the first saved team profile), as sent to the server. */
+/** Our team (the first saved team profile), as sent to the server, wearing the look marked for an online try (the server checks it). */
 function myTeam(): LobbyTeam {
   const p = loadProfiles()[0];
-  return { name: p.name, color: p.color, ...wornLooks(p), names: matchNames(p, 0), charge: chargeStyle(controls()) };
+  const team: LobbyTeam = { name: p.name, color: p.color, ...wornLooks(p), names: matchNames(p, 0), charge: chargeStyle(controls()) };
+  const tried = onlineTry();
+  if (tried) (team as unknown as Record<string, string>)[tried.kind] = tried.ref;
+  return team;
 }
+
+/** The look marked for an online try, to send along with the team. */
+const tryId = (): string | undefined => onlineTry()?.id;
 
 /** Remember the room so a dropped connection (or reload) can rejoin our slot. */
 export function saveRejoin(code: string, token: string): void {
@@ -73,7 +92,7 @@ export function showOnline(
   root: HTMLElement,
   hooks: OnlineHooks,
   opts: { client?: NetClient; code?: string; room?: Extract<ServerMsg, { t: 'room' }> } = {},
-): { back: () => void } {
+): OnlineScreen {
   root.innerHTML = '';
   const menu = el('div', 'menu');
   const card = el('div', 'menu-card online');
@@ -85,19 +104,26 @@ export function showOnline(
   let off: (() => void) | null = null;
   const status = el('p', 'online-status');
 
-  const leave = () => {
+  /** Let go of the room (no menu): the connection closes and the rejoin is forgotten. */
+  const close = () => {
     stopQueueClock();
     off?.();
+    off = null;
     client?.close();
     try {
       sessionStorage.removeItem(REJOIN_KEY);
     } catch {
       /* ignore */
     }
+  };
+  const leave = () => {
+    close();
     hooks.onBack();
   };
   /** What the phone's back button does on the current screen. */
   let backAction = leave;
+  /** The slot whose style is on show (-1: the room itself). */
+  let styling = -1;
 
   const listen = (c: NetClient) => {
     off?.();
@@ -109,10 +135,20 @@ export function showOnline(
         stopQueueClock();
         // Watchers have no slot to come back to.
         if (msg.you >= 0) saveRejoin(msg.code, msg.token);
-        if (!msg.started) renderLobby(msg);
+        // (Someone joining while you look at a player's style doesn't throw you out of it.)
+        if (!msg.started) {
+          if (styling >= 0) renderStyle(msg, styling);
+          else renderLobby(msg);
+        }
       } else if (msg.t === 'start') {
         stopQueueClock();
         off?.();
+        // The match is on: an online try is used (the server counts it), and the looks others wear are kept for the Shop.
+        noteSpotted(msg.teams, msg.you);
+        if (onlineTry()) {
+          onlineTryStarted();
+          void refreshAccount();
+        }
         hooks.onStart(c, Lockstep.start(msg.seed, msg.scheme, msg.teams, msg.you));
       } else if (msg.t === 'snapshot') {
         // Rejoined a match in progress.
@@ -129,7 +165,7 @@ export function showOnline(
   const joinRoom = async (code: string) => {
     const c = await connect();
     const re = loadRejoin();
-    c?.join(code, myTeam(), re && re.code === code ? re.token : undefined);
+    c?.join(code, myTeam(), re && re.code === code ? re.token : undefined, tryId());
   };
 
   const connect = async (): Promise<NetClient | null> => {
@@ -181,17 +217,28 @@ export function showOnline(
     const heading = card.firstElementChild!;
     const [colA, colB] = columns();
     colA.append(heading, who, el('p', 'online-note', t('You play as your first team. Edit it from the main menu.')));
+    // A look marked in the Shop ("Wear it online"): said here, where it matters, with a way out.
+    const trying = onlineTry();
+    if (trying) {
+      const note = el('p', 'online-note online-try', t('Trying {name} this match. Everyone sees it.', { name: t(trying.name) }));
+      const no = el('button', 'hud-btn online-try-off', t('Not this time'));
+      no.onclick = () => {
+        markOnlineTry(null);
+        renderEntry();
+      };
+      colA.append(note, no);
+    }
 
     const quick = el('button', 'big-btn', t('⚡ Quick play'));
     quick.onclick = async () => {
       const c = await connect();
-      c?.quick(myTeam());
+      c?.quick(myTeam(), tryId());
     };
     const or = el('p', 'online-note', t('or play with friends:'));
     const create = el('button', 'big-btn secondary', t('Create a room'));
     create.onclick = async () => {
       const c = await connect();
-      c?.create(myTeam());
+      c?.create(myTeam(), tryId());
     };
     const joinRow = el('div', 'join-row');
     const code = el('input', 'code-input');
@@ -208,7 +255,7 @@ export function showOnline(
       }
       const c = await connect();
       const re = loadRejoin();
-      c?.join(v, myTeam(), re && re.code === v ? re.token : undefined);
+      c?.join(v, myTeam(), re && re.code === v ? re.token : undefined, tryId());
     };
     code.onkeydown = (e) => {
       if (e.key === 'Enter') join.click();
@@ -299,7 +346,28 @@ export function showOnline(
     card.append(cpu, status, cancel);
   };
 
+  /** "Their style": every look a player's team wears, each one a tap away from the Shop's page for it. */
+  const renderStyle = (room: Extract<ServerMsg, { t: 'room' }>, idx: number) => {
+    const slot = room.slots[idx];
+    if (!slot) return renderLobby(room);
+    styling = idx;
+    const toRoom = () => renderLobby(client?.room ?? room);
+    backAction = toRoom;
+    card.innerHTML = '';
+    card.dataset.screen = 'style';
+    const head = el('div', 'their-head');
+    const pic = el('span', 'their-pic');
+    pic.innerHTML = mascotSvg(shown(slot.team.color), slot.team.hat, slot.team.skin, slot.team.face);
+    const name = el('h1', 'title-small', t('{name}’s style', { name: slotName(slot) })); // player text: never innerHTML
+    const back = el('button', 'hud-btn', t('← Back to the room'));
+    back.onclick = toRoom;
+    head.append(pic, name, back);
+    const grid = theirStyle(slot.team, (id) => client && hooks.onLook?.(client, id));
+    card.append(head, grid, el('p', 'online-note', t('Tap a look to see it in the Shop, and try it on.')));
+  };
+
   const renderLobby = (room: Extract<ServerMsg, { t: 'room' }>) => {
+    styling = -1;
     backAction = leave;
     card.innerHTML = '';
     card.dataset.screen = 'room';
@@ -329,8 +397,11 @@ export function showOnline(
     room.slots.forEach((s, i) => {
       const row = el('div', 'lobby-slot' + (s.connected ? '' : ' gone'));
       row.style.setProperty('--team', hex(shown(s.team.color)));
-      const pic = el('span', 'lobby-pic');
+      // Tap the tardigrade to see each look the team wears ("Their style").
+      const pic = el('button', 'lobby-pic');
       pic.innerHTML = mascotSvg(shown(s.team.color), s.team.hat, s.team.skin, s.team.face);
+      pic.setAttribute('aria-label', t('See the style of {name}', { name: slotName(s) }));
+      pic.onclick = () => renderStyle(room, i);
       const name = el('span', 'lobby-name', slotName(s)); // player text: never innerHTML
       const tag = el('span', 'lobby-tag', s.cpu ? t('🤖 CPU') : s.host ? t('👑 Host') : i === room.you ? t('You') : '👤');
       if (i === room.you && !s.cpu) tag.textContent = s.host ? t('👑 You') : t('You');
@@ -417,6 +488,7 @@ export function showOnline(
     } else {
       colB.append(el('p', 'online-note', room.you < 0 ? t('👀 You’re watching. The match shows here when the host starts it.') : t('Waiting for the host to start the match…')));
     }
+    if (room.slots.length > 1) colB.append(el('p', 'online-note online-hint', t('Tap a tardigrade to see their style.')));
     if (room.you >= 0 && account().me?.user) colB.append(friendsPanel({ inRoom: true, onJoin: (c) => void joinRoom(c) }));
     const back = el('button', 'hud-btn online-back', room.you < 0 ? t('Stop watching') : t('Leave room'));
     back.onclick = leave;
@@ -431,5 +503,13 @@ export function showOnline(
   } else {
     renderEntry();
   }
-  return { back: () => backAction() };
+  return {
+    back: () => backAction(),
+    detach: () => {
+      stopQueueClock();
+      off?.();
+      off = null;
+    },
+    close,
+  };
 }

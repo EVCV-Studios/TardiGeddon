@@ -10,7 +10,8 @@ import type { UnspentRow } from '../shop/japan';
 import type { UsageReport } from '../usage/catalog';
 import { serverUrl, setTicketSource } from '../net/client';
 import { authToken, saveAuthToken, signsInWithToken } from './token';
-import { canUse, unlockedWeapons } from '../shop/catalog';
+import { canUse, shopItem, unlockedWeapons, type ItemKind } from '../shop/catalog';
+import { ONLINE_TRY_KINDS, cleanWishes } from '../shop/tryOn';
 import { withEveryone } from '../shop/prizeRules';
 import { isNativeApp } from '../native';
 import { App } from '@capacitor/app';
@@ -52,6 +53,10 @@ export interface MeResponse {
   appStore?: boolean;
   /** The player's control settings, if they've saved any (input/controls.ts). */
   controls?: unknown;
+  /** Online tries (src/shop/tryOn.ts): how many are left of ONLINE_TRIES, and the looks tried so far (oldest first). Signed in only. */
+  tries?: { left: number; used: string[] };
+  /** The wish list (up to WISH_MAX look ids; POST /api/wishes saves it). Signed in only. */
+  wishes?: string[];
   /** Player level (src/shop/levels.ts): XP, level, and how far into it; coins from levels reached that wait for a confirmed email. */
   level?: { xp: number; level: number; into: number; need: number; coinsWaiting?: number };
   /** Today's goals and Moss stamps (src/shop/goals.ts). */
@@ -247,7 +252,47 @@ export function ownedItems(): string[] {
   // Plus the looks everyone has (EVERYONE_ITEMS), signed in or not, and event hats kept here.
   const mine = me ? me.owned : storedList(OWNED_KEY);
   const kept = storedList(EVENT_KEY).filter((x) => !mine.includes(x));
-  return withEveryone([...mine, ...kept]);
+  // Plus the looks being tried in a practice match (until the player leaves it).
+  return withEveryone([...mine, ...kept, ...trying.filter((x) => !mine.includes(x) && !kept.includes(x))]);
+}
+
+/**
+ * Looks being tried in a practice match (docs/SHOP_REWORK.md §3): counted as owned until the
+ * player leaves practice, so everything that draws a look shows them. Never saved to a team,
+ * and online matches never see them (only the server's online try does).
+ */
+let trying: string[] = [];
+
+/** Start trying these looks (shop ids): for the practice match that's about to start. */
+export function tryLooks(ids: readonly string[]): void {
+  trying = ids.filter((id) => !!shopItem(id));
+}
+
+/** Done trying: everything back to what the player owns. */
+export function stopTrying(): void {
+  trying = [];
+}
+
+/** The look being tried of one kind (its ref), if any. */
+export function triedRef(kind: ItemKind): string | undefined {
+  for (const id of trying) {
+    const item = shopItem(id);
+    if (item?.kind === kind) return item.ref;
+  }
+  return undefined;
+}
+
+/** The kinds of look a team wears (the same names as TeamProfile's looks). */
+export type TeamLook = (typeof ONLINE_TRY_KINDS)[number];
+
+/** The team looks being tried, by kind, to lay over the player's team for practice. */
+export function triedTeamLooks(): Partial<Record<TeamLook, string>> {
+  const out: Partial<Record<TeamLook, string>> = {};
+  for (const kind of ONLINE_TRY_KINDS) {
+    const ref = triedRef(kind);
+    if (ref !== undefined) out[kind] = ref;
+  }
+  return out;
 }
 
 /**
@@ -317,7 +362,7 @@ export function usableArenas(): string[] {
  * random each match; one this device hasn't unlocked falls back to the meadow.
  */
 export function wearArena(): string {
-  const id = chosenArena();
+  const id = triedRef('arena') ?? chosenArena();
   if (id === SURPRISE_ARENA) {
     // During a seasonal event, its world comes up half the time.
     const season = currentSeason();
@@ -334,7 +379,7 @@ export const chooseMusic = (id: string): void => musicChoice.set(id);
 
 /** The match music to actually play: a track this device hasn't unlocked falls back to the standard one. */
 export function wearMusic(): string {
-  const id = chosenMusic();
+  const id = triedRef('music') ?? chosenMusic();
   return canUse('music', id, ownedItems()) ? id : 'classic';
 }
 
@@ -344,7 +389,7 @@ export const chooseSounds = (id: string): void => soundsChoice.set(id);
 
 /** The sound pack to actually use. */
 export function wearSounds(): string {
-  const id = chosenSounds();
+  const id = triedRef('sound') ?? chosenSounds();
   return canUse('sound', id, ownedItems()) ? id : 'classic';
 }
 
@@ -354,7 +399,7 @@ export const chooseHud = (id: string): void => hudChoice.set(id);
 
 /** The HUD theme to actually use. */
 export function wearHud(): string {
-  const id = chosenHud();
+  const id = triedRef('hud') ?? chosenHud();
   return canUse('hud', id, ownedItems()) ? id : 'classic';
 }
 
@@ -1083,6 +1128,24 @@ export function saveControls(c: Controls): Promise<'account' | 'visit'> {
       );
     }, 500);
   });
+}
+
+/**
+ * Save the wish list on the account (docs/SHOP_REWORK.md §3): the list changes on screen at
+ * once, and goes back to what it was if the server says no. Returns what the server kept.
+ */
+export async function saveWishes(list: readonly string[]): Promise<string[]> {
+  const was = me;
+  if (me) set({ ...me, wishes: [...list] });
+  try {
+    const r = await call<{ wishes: string[] }>('/api/wishes', { wishes: [...list] });
+    const kept = cleanWishes(r.wishes);
+    if (me) set({ ...me, wishes: kept });
+    return kept;
+  } catch (e) {
+    if (me && was) set({ ...me, wishes: was.wishes });
+    throw e;
+  }
 }
 
 /** A leaderboard row (server/challenges.ts). */

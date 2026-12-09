@@ -4,7 +4,9 @@
 // counts on this device with the same rules and pays nothing, and says so.
 // Quiet by design: one line, no pop-ups, no dots, nothing lost by staying away.
 
-import { account, onAccountChange } from '../account/session';
+import { account, onAccountChange, ownedItems } from '../account/session';
+import { wishList } from '../account/tryOn';
+import { closestSlimeWish } from '../shop/fitting';
 import { GOALS, GOAL_SLIME, STAMP_EVERY, STAMP_SLIME, advance, dailyGoals, stampsToNext, type GoalFacts, type GoalShown, type TodayShown } from '../shop/goals';
 import { t } from '../i18n/i18n';
 
@@ -102,6 +104,12 @@ export function mountToday(box: HTMLElement): void {
       if (g.carried) li.title = t('Carried over from an earlier day');
       list.append(li);
     }
+    // One line, only if the player wished for a look that costs Slime (earned by playing): how far off it is.
+    // Never a coin look, and never anything else.
+    const wish = signedIn ? closestSlimeWish(wishList(), ownedItems(), account().me?.wallet.slime ?? 0) : null;
+    const wishLine = wish
+      ? el('p', 'today-wish', `♡ ${wish.toGo > 0 ? t('{name}: {n} Slime to go', { name: t(wish.item.name), n: wish.toGo }) : t('{name}: you have enough Slime to unlock it', { name: t(wish.item.name) })}`)
+      : null;
     const foot = el(
       'p',
       'today-foot account-note',
@@ -112,7 +120,9 @@ export function mountToday(box: HTMLElement): void {
     const open = box.querySelector('details')?.open ?? !document.documentElement.hasAttribute('data-phone-menu');
     const d = el('details', 'today-details');
     d.open = open;
-    d.append(head, list, foot);
+    d.append(head, list);
+    if (wishLine) d.append(wishLine);
+    d.append(foot);
     box.replaceChildren(d);
   };
   draw();

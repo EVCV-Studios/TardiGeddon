@@ -929,6 +929,38 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     expect(((await me(cookie)).controls as Controls).keys.fire).toEqual(['Space']);
   });
 
+  it('keeps the wish list and the online tries on the account, and playerFor says how many tries are left', async () => {
+    expect((await post('/api/wishes', { wishes: ['hat:wizard'] })).status).toBe(401);
+    expect((await me('')).wishes).toBeUndefined();
+    expect((await me('')).tries).toBeUndefined();
+    const { cookie, id } = await signUp('wishes@example.com');
+    expect((await me(cookie)).wishes).toEqual([]);
+    expect((await me(cookie)).tries).toEqual({ left: 3, used: [] });
+    expect((await post('/api/wishes', { wishes: 'hat:wizard' }, cookie)).status).toBe(400);
+    accounts.resetLimits();
+    const saved = await post('/api/wishes', { wishes: ['hat:wizard', 'hat:wizard', 'nope', 7, 'hat:viking', 'skin:gold', 'hat:tophat'] }, cookie);
+    expect(saved.status).toBe(200);
+    const kept = ((await saved.json()) as { wishes: string[] }).wishes;
+    expect(kept).toHaveLength(3);
+    expect(kept).toEqual(['hat:wizard', 'hat:viking', 'skin:gold']);
+    expect((await me(cookie)).wishes).toEqual(kept);
+    // Saved a second time at once: slow down.
+    expect((await post('/api/wishes', { wishes: [] }, cookie)).status).toBe(429);
+    // Tries are counted per account, and playerFor passes what is left to the game server.
+    expect(await accounts.useTry(id, 'hat:wizard')).toBe(2);
+    expect((await me(cookie)).tries).toEqual({ left: 2, used: ['hat:wizard'] });
+    expect((await accounts.playerFor({ cookie })).triesLeft).toBe(2);
+    expect((await accounts.playerFor({})).triesLeft).toBeUndefined();
+    await accounts.useTry(id, 'skin:gold');
+    await accounts.useTry(id, 'hat:viking');
+    expect(await accounts.useTry(id, 'hat:tophat')).toBeNull();
+    expect((await me(cookie)).tries).toEqual({ left: 0, used: ['hat:wizard', 'skin:gold', 'hat:viking'] });
+    // Deleting the account takes both with it.
+    expect((await post('/api/auth/delete-user', { password: 'correct horse' }, cookie)).status).toBe(200);
+    expect((await accounts.db.query('SELECT 1 FROM online_try WHERE user_id = $1', [id])).rowCount).toBe(0);
+    expect((await accounts.db.query('SELECT 1 FROM wish_list WHERE user_id = $1', [id])).rowCount).toBe(0);
+  });
+
   it('keeps lifetime stats: online and CPU games, streaks, pops, damage and own goals', async () => {
     const { cookie, id } = await signUp('seven@example.com');
     expect((await me(cookie)).stats.onlinePlayed).toBe(0);

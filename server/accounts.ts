@@ -5,6 +5,7 @@
 //   POST /api/stripe/webhook  Stripe tells us a payment completed / was refunded
 //   GET  /api/app/social, /api/app/return, POST /api/app/redeem
 //                         Apple sign-in for the Android app, in a browser tab
+//   POST /api/wishes      save the wish list (up to 3 looks); /api/me tells the wish list and online tries left (server/tryOn.ts)
 //   POST /api/ws-ticket   a one-use ticket to join online play (the iOS app, which has no cookie)
 //   POST /api/shop/google, /api/shop/apple
 //                         coin packs bought in the Android / iOS app, checked and granted once
@@ -24,6 +25,8 @@ import { withEveryone } from '../src/shop/prizeRules';
 import { creatorCodeOf, creatorReports, migrateCreators, normaliseCreatorCode, recordCreatorPayout, saveCreator } from './creators';
 import { earnChallengeXp, earnXp, levelNews, levelOf, levelStatus, migrateLevels } from './levels';
 import { migrateGoals, purgeGoals, recordGoals, todayStatus } from './goals';
+import { migrateTryOn, saveWishes, triesOf, useTry, wishesOf } from './tryOn';
+import { cleanWishes } from '../src/shop/tryOn';
 import { earlyBirdRule, enterInvite, founderRule, grantEarlyBird, grantFounder, inviteNews, inviteStatus, isCreator, isEarlyBird, isFounder, migrateRewards, packBadge, peekInvite, settleInvite } from './rewards';
 import { challengeDay, isChallengeKind } from '../src/challenge/daily';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
@@ -326,6 +329,7 @@ export async function createAccounts(
   await migrateRewards(db);
   await migrateLevels(db);
   await migrateGoals(db);
+  await migrateTryOn(db);
   await migratePrizes(db);
   await migrateNewsletter(db);
   // Once: accounts subscribed by the old rule confirm by email like everyone else (needs email to send).
@@ -991,6 +995,21 @@ export async function createAccounts(
     json(res, 200, { ok: true });
   }
 
+  /** When each player last saved their wish list, to hold them to one save a second. */
+  const lastWish = new Map<string, number>();
+
+  /** Save the wish list (up to WISH_MAX looks, shop ids only) and send back what was kept. */
+  async function saveWishList(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    const user = await userFrom(req.headers);
+    if (!user) return json(res, 401, { error: tk('Please sign in first.') });
+    const body = await readJson(req);
+    if (!body || !Array.isArray(body.wishes)) return json(res, 400, { error: tk('Bad request.') });
+    const now = Date.now();
+    if (now - (lastWish.get(user.id) ?? 0) < 1000) return json(res, 429, { error: tk('Please wait a moment and try again.') });
+    lastWish.set(user.id, now);
+    json(res, 200, { wishes: await saveWishes(db, user.id, cleanWishes(body.wishes)) });
+  }
+
   /** Gift-code tries per player per minute: codes can't be guessed by brute force. */
   const redeemTries = new Map<string, { at: number; n: number }>();
 
@@ -1452,6 +1471,9 @@ export async function createAccounts(
           };
           if (user) {
             me.controls = await controlsOf(db, user.id);
+            // Online tries left (and the looks tried) and the wish list (server/tryOn.ts).
+            me.tries = await triesOf(db, user.id);
+            me.wishes = await wishesOf(db, user.id);
             // The Founder and Early bird packs, the first time a founder or early bird is
             // seen (founders get both; then what they own is out of date: read it again).
             const founder = isFounder(founders, user);
@@ -1541,6 +1563,8 @@ export async function createAccounts(
           await suggestionsAdminApi(req, res, path);
         } else if (path === '/api/settings' && req.method === 'POST') {
           await saveSettings(req, res);
+        } else if (path === '/api/wishes' && req.method === 'POST') {
+          await saveWishList(req, res);
         } else if (path === '/api/stats/match' && req.method === 'POST') {
           await reportCpuMatch(req, res);
         } else if (path === '/api/invite' && req.method === 'POST') {
@@ -1600,14 +1624,14 @@ export async function createAccounts(
     /** Email the owner if Japan's unspent coins reached a new alert level (also runs hourly). */
     checkJapan,
     /** Who these request headers (cookie) or online-play ticket belong to, and what they own; nobody if signed out. */
-    async playerFor(headers: IncomingHttpHeaders, ticket?: string | null): Promise<{ userId?: string; owned: string[]; rating?: number; level?: number; badge?: 'founder' | 'earlybird' | 'creator' | 'winner' | 'supporter' | 'patron' }> {
+    async playerFor(headers: IncomingHttpHeaders, ticket?: string | null): Promise<{ userId?: string; owned: string[]; triesLeft?: number; rating?: number; level?: number; badge?: 'founder' | 'earlybird' | 'creator' | 'winner' | 'supporter' | 'patron' }> {
       // The sign-in cookie (website, Android app), else a ticket (iOS app).
       const userId = (await userFrom(headers))?.id ?? takeTicket(ticket);
       if (!userId) return { owned: withEveryone([]) };
       const r = (await ratingsOf(db, [userId])).get(userId)!;
       // A creator's ⭐ comes first; then 🏆 (a contest's Launch Winner); then 💖 or 💛 (supporter packs); then 🌱 or 🐣.
       const badge = (await isCreator(db, userId)) ? 'creator' : (await winnerBadge(db, userId)) ? 'winner' : ((await supporterBadge(db, userId)) ?? (await packBadge(db, userId)));
-      return { userId, owned: withEveryone(await ownedItems(db, userId)), rating: r.rating, level: await levelOf(db, userId), ...(badge ? { badge } : {}) };
+      return { userId, owned: withEveryone(await ownedItems(db, userId)), rating: r.rating, level: await levelOf(db, userId), triesLeft: (await triesOf(db, userId)).left, ...(badge ? { badge } : {}) };
     },
     /** The game server says who's online and passes on invites. */
     setPresence(p: Presence): void {
@@ -1625,11 +1649,16 @@ export async function createAccounts(
       for (const r of results) await settleInvite(db, r.userId);
       if (results.length >= 2 && results.every((r) => r.ranked)) await rateMatch(db, results);
     },
+    /** An online try is used (a look worn in a match that started): the tries left, or null if the account had none. */
+    async useTry(userId: string, item: string): Promise<number | null> {
+      return useTry(db, userId, item);
+    },
     /** Count something for the anonymous play statistics (docs/USAGE.md): never who. */
     countUsage: usage.count,
     /** Tests only: forget the per-player rate limits. */
     resetLimits(): void {
       lastReport.clear();
+      lastWish.clear();
       lastRun.clear();
       friendAsks.clear();
       lastInvite.clear();

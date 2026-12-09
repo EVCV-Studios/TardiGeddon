@@ -225,8 +225,8 @@ export function danceSvg(id: string, teamColor = 0xe04848, hat = 'beanie', skin 
     bow: '<path d="M-6 -28 A24 24 0 0 1 26 -6"/><path d="M26 -6 l-1 -7 m1 7 l-7 0"/>',
   };
   return `<svg viewBox="-40 -30 80 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`
-    + `<g fill="none" stroke="${hex(teamColor)}" stroke-width="2.5" stroke-linecap="round">${marks[id] ?? marks.classic}</g>`
-    + `<g transform="${pose[id] ?? pose.classic}">${mascotSvg(teamColor, hat, skin).replace('<svg ', '<svg x="-26" y="-20" width="52" height="40" ')}</g></svg>`;
+    + `<g class="mv-marks" fill="none" stroke="${hex(teamColor)}" stroke-width="2.5" stroke-linecap="round">${marks[id] ?? marks.classic}</g>`
+    + `<g transform="${pose[id] ?? pose.classic}"><g class="mv mv-d-${pose[id] ? id : 'classic'}">${mascotSvg(teamColor, hat, skin).replace('<svg ', '<svg x="-26" y="-20" width="52" height="40" ')}</g></g></svg>`;
 }
 
 /** A gravestone, as left where a tardigrade popped. */
@@ -277,8 +277,8 @@ export function partySvg(id: string, teamColor = 0xe04848, hat = 'beanie', skin 
     }
   };
   return `<svg viewBox="-40 -30 80 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`
-    + `<g transform="translate(0 14)">${mascotSvg(teamColor, hat, skin, face).replace('<svg ', '<svg x="-18" y="-16" width="36" height="27" ')}</g>`
-    + SPOTS.map(([x, y, turn], i) => bit(x, y, turn, i)).join('')
+    + `<g transform="translate(0 14)"><g class="mv mv-cheer">${mascotSvg(teamColor, hat, skin, face).replace('<svg ', '<svg x="-18" y="-16" width="36" height="27" ')}</g></g>`
+    + SPOTS.map(([x, y, turn], i) => `<g class="mv mv-fall" style="--i:${i}">${bit(x, y, turn, i)}</g>`).join('')
     + `</svg>`;
 }
 
@@ -299,7 +299,7 @@ export function popSvg(id: string, teamColor = 0xe04848): string {
     stars: around(6, 18, (x, y, i) => star(x, y - 2, 4.4, i % 2 ? '#fff3a0' : '#ffd84a', i)) + word(t('KO!')),
     rainbow: `<circle cx="0" cy="4" r="9" fill="#fff3c4"/>` + around(12, 20, (x, y, i) => `<circle cx="${x}" cy="${y}" r="2.8" fill="${hex(RAINBOW[i % RAINBOW.length])}" stroke="${INK}" stroke-width="1"/>`) + word(t('POP!')),
   };
-  return `<svg viewBox="-40 -30 80 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${art[id] ?? art.classic}</svg>`;
+  return `<svg viewBox="-40 -30 80 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g class="mv mv-pop">${art[id] ?? art.classic}</g></svg>`;
 }
 
 /** A parachute (render/gear.ts CHUTES) with your tardi hanging under it, in game units round the tardi (like drawChute). */
@@ -323,9 +323,9 @@ export function chuteSvg(id: string, teamColor = 0xe04848, hat = 'beanie', skin 
       `<path d="M-22 -27 Q-22 -52 0 -52 Q22 -52 22 -27 Q16.5 -23 11 -27 Q5.5 -23 0 -27 Q-5.5 -23 -11 -27 Q-16.5 -23 -22 -27 Z" fill="#f6a8d8" fill-opacity=".85" stroke="${INK}" stroke-width="1.6"/><circle cx="-5" cy="-34" r="1.3" fill="${INK}"/><circle cx="5" cy="-34" r="1.3" fill="${INK}"/><path d="M-2 -31 Q0 -29.5 2 -31" fill="none" stroke="${INK}" stroke-width=".9"/>`,
   };
   return `<svg viewBox="-40 -30 80 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`
-    + `<g transform="translate(0 22) scale(0.9)" stroke-linejoin="round" stroke-linecap="round">${art[id] ?? art.classic}</g>`
+    + `<g class="mv mv-float"><g transform="translate(0 22) scale(0.9)" stroke-linejoin="round" stroke-linecap="round">${art[id] ?? art.classic}</g>`
     + mascotSvg(teamColor, hat, skin, face).replace('<svg ', '<svg x="-15" y="10" width="30" height="22" ')
-    + `</svg>`;
+    + `</g></svg>`;
 }
 
 /** A rope (render/gear.ts ROPES): your tardi swinging on it from a rock. */
@@ -352,8 +352,9 @@ export function ropeSvg(id: string, teamColor = 0xe04848, hat = 'beanie', skin =
   };
   return `<svg viewBox="-40 -30 80 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`
     + `<path d="M-40 -30 H-16 Q-20 -22 -30 -20 Q-38 -20 -40 -24 Z" fill="#8a7a6a" stroke="${INK}" stroke-width="1.6"/>`
-    + `<g stroke-linecap="round">${art[id] ?? art.classic}</g><circle cx="${x0}" cy="${y0}" r="2.6" fill="#f4f1ff" stroke="${INK}" stroke-width="1.2"/>`
-    + `<g transform="rotate(-25 14 16)">${mascotSvg(teamColor, hat, skin, face).replace('<svg ', '<svg x="-2" y="6" width="32" height="24" ')}</g>`
+    + `<g class="mv mv-swing"><g stroke-linecap="round">${art[id] ?? art.classic}</g>`
+    + `<g transform="rotate(-25 14 16)">${mascotSvg(teamColor, hat, skin, face).replace('<svg ', '<svg x="-2" y="6" width="32" height="24" ')}</g></g>`
+    + `<circle cx="${x0}" cy="${y0}" r="2.6" fill="#f4f1ff" stroke="${INK}" stroke-width="1.2"/>`
     + `</svg>`;
 }
 
@@ -398,7 +399,7 @@ export function trailSvg(id: string, teamColor = 0xe04848): string {
   };
   return `<svg viewBox="-40 -30 80 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`
     + `<path d="M-40 30 Q-34 20 -26 26 T-12 24 V30Z" fill="#8a7a6a" stroke="${INK}" stroke-width="1.4"/>`
-    + pts.map(([x, y, k], i) => bead(x, y, 0.3 + 0.7 * k, i)).join('')
+    + pts.map(([x, y, k], i) => `<g class="mv mv-bead" style="--i:${i}">${bead(x, y, 0.3 + 0.7 * k, i)}</g>`).join('')
     + `<circle cx="31" cy="4" r="4.2" fill="#3a3036" stroke="${INK}" stroke-width="1.4"/>`
     + `</svg>`;
 }

@@ -15,11 +15,14 @@ import { giftName, giftsTab, newGiftsState, openGiftDialog, type GiftsState } fr
 import { loadProfiles, saveProfiles, updateProfile } from './teams';
 import { legalLink, withNodes } from './account';
 import { WEAPONS } from '../sim/weapons';
-import { BUNDLES, COIN_PACKS, SHOP_ITEMS, SUPPORTER_PACKS, SUPPORTER_SALE, canBuy, giftable, bundlePrice, bundleValue, shopItem, promoItem, coinValue, formatNumber, formatPrice, packTotal, pencePerCoin, type Bundle, type CoinPack, type ShopItem, type SupporterPack } from '../shop/catalog';
+import { BUNDLES, COIN_PACKS, SHOP_ITEMS, SUPPORTER_PACKS, SUPPORTER_SALE, canBuy, giftable, bundlePrice, bundleValue, shopItem, promoItem, coinValue, formatNumber, formatPrice, packTotal, pencePerCoin, type Bundle, type CoinPack, type ItemKind, type ShopItem, type SupporterPack } from '../shop/catalog';
 import { isNativeApp } from '../native';
 import { appStoreName, storePrices } from '../shop/storeBilling';
 import { ageSignal, coinRules, onAgeSignalStale, type AgeSignal } from '../shop/ageSignals';
-import { buyCoins, buyCoinsInApp, restoreAppStorePurchases, chooseArena, chooseMusic, chooseSounds, chooseHud, chosenArena, chosenHud, chosenMusic, chosenSounds, managePurchases, unlock, wearFace, wearHat, wearSkin, type MeResponse } from '../account/session';
+import { apiBase, buyCoins, buyCoinsInApp, restoreAppStorePurchases, chooseArena, chooseMusic, chooseSounds, chooseHud, chosenArena, chosenHud, chosenMusic, chosenSounds, managePurchases, unlock, wearFace, wearHat, wearSkin, type MeResponse } from '../account/session';
+import { clearFitting, fittingRoom, markOnlineTry, onlineTry, spottedLooks, swapWishFor, takeOff, toggleWish, tryLook, wishList, wishesToGet } from '../account/tryOn';
+import { NOT_IN_PRACTICE, canFit, cheaperSet, fitted, fittingWorn, total, unlockCheck } from '../shop/fitting';
+import { ONLINE_TRIES, canTryOnline } from '../shop/tryOn';
 import type { TeamProfile } from './teams';
 import type { HubContext } from './hub';
 import { lang, t } from '../i18n/i18n';
@@ -68,6 +71,10 @@ export interface ShopState {
   /** Where the catalogue was scrolled to, on which tab (or phone page). */
   scroll: { key: string; top: number };
   gifts: GiftsState;
+  /** The look the player wants to wish for while the list is full: they pick which wish makes way (an item id). */
+  swap: string | null;
+  /** Opened from an online room ("Their style"): Back goes back to the room, and leaving the Shop leaves it. */
+  room: { back: () => void; leave: () => void } | null;
 }
 
 export const newShopState = (): ShopState => ({
@@ -81,7 +88,19 @@ export const newShopState = (): ShopState => ({
   bundle: null,
   scroll: { key: 'all', top: 0 },
   gifts: newGiftsState(),
+  swap: null,
+  room: null,
 });
+
+/** Open a look on the Shop's item page from an online room's "Their style" (Back returns to the room). */
+export function showLook(state: ShopState, id: string, room: NonNullable<ShopState['room']>): void {
+  const item = shopItem(id);
+  if (!item) return;
+  state.category = item.kind;
+  state.group = GROUPS.find((g) => g.kinds.includes(item.kind))?.id ?? null;
+  openItem(state, item);
+  state.room = room;
+}
 
 /** Open a tab of the Shop: on phones, its list page. */
 export function showCategory(state: ShopState, c: Category): void {
@@ -107,6 +126,12 @@ function openItem(state: ShopState, item: ShopItem | null, bundle: Bundle | null
 export function shopBack(state: ShopState): boolean {
   if (!phoneMenu()) return false;
   if (state.view === 'item') {
+    if (state.room) {
+      const room = state.room;
+      state.room = null;
+      room.back();
+      return true;
+    }
     state.view = state.from;
     state.preview = null;
     state.bundle = null;
@@ -131,32 +156,56 @@ export function priceLabel(item: ShopItem): string {
   return item.coins !== undefined ? `🪙 ${formatNumber(item.coins)}` : `🟢 ${formatNumber(item.slime ?? 0)}`;
 }
 
-/** The picture for an item: your team's tardi wearing it, or the weapon's icon. */
-export function itemArt(item: ShopItem | null): string {
-  const team = loadProfiles()[0];
-  if (!item) return mascotSvg(team.color, wearHat(team.hat), wearSkin(team.skin), wearFace(team.face));
-  if (item.kind === 'hat') return mascotSvg(team.color, item.ref, wearSkin(team.skin), wearFace(team.face));
-  if (item.kind === 'skin') return mascotSvg(team.color, wearHat(team.hat), item.ref, wearFace(team.face));
-  if (item.kind === 'aim') return aimSvg(item.ref, team.color);
-  if (item.kind === 'fx') return fxSvg(item.ref);
-  if (item.kind === 'dance') return danceSvg(item.ref, team.color, wearHat(team.hat), wearSkin(team.skin));
-  if (item.kind === 'grave') return graveSvg(item.ref, team.color);
-  if (item.kind === 'face') return mascotSvg(team.color, wearHat(team.hat), wearSkin(team.skin), item.ref);
-  if (item.kind === 'oops') return oopsSvg(team.color, wearHat(team.hat), wearSkin(team.skin), item.ref);
-  if (item.kind === 'party') return partySvg(item.ref, team.color, wearHat(team.hat), wearSkin(team.skin), wearFace(team.face));
-  if (item.kind === 'pop') return popSvg(item.ref, team.color);
-  if (item.kind === 'chute') return chuteSvg(item.ref, team.color, wearHat(team.hat), wearSkin(team.skin), wearFace(team.face));
-  if (item.kind === 'rope') return ropeSvg(item.ref, team.color, wearHat(team.hat), wearSkin(team.skin), wearFace(team.face));
-  if (item.kind === 'trail') return trailSvg(item.ref, team.color);
-  if (item.kind === 'splash') return splashArt(item.ref, team.color);
-  if (item.kind === 'emote') return emoteArt(item.ref);
-  if (item.kind === 'tag') return tagSvg(item.ref, team.color, wearHat(team.hat), wearSkin(team.skin), wearFace(team.face));
-  if (item.kind === 'arena') return arenaSvg(item.ref);
-  if (item.kind === 'music') return musicSvg(item.ref);
-  if (item.kind === 'sound') return soundSvg(item.ref);
-  if (item.kind === 'hud') return hudSvg(item.ref);
-  return `<span class="shop-weapon-icon">${WEAPONS[item.ref]?.icon ?? '💥'}</span>`;
+/**
+ * How the tardigrade in a picture is dressed. By default as the player's own team is
+ * (colour, hat, skin, face); the fitting room and "Their style" say otherwise.
+ */
+export interface Dress {
+  color?: number;
+  hat?: string;
+  skin?: string;
+  face?: string;
 }
+
+/** The picture for a look (a kind and its id): a tardi wearing it, the marker, the blast, the trail... itself, or the weapon's icon. */
+export function kindArt(kind: ItemKind, ref: string, as: Dress = {}): string {
+  const team = loadProfiles()[0];
+  const color = as.color ?? team.color;
+  const hat = as.hat ?? wearHat(team.hat);
+  const skin = as.skin ?? wearSkin(team.skin);
+  const face = as.face ?? wearFace(team.face);
+  if (kind === 'hat') return mascotSvg(color, ref, skin, face);
+  if (kind === 'skin') return mascotSvg(color, hat, ref, face);
+  if (kind === 'aim') return aimSvg(ref, color);
+  if (kind === 'fx') return fxSvg(ref);
+  if (kind === 'dance') return danceSvg(ref, color, hat, skin);
+  if (kind === 'grave') return graveSvg(ref, color);
+  if (kind === 'face') return mascotSvg(color, hat, skin, ref);
+  if (kind === 'oops') return oopsSvg(color, hat, skin, ref);
+  if (kind === 'party') return partySvg(ref, color, hat, skin, face);
+  if (kind === 'pop') return popSvg(ref, color);
+  if (kind === 'chute') return chuteSvg(ref, color, hat, skin, face);
+  if (kind === 'rope') return ropeSvg(ref, color, hat, skin, face);
+  if (kind === 'trail') return trailSvg(ref, color);
+  if (kind === 'splash') return splashArt(ref, color);
+  if (kind === 'emote') return emoteArt(ref);
+  if (kind === 'tag') return tagSvg(ref, color, hat, skin, face);
+  if (kind === 'arena') return arenaSvg(ref);
+  if (kind === 'music') return musicSvg(ref);
+  if (kind === 'sound') return soundSvg(ref);
+  if (kind === 'hud') return hudSvg(ref);
+  return `<span class="shop-weapon-icon">${WEAPONS[ref]?.icon ?? '💥'}</span>`;
+}
+
+/** The picture for an item: your team's tardi wearing it (or what it is), or the weapon's icon. No item: your tardi as dressed. */
+export function itemArt(item: ShopItem | null, as: Dress = {}): string {
+  if (item) return kindArt(item.kind, item.ref, as);
+  const team = loadProfiles()[0];
+  return mascotSvg(as.color ?? team.color, as.hat ?? wearHat(team.hat), as.skin ?? wearSkin(team.skin), as.face ?? wearFace(team.face));
+}
+
+/** Looks that move: their picture plays on the item page (style.css, `.moving`), as the look does in a match. */
+const MOVING: readonly ItemKind[] = ['dance', 'party', 'pop', 'trail', 'oops', 'rope', 'chute'];
 
 const CATEGORIES: [Category, string][] = [
   ['all', tk('All')],
@@ -211,6 +260,16 @@ export function renderShop(me: MeResponse, ctx: HubContext, state: ShopState): H
     wallet.append(coinBox, slimeBox);
     side.append(wallet);
   }
+  if (state.room) {
+    // Opened from an online room's "Their style": one tap back to the room (phones: the top bar's Back).
+    const back = el('button', 'hud-btn shop-room-back', t('← Back to the room'));
+    back.onclick = () => {
+      const room = state.room!;
+      state.room = null;
+      room.back();
+    };
+    side.append(back);
+  }
   side.append(stage(me, ctx, state));
   if (!me.user) {
     const cta = el('div', 'shop-cta');
@@ -256,7 +315,7 @@ export function renderShop(me: MeResponse, ctx: HubContext, state: ShopState): H
     const items = SHOP_ITEMS.filter((i) => state.category === 'all' || i.kind === state.category);
     const grid = el('div', 'shop-grid');
     for (const item of items) grid.append(card(item, me, ctx, state));
-    if (state.category === 'all') body.append(featureBanner(me, ctx, state), el('h3', 'shop-section', t('🎁 Bundles')), bundleGrid(me, ctx, state), el('h3', 'shop-section', t('Everything')));
+    if (state.category === 'all') body.append(...shelves(me, ctx, state), featureBanner(me, ctx, state), el('h3', 'shop-section', t('🎁 Bundles')), bundleGrid(me, ctx, state), el('h3', 'shop-section', t('Everything')));
     body.append(
       grid,
       el('p', 'account-note', t('Earn Slime in every online game and in one-on-one games against the CPU (up to 200 Slime a day from CPU games). Unlocked weapons appear in the matches you start.')),
@@ -272,13 +331,26 @@ export function renderShop(me: MeResponse, ctx: HubContext, state: ShopState): H
   return page;
 }
 
-/** The preview stage: the picked item on your own tardi, and what you can do with it. */
+/**
+ * The preview stage: the picked item on your own tardi (wearing what's in the fitting room), what you
+ * can do with it, and the fitting room.
+ */
 function stage(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
+  const box = stageFor(me, ctx, state);
+  if (state.bundle) return box;
+  if (state.swap && state.swap !== state.preview?.id) state.swap = null;
+  // The swap choice and the fitting room go beside the words (phones) or under them.
+  if (state.swap) box.append(wishSwap(ctx, state));
+  if (fittingRoom().length) box.append(fittingBox(me, ctx, state));
+  return box;
+}
+
+function stageFor(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
   if (state.bundle) return bundleStage(state.bundle, me, ctx, state);
   const item = state.preview;
   const box = el('div', 'shop-stage');
-  const art = el('div', 'shop-stage-art');
-  art.innerHTML = itemArt(item);
+  const art = el('div', 'shop-stage-art' + (item && MOVING.includes(item.kind) ? ' moving' : ''));
+  art.innerHTML = itemArt(item, fittingWorn(fittingRoom()));
   box.append(art);
   const info = el('div', 'shop-stage-info');
   box.append(info);
@@ -287,12 +359,20 @@ function stage(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
     return box;
   }
   info.append(el('span', `rarity rarity-${item.rarity}`, rarityLabel(item)), el('b', '', t(item.name)), el('span', '', t(item.blurb)));
+  // An online try used it before: said once on its page, never on a results screen.
+  if (me.tries?.used.includes(item.id)) info.append(el('span', 'shop-tried', t('You tried this')));
 
   const action = el('div', 'shop-stage-action');
   info.append(action);
-  if (item.kind === 'music' || item.kind === 'sound') info.append(listenButton(item, ctx));
-  if (me.user && giftable(item.id)) info.append(giftButton(me, ctx, state, item.id, itemArt(item)));
   const owned = me.owned.includes(item.id);
+  const extras = el('div', 'shop-stage-extras');
+  // (With looks in the fitting room, practice is down there, with them.)
+  if (!owned && canFit(item)) extras.append(tryOnButton(item, ctx), ...(fittingRoom().length ? [] : [practiceButton(item, ctx)]));
+  if (!owned) extras.append(wishButton(item, ctx, state));
+  if (item.kind === 'music' || item.kind === 'sound') extras.append(listenButton(item, ctx));
+  if (me.user && giftable(item.id)) extras.append(giftButton(me, ctx, state, item.id, itemArt(item)));
+  if (extras.childElementCount) info.append(extras);
+  if (!owned && me.user && me.tries && me.tries.left > 0 && canTryOnline(item.id, me.owned) && apiBase()) info.append(onlineTryBox(item, me, ctx));
   if (owned) {
     action.append(el('span', 'shop-owned', t('Owned ✓')));
     if (item.kind === 'arena') {
@@ -425,6 +505,251 @@ function listenButton(item: ShopItem, ctx: HubContext): HTMLElement {
     ctx.rerender();
   };
   return b;
+}
+
+// ---- Try on: the fitting room, practice, online tries and the wish list (docs/SHOP_REWORK.md §3) ----
+
+/** "🪙 1,200", "🟢 300", or both. */
+function totalLabel(sum: { coins: number; slime: number }): string {
+  const parts: string[] = [];
+  if (sum.coins) parts.push(`🪙 ${formatNumber(sum.coins)}`);
+  if (sum.slime) parts.push(`🟢 ${formatNumber(sum.slime)}`);
+  return parts.join(' + ') || '🪙 0';
+}
+
+/** Put the look on your tardi on top of what's worn (and what's already in the fitting room), or take it off again. */
+function tryOnButton(item: ShopItem, ctx: HubContext): HTMLElement {
+  const on = fittingRoom().includes(item.id);
+  const b = el('button', 'hud-btn shop-tryon' + (on ? ' on' : ''), on ? t('Take off') : t('👗 Try on'));
+  b.setAttribute('aria-pressed', String(on));
+  b.onclick = () => {
+    if (on) takeOff(item.id);
+    else tryLook(item.id);
+    ctx.rerender();
+  };
+  return b;
+}
+
+/** A practice match wearing this look (and anything else in the fitting room): as often as you like, never saved. */
+function practiceButton(item: ShopItem | null, ctx: HubContext): HTMLElement {
+  const b = el('button', 'hud-btn shop-practice', t('🎮 Try in practice'));
+  b.disabled = ctx.busy;
+  b.onclick = () => {
+    if (item) tryLook(item.id);
+    ctx.practice([...fittingRoom()]);
+  };
+  return b;
+}
+
+/** ♡ Wish: pin the look to the wish list (up to three). A full list asks which wish makes way. */
+function wishButton(item: ShopItem, ctx: HubContext, state: ShopState): HTMLElement {
+  const on = wishList().includes(item.id);
+  const b = el('button', 'hud-btn shop-wish' + (on ? ' on' : ''), on ? t('♥ On your wish list') : t('♡ Wish'));
+  b.setAttribute('aria-pressed', String(on));
+  b.disabled = ctx.busy;
+  b.onclick = () =>
+    ctx.run(async () => {
+      state.swap = (await toggleWish(item.id)) ? null : item.id;
+    });
+  return b;
+}
+
+/** The wish list is full: pick the wish that makes way for the new one (on the page, not a pop-up). */
+function wishSwap(ctx: HubContext, state: ShopState): HTMLElement {
+  const item = state.preview!;
+  const box = el('div', 'wish-swap');
+  box.setAttribute('role', 'group');
+  box.setAttribute('aria-label', t('Wish list'));
+  box.append(el('p', '', t('Your wish list is full. Which one should make way for {name}?', { name: t(item.name) })));
+  const row = el('div', 'wish-swap-row');
+  for (const id of wishList()) {
+    const wish = shopItem(id);
+    if (!wish) continue;
+    const b = el('button', 'hud-btn wish-swap-btn');
+    const art = el('span', 'wish-swap-art');
+    art.innerHTML = itemArt(wish);
+    b.append(art, el('span', '', t(wish.name)));
+    b.disabled = ctx.busy;
+    b.onclick = () =>
+      ctx.run(async () => {
+        await swapWishFor(id, item.id);
+        state.swap = null;
+      });
+    row.append(b);
+  }
+  const cancel = el('button', 'hud-btn', t('Cancel'));
+  cancel.onclick = () => {
+    state.swap = null;
+    ctx.rerender();
+  };
+  row.append(cancel);
+  box.append(row);
+  return box;
+}
+
+/** Wear this look in your next online match (one of a few tries, ever): marked here, sent when you go online. */
+function onlineTryBox(item: ShopItem, me: MeResponse, ctx: HubContext): HTMLElement {
+  const box = el('div', 'shop-online-try');
+  const marked = onlineTry()?.id === item.id;
+  const b = el('button', 'hud-btn shop-online-btn' + (marked ? ' on' : ''), marked ? t('✓ Wearing it in your next online match') : t('🌐 Wear it online ({n} of {total} tries left)', { n: me.tries?.left ?? 0, total: ONLINE_TRIES }));
+  b.setAttribute('aria-pressed', String(marked));
+  b.onclick = () => {
+    markOnlineTry(marked ? null : item.id);
+    ctx.rerender();
+  };
+  box.append(b, el('span', 'shop-note', t('Used when the match starts. Everyone sees it.')));
+  return box;
+}
+
+/** Is the player's team (or their arena, music, sounds or buttons) using this look now? */
+function using(item: ShopItem, team: TeamProfile): boolean {
+  if (item.kind === 'arena') return chosenArena() === item.ref;
+  if (item.kind === 'music') return chosenMusic() === item.ref;
+  if (item.kind === 'sound') return chosenSounds() === item.ref;
+  if (item.kind === 'hud') return chosenHud() === item.ref;
+  return (team as unknown as Record<string, string>)[item.kind] === item.ref;
+}
+
+/** The fitting room: what's being tried, the total, Unlock all (or a cheaper set), Clear, and practice. */
+function fittingBox(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
+  const room = [...fittingRoom()];
+  const looks = room.map(shopItem).filter(canFit);
+  const todo = fitted(room, me.owned);
+  const worn = fittingWorn(room);
+  const box = el('section', 'fitting');
+  box.setAttribute('aria-label', t('Fitting room'));
+
+  const head = el('div', 'fitting-head');
+  const tardi = el('span', 'fitting-tardi');
+  tardi.innerHTML = itemArt(null, worn);
+  const clear = el('button', 'hud-btn fitting-clear', t('Clear'));
+  clear.onclick = () => {
+    clearFitting();
+    ctx.rerender();
+  };
+  head.append(tardi, el('b', '', t('Fitting room')), clear);
+
+  const chips = el('ul', 'fitting-chips');
+  for (const item of looks) {
+    const own = me.owned.includes(item.id);
+    const li = el('li', 'fit-chip' + (own ? ' owned' : '') + (state.preview === item ? ' here' : ''));
+    const open = el('button', 'fit-chip-open');
+    open.setAttribute('aria-label', t('Show {name}', { name: t(item.name) }));
+    const art = el('span', 'fit-chip-art');
+    art.innerHTML = itemArt(item, worn);
+    open.append(art, el('span', 'fit-chip-name', own ? `${t(item.name)} ✓` : t(item.name)));
+    open.onclick = () => {
+      openItem(state, item);
+      ctx.rerender();
+    };
+    const x = el('button', 'fit-chip-x', '×');
+    x.setAttribute('aria-label', t('Take off {name}', { name: t(item.name) }));
+    x.onclick = () => {
+      takeOff(item.id);
+      ctx.rerender();
+    };
+    li.append(open, x);
+    chips.append(li);
+  }
+
+  const foot = el('div', 'fitting-foot');
+  if (todo.length) {
+    const sum = total(todo);
+    foot.append(el('span', 'fit-total', t('Total: {price}', { price: totalLabel(sum) })));
+    const check = unlockCheck(todo, me.owned, me.wallet);
+    const deal = cheaperSet(todo, me.owned);
+    if (!me.user) {
+      const s = el('button', 'big-btn', t('Sign in to unlock'));
+      s.onclick = () => ctx.go('account');
+      foot.append(s);
+    } else if (check.blocked.length) {
+      foot.append(el('span', 'shop-short', t('Some of these need the plain look first.')));
+    } else if (!check.ok) {
+      if (check.needCoins > 0) {
+        foot.append(el('span', 'shop-short', t('{price} · you need {n} more coins', { price: totalLabel(sum), n: formatNumber(check.needCoins) })));
+        if (me.shop) {
+          const get = el('button', 'big-btn', t('Get coins'));
+          get.onclick = () => {
+            usage('coinstap', { from: 'item' });
+            showCoins(state);
+            ctx.rerender();
+          };
+          foot.append(get);
+        }
+      } else foot.append(el('span', 'shop-short', t('{price} · {n} more Slime to go: keep playing!', { price: totalLabel(sum), n: formatNumber(check.needSlime) })));
+    } else {
+      const all = el('button', 'big-btn', t('Unlock all for {price}', { price: totalLabel(sum) }));
+      all.disabled = ctx.busy;
+      all.onclick = () =>
+        ctx.run(async () => {
+          for (const item of todo) await unlock(item.id);
+        });
+      foot.append(all);
+    }
+    if (deal && me.user) {
+      const line = el('span', 'fit-deal', t('A set is cheaper: {name} for 🪙 {n} (saves 🪙 {saved})', { name: t(deal.bundle.name), n: formatNumber(deal.price), saved: formatNumber(deal.saves) }));
+      foot.append(line);
+      if (me.wallet.coins >= deal.price) {
+        const buy = el('button', 'big-btn', t('Unlock the set for 🪙 {n}', { n: formatNumber(deal.price) }));
+        buy.disabled = ctx.busy;
+        buy.onclick = () => ctx.run(() => unlock(deal.bundle.id));
+        foot.append(buy);
+      }
+    }
+  } else if (looks.length) {
+    // Bought: wear them all.
+    const team = loadProfiles()[0];
+    foot.append(el('span', 'shop-owned', t('Owned ✓')));
+    const wearing = looks.every((i) => using(i, team));
+    const wear = el('button', 'hud-btn', wearing ? t('Wearing the set ✓') : t('Wear the set on {team}', { team: team.name }));
+    wear.disabled = wearing;
+    wear.onclick = () => {
+      const next: TeamProfile = { ...team };
+      for (const item of looks) {
+        if (item.kind === 'arena') chooseArena(item.ref);
+        else if (item.kind === 'music') chooseMusic(item.ref);
+        else if (item.kind === 'sound') chooseSounds(item.ref);
+        else if (item.kind === 'hud') chooseHud(item.ref);
+        else (next as unknown as Record<string, string>)[item.kind] = item.ref;
+      }
+      saveProfiles(updateProfile(loadProfiles(), 0, next));
+      ctx.rerender();
+    };
+    foot.append(wear);
+  }
+
+  const play = practiceButton(null, ctx);
+  box.append(head, chips, foot, play);
+  if (looks.some((i) => NOT_IN_PRACTICE.includes(i.kind))) box.append(el('span', 'shop-note', t('Practice can’t show gravestones, own goals or pops: your tardigrade can’t be hurt there.')));
+  return box;
+}
+
+/** A row of looks: sideways on phones, a grid on bigger screens. */
+function lookShelf(items: ShopItem[], me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
+  const shelf = el('div', phoneMenu() ? 'shop-shelf' : 'shop-grid');
+  for (const item of items) shelf.append(card(item, me, ctx, state));
+  return shelf;
+}
+
+/**
+ * The Shop's own shelves, only when they have something: the wish list, and looks spotted on other
+ * players online (kept on this device). Pull, not push: they live inside the Shop and nowhere else.
+ */
+function shelves(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement[] {
+  const out: HTMLElement[] = [];
+  const wishes = wishesToGet().map(shopItem).filter((i): i is ShopItem => !!i);
+  if (wishes.length) {
+    const sec = el('section', 'shop-wishes');
+    sec.append(el('h3', 'shop-section', t('♡ Wish list')), lookShelf(wishes, me, ctx, state));
+    out.push(sec);
+  }
+  const seen = spottedLooks().map(shopItem).filter((i): i is ShopItem => !!i);
+  if (seen.length) {
+    const sec = el('section', 'shop-spotted');
+    sec.append(el('h3', 'shop-section', t('👀 Spotted online')), lookShelf(seen, me, ctx, state), el('p', 'account-note', t('Looks you saw on other players in your online matches. Kept on this device only.')));
+    out.push(sec);
+  }
+  return out;
 }
 
 function card(item: ShopItem, me: MeResponse, ctx: HubContext, state: ShopState): HTMLElement {
@@ -1041,6 +1366,9 @@ function coinPacks(me: MeResponse, ctx: HubContext, state: ShopState): HTMLEleme
 // ---- Phones: home, list and item pages (docs/SHOP_REWORK.md §2) ----
 
 const kindLabel = (k: Category): string => t(CATEGORIES.find(([c]) => c === k)?.[1] ?? k);
+
+/** The name of a kind of look ("🎩 Hats"), for "Their style". */
+export const lookKindName = (k: ItemKind): string => kindLabel(k);
 /** A label without its leading emoji (the tiles show a picture instead). */
 const plain = (label: string): string => label.replace(/^\S+\s+/u, '');
 
@@ -1137,7 +1465,7 @@ function homePage(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElemen
     };
     tiles.append(tile);
   }
-  body.append(tiles);
+  body.append(tiles, ...shelves(me, ctx, state));
 
   body.append(el('h3', 'shop-section', t('✨ Featured looks')));
   const shelf = el('div', 'shop-shelf');

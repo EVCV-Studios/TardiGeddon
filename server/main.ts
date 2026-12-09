@@ -6,6 +6,7 @@ import { creatorOnlyEmblem } from '../src/render/emblems';
 import { createServer } from 'node:http';
 import { createHmac, randomBytes, randomInt } from 'node:crypto';
 import { WebSocketServer, type WebSocket } from 'ws';
+import { triedLook } from '../src/shop/tryOn';
 import { Room, wearableTeam, type Member, type PlayerReport } from './room';
 import { escapeHtml, smtpMailer } from './mail';
 import { createAccounts, type Accounts, type Presence } from './accounts';
@@ -127,6 +128,18 @@ function newRoom(): Room {
   r.onResult = (results) => void accounts?.recordResults(results).catch((e) => console.error('stats failed', e));
   r.onReport = (report) => void sendReport(report);
   r.onUsage = (action, who) => count('room', { kind: r.quick ? 'quick' : 'private', action }, who);
+  // An online try is used when a match starts with the look worn (the room has already counted it down on the player).
+  r.onTryUsed = (member, item) => {
+    if (!member.userId) return;
+    const userId = member.userId;
+    void accounts
+      ?.useTry(userId, item)
+      .then((left) => {
+        // The account's own count is the truth (another connection may have used one too).
+        member.triesLeft = left ?? 0;
+      })
+      .catch((e) => console.error('online try not recorded', e));
+  };
   return r;
 }
 
@@ -299,6 +312,7 @@ wss.on('connection', (ws: WebSocket, req) => {
     member.rating = 'rating' in p ? p.rating : undefined;
     member.badge = 'badge' in p ? p.badge : undefined;
     member.level = 'level' in p ? p.level : undefined;
+    member.triesLeft = 'triesLeft' in p ? p.triesLeft : undefined;
     return p.owned;
   });
   // Messages are handled in order, once we know what the player owns.
@@ -364,7 +378,11 @@ wss.on('connection', (ws: WebSocket, req) => {
     if (msg.t === 'create' || msg.t === 'join' || msg.t === 'quick') {
       if (msg.v !== PROTOCOL_VERSION) return fail(tk('Please reload the page: the game has been updated.'));
       // Shop hats only for players who own them.
-      msg.team = wearableTeam(msg.team, ownedItems);
+      // An online try (docs/SHOP_REWORK.md §3): one look they don't own, for signed-in players with a try left.
+      // Only that one look counts as theirs for this team; the room uses the try up when the match starts.
+      const tried = triedLook(msg.try, !!member.userId, member.triesLeft, ownedItems);
+      member.tryItem = tried;
+      msg.team = wearableTeam(msg.team, tried ? [...ownedItems, tried] : ownedItems);
       // The creator medal emblem only for creators (⭐): anyone else gets a plain one.
       if (msg.team && typeof msg.team === 'object' && creatorOnlyEmblem((msg.team as { emblem?: string }).emblem) && member.badge !== 'creator') msg.team = { ...msg.team, emblem: undefined };
       // Counted only when the game says so: older games never say, so they aren't counted.

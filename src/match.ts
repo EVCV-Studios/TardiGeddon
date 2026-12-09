@@ -5,7 +5,7 @@
 
 import { eggForEvent, eggForNames } from './eggRules';
 import { shown } from './render/palette';
-import { account, keepEventHats, myUnlockedWeapons, ownedItems, wearHud, refreshAccount, reportCpuMatch, wearArena, wearMusic, wearSounds, wornLooks } from './account/session';
+import { account, keepEventHats, myUnlockedWeapons, ownedItems, wearHud, refreshAccount, reportCpuMatch, wearArena, wearMusic, triedTeamLooks, wearSounds, wornLooks } from './account/session';
 import { MatchTally } from './stats/tally';
 import { MedalWatch } from './stats/medals';
 import { champion, recordWin } from './stats/series';
@@ -219,7 +219,8 @@ export class Match {
       this.playback = { frames: unpackFrames(mode.replay.frames, cleanFrame) ?? [], i: 0, speed: 1, paused: false, skipTurn: -1, bar: document.createElement('div') };
     } else if (mode.kind === 'practice') {
       // Your first team's tardigrade (it can't be hurt), every weapon with unlimited ammo, and targets to pop.
-      const p = loadProfiles()[0];
+      // Wearing any looks being tried on in the Shop (for this match only: never saved to the team).
+      const p = { ...loadProfiles()[0], ...triedTeamLooks() };
       const you: TeamConfig = { name: p.name, color: p.color, ...wornLooks(p), names: matchNames(p, 0), cpu: false, charge: chargeStyle(controls()) };
       this.local = createWorld(practiceWorld(you, myUnlockedWeapons(), (Math.random() * 1e9) | 0, mode.endless));
       this.cpu.set(1, dummyPlayer);

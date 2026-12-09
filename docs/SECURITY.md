@@ -28,6 +28,10 @@ the owner needs to keep doing. Last full review: 10 October 2026.
   the server's secret count. Online play can't send the token, so the app
   swaps it for a ticket (`POST /api/ws-ticket`): random, one use, 30 seconds,
   never logged.
+- Online tries (`try` on `create`/`join`/`quick`) are untrusted input: the server only honours a shop look of a kind
+  others see (`canTryOnline`), not owned, for a signed-in account whose own record (`online_try`) says a try is left,
+  and counts a try only when a match starts (the cap is checked under a lock in the database, never from what the
+  client says). The wish list (`POST /api/wishes`) is cleaned to known shop ids, at most 3.
 - Shop and stats requests are only accepted from the game's own pages, as
   JSON (`fromGame` in `server/accounts.ts`), so another website can't spend a
   player's coins.
