@@ -46,6 +46,19 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-12-shop-look',
+    date: '2026-12-12',
+    kind: 'update',
+    text: {
+      en: { title: 'A bigger, clearer Shop', body: ['The Shop now opens on one screen on computers too: a big showcase of featured looks, the groups to browse, and your wish list. On phones, looks are bigger and zoom in on what you get, so a hat shows as a hat. The lobby also fits the screen again.'] },
+      es: { title: 'Una tienda más grande y clara', body: ['La tienda ahora abre en una sola pantalla también en el ordenador: un gran escaparate de aspectos destacados, los grupos para explorar y tu lista de deseos. En el móvil, los aspectos se ven más grandes y se acercan a lo que consigues, así que un sombrero se ve como un sombrero. Y el lobby vuelve a caber en la pantalla.'] },
+      'pt-BR': { title: 'Uma loja maior e mais clara', body: ['A loja agora abre em uma só tela também no computador: uma grande vitrine de visuais em destaque, os grupos para explorar e sua lista de desejos. No celular, os visuais estão maiores e aproximam o que você ganha, então um chapéu aparece como um chapéu. E o lobby volta a caber na tela.'] },
+      de: { title: 'Ein größerer, klarerer Shop', body: ['Der Shop öffnet jetzt auch am Computer auf einem Bildschirm: ein großes Schaufenster mit Looks im Rampenlicht, die Gruppen zum Stöbern und deine Wunschliste. Am Handy sind die Looks größer und zeigen das, was du bekommst, aus der Nähe, also einen Hut als Hut. Und die Lobby passt wieder auf den Bildschirm.'] },
+      fr: { title: 'Une boutique plus grande et plus claire', body: ['Sur ordinateur aussi, la boutique s’ouvre maintenant sur un seul écran : une grande vitrine des looks à la une, les groupes à parcourir et ta liste d’envies. Sur téléphone, les looks sont plus grands et zooment sur ce que tu obtiens : un chapeau se voit comme un chapeau. Et le salon tient de nouveau sur l’écran.'] },
+      ja: { title: '大きく見やすくなったショップ', body: ['パソコンでもショップが1画面で開くようになりました。注目の見た目の大きなショーケース、グループ、ほしいものリストが並びます。スマホでは見た目が大きくなり、手に入るものをアップで表示するので、帽子は帽子としてよく見えます。ロビーも再び画面に収まるようになりました。'] },
+    },
+  },
+  {
     id: '2026-12-11-challenge-prizes',
     date: '2026-12-11',
     kind: 'update',

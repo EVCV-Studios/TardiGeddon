@@ -380,7 +380,6 @@
  "Draw more land above the water first: tardigrades need somewhere to stand.": "Desenhe mais terra acima da água primeiro: os tardígrados precisam de onde ficar.",
  "Draw!": "Empate!",
  "Dreamy echoes from the edge of the galaxy.": "Ecos sonhadores da beira da galáxia.",
- "Dress-up stage": "Provador",
  "Drop and run": "Solte e corra",
  "Drop it at your feet, then run! A huge blast 5 seconds later.": "Solte aos seus pés e corra! Uma explosão enorme 5 segundos depois.",
  "Dud": "Falhou",
@@ -417,7 +416,6 @@
  "Every pop is a celebration.": "Cada estouro é uma festa.",
  "Every tardigrade wears armour plates that take every hit until they crack; only then does health go down. Long, tough battles.": "Todo tardígrado usa placas de armadura que absorvem cada golpe até rachar; só então a vida cai. Batalhas longas e duras.",
  "Every turn": "Todo turno",
- "Everything": "Tudo",
  "Everything in the Supporter pack, plus the Patron’s Palace world, the Patron’s Waltz, the Golden heart aim and a 💖 badge. On sale until the end of January, then never again.": "Tudo do pacote Apoiador, mais o mundo Palácio do Patrono, a Valsa do Patrono, a mira Coração Dourado e uma insígnia 💖. À venda até o fim de janeiro, depois nunca mais.",
  "Expected {date}": "Previsto: {date}",
  "Fitting room": "Provador",
@@ -878,7 +876,6 @@
  "Pick a spot: five acid drops fall on it from the sky. The wind pushes them.": "Escolha um ponto: cinco gotas de ácido caem do céu nele. O vento as empurra.",
  "Pick a spot: five raindrops fall on it from the sky. The wind pushes them.": "Escolha um ponto: cinco gotas de chuva caem do céu nele. O vento as empurra.",
  "Pick any look or bundle in the shop and press “Give as a gift”. You pay with your coins and get a one-use code to give your friend however you like. Up to {n} gifts a day. Until your friend claims it, you can take a gift back and get your coins back.": "Escolha qualquer visual ou pacote na loja e aperte “Dar de presente”. Você paga com suas moedas e recebe um código de uso único para passar ao seu amigo como quiser. Até {n} presentes por dia. Enquanto seu amigo não resgatar, você pode cancelar o presente e receber suas moedas de volta.",
- "Pick anything in the shop to try it on your team.": "Escolha qualquer coisa na loja para provar no seu time.",
  "Pick hats, skins, aim styles and effects in the ✎ team editor in the lobby; unlocked weapons appear in the matches you start.": "Escolha chapéus, skins, estilos de mira e efeitos no editor de time ✎ no lobby; as armas desbloqueadas aparecem nas partidas que você inicia.",
  "Pick it in the ✎ team editor in the lobby (arenas, music and sound packs: use them here in the Shop).": "Escolha no editor de time ✎ no lobby (arenas, músicas e pacotes de som: use aqui na Loja).",
  "Pick the {weapon}.": "Escolha a arma {weapon}.",
@@ -2144,5 +2141,7 @@
  "{place} in {challenge}: {coins} coins": "{place} em {challenge}: {coins} moedas",
  "✅ You can win coins.": "✅ Você pode ganhar moedas.",
  "🥇 Gold days: {n} of {total}": "🥇 Dias de ouro: {n} de {total}",
- "🪙 {n} coins right now": "🪙 {n} moedas agora"
+ "🪙 {n} coins right now": "🪙 {n} moedas agora",
+ "↺ From earlier days: {left} of {n} left": "↺ De dias anteriores: faltam {left} de {n}",
+ "ⓘ How Slime and stamps work": "ⓘ Como funcionam a Gosma e os selos"
 }

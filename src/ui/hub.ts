@@ -15,7 +15,7 @@ import { mascotSvg } from './mascot';
 import { loadProfiles } from './teams';
 import { buildLobby, trySetup, type Lobby, type MatchSetup } from './menu';
 import { newSignInState, renderAccountPage, renderStatsPage } from './account';
-import { newShopState, renderShop, shopBack, showCategory, showCoins, showLook } from './shop';
+import { newShopState, renderShop, shopBack, shopHome, showCategory, showCoins, showLook } from './shop';
 import { EARLY_BIRD_COINS, FOUNDER_COINS, INVITE_MATCHES } from '../shop/rewards';
 import { promoItem, shopItem } from '../shop/catalog';
 import { newSalesState, renderSalesPage } from './sales';
@@ -204,7 +204,11 @@ export function showHub(
       b.append(el('span', 'tab-icon', icon), el('span', 'tab-label', t(label)));
       b.setAttribute('aria-label', t(label));
       if (tab === id) b.setAttribute('aria-current', 'page');
-      b.onclick = () => go(id);
+      b.onclick = () => {
+        // The Shop tab always opens the Shop's home, whatever page you left it on.
+        if (id === 'shop') shopHome(shopState);
+        go(id);
+      };
       tabs.append(b);
     }
 
@@ -393,10 +397,17 @@ export function showHub(
   const refit = () => (shell.isConnected ? fitHub(shell, tab === 'lobby') : off());
   addEventListener('resize', refit);
   void document.fonts?.ready.then(refit);
+  // Escape steps out of the Shop one page at a time (item → list → home), like Back (a pop-up has its own Escape first).
+  const onEscape = (e: KeyboardEvent) => {
+    if (e.key !== 'Escape' || e.defaultPrevented || tab !== 'shop' || shell.inert || !shell.isConnected) return;
+    if (shopBack(shopState)) render();
+  };
+  addEventListener('keydown', onEscape);
   const off = () => {
     offAccount();
     offNews();
     removeEventListener('resize', refit);
+    removeEventListener('keydown', onEscape);
   };
   render();
   return {

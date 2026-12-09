@@ -380,7 +380,6 @@
  "Draw more land above the water first: tardigrades need somewhere to stand.": "Dessine d’abord plus de terrain au-dessus de l’eau : les tardigrades ont besoin d’un endroit où se tenir.",
  "Draw!": "Match nul !",
  "Dreamy echoes from the edge of the galaxy.": "Échos rêveurs du bout de la galaxie.",
- "Dress-up stage": "Loge d’essayage",
  "Drop and run": "Pose et cours",
  "Drop it at your feet, then run! A huge blast 5 seconds later.": "Pose-la à tes pieds, puis cours ! Une énorme explosion 5 secondes plus tard.",
  "Dud": "Pétard mouillé",
@@ -417,7 +416,6 @@
  "Every pop is a celebration.": "Chaque pop est une fête.",
  "Every tardigrade wears armour plates that take every hit until they crack; only then does health go down. Long, tough battles.": "Chaque tardigrade porte des plaques d’armure qui encaissent chaque coup jusqu’à se fissurer ; ce n’est qu’ensuite que la santé baisse. Des combats longs et coriaces.",
  "Every turn": "Chaque tour",
- "Everything": "Tout",
  "Everything in the Supporter pack, plus the Patron’s Palace world, the Patron’s Waltz, the Golden heart aim and a 💖 badge. On sale until the end of January, then never again.": "Tout le pack Soutien, plus le monde Palais du Mécène, la Valse du Mécène, la visée Cœur doré et un badge 💖. En vente jusqu’à fin janvier, puis plus jamais.",
  "Expected {date}": "Prévu le {date}",
  "Fitting room": "Cabine d’essayage",
@@ -878,7 +876,6 @@
  "Pick a spot: five acid drops fall on it from the sky. The wind pushes them.": "Choisis un endroit : cinq gouttes d’acide tombent du ciel dessus. Le vent les pousse.",
  "Pick a spot: five raindrops fall on it from the sky. The wind pushes them.": "Choisis un endroit : cinq gouttes de pluie tombent du ciel dessus. Le vent les pousse.",
  "Pick any look or bundle in the shop and press “Give as a gift”. You pay with your coins and get a one-use code to give your friend however you like. Up to {n} gifts a day. Until your friend claims it, you can take a gift back and get your coins back.": "Choisis un look ou un pack dans la boutique et appuie sur « Offrir en cadeau ». Tu paies avec tes pièces et tu reçois un code à usage unique à donner à ton ami comme tu veux. Jusqu’à {n} cadeaux par jour. Tant que ton ami ne l’a pas réclamé, tu peux reprendre le cadeau et récupérer tes pièces.",
- "Pick anything in the shop to try it on your team.": "Choisis n’importe quoi dans la boutique pour l’essayer sur ton équipe.",
  "Pick hats, skins, aim styles and effects in the ✎ team editor in the lobby; unlocked weapons appear in the matches you start.": "Choisis chapeaux, skins, styles de visée et effets dans l’éditeur d’équipe ✎ du lobby ; les armes débloquées apparaissent dans les parties que tu lances.",
  "Pick it in the ✎ team editor in the lobby (arenas, music and sound packs: use them here in the Shop).": "Choisis-le dans l’éditeur d’équipe ✎ du lobby (arènes, musiques et packs de sons : utilise-les ici dans la Boutique).",
  "Pick the {weapon}.": "Choisis {weapon}.",
@@ -2144,5 +2141,7 @@
  "{place} in {challenge}: {coins} coins": "{place} dans {challenge} : {coins} pièces",
  "✅ You can win coins.": "✅ Tu peux gagner des pièces.",
  "🥇 Gold days: {n} of {total}": "🥇 Jours d’or : {n} sur {total}",
- "🪙 {n} coins right now": "🪙 {n} pièces pour l’instant"
+ "🪙 {n} coins right now": "🪙 {n} pièces pour l’instant",
+ "↺ From earlier days: {left} of {n} left": "↺ Des jours précédents : encore {left} sur {n}",
+ "ⓘ How Slime and stamps work": "ⓘ Comment marchent le Slime et les tampons"
 }

@@ -95,13 +95,28 @@ export function mountToday(box: HTMLElement): void {
     const today = s.goals.filter((g) => !g.carried).length;
     const head = el('summary', 'today-head');
     head.append(el('b', '', `⭐ ${t('Today')}`), el('span', 'today-count', `${done}/${today}`), stampRow(s.stamps));
-    const list = el('ul', 'today-list');
-    for (const g of s.goals) {
+    const goalRow = (g: GoalShown): HTMLElement => {
       const li = el('li', g.done ? 'done' : '');
       li.append(el('span', 'tick', g.done ? '✓' : '○'), el('span', 'goal', goalText(g.id)));
       if (g.target > 1) li.append(el('small', '', `${g.progress}/${g.target}`));
       li.append(el('small', 'reward', t('+{n} Slime', { n: GOAL_SLIME })));
       if (g.carried) li.title = t('Carried over from an earlier day');
+      return li;
+    };
+    const list = el('ul', 'today-list');
+    for (const g of s.goals) if (!g.carried) list.append(goalRow(g));
+    // Goals left from earlier days: one line that opens, so they never push the lobby off the screen.
+    const carried = s.goals.filter((g) => g.carried);
+    if (carried.length) {
+      const more = el('details', 'today-carried');
+      more.open = box.querySelector<HTMLDetailsElement>('.today-carried')?.open ?? false;
+      const left = carried.filter((g) => !g.done).length;
+      more.append(el('summary', '', t('↺ From earlier days: {left} of {n} left', { left, n: carried.length })));
+      const sub = el('ul', 'today-list');
+      for (const g of carried) sub.append(goalRow(g));
+      more.append(sub);
+      const li = el('li', 'today-carried-row');
+      li.append(more);
       list.append(li);
     }
     // One line, only if the player wished for a look that costs Slime (earned by playing): how far off it is.
@@ -110,13 +125,17 @@ export function mountToday(box: HTMLElement): void {
     const wishLine = wish
       ? el('p', 'today-wish', `♡ ${wish.toGo > 0 ? t('{name}: {n} Slime to go', { name: t(wish.item.name), n: wish.toGo }) : t('{name}: you have enough Slime to unlock it', { name: t(wish.item.name) })}`)
       : null;
-    const foot = el(
-      'p',
-      'today-foot account-note',
-      signedIn
-        ? t('Slime is added as you finish each goal. Every {total}th Moss stamp is {slime} Slime, and stamps never reset. Days off cost you nothing.', { total: STAMP_EVERY, slime: STAMP_SLIME })
-        : t('Sign in to collect the Slime and keep your stamps. Without an account this only counts on this device.'),
-    );
+    // Signed in, how it works is one line that opens (the lobby has to fit the screen); signed out, it says why to sign in.
+    let foot: HTMLElement;
+    if (signedIn) {
+      foot = el('details', 'today-how');
+      foot.append(
+        el('summary', '', t('ⓘ How Slime and stamps work')),
+        el('p', 'today-foot account-note', t('Slime is added as you finish each goal. Every {total}th Moss stamp is {slime} Slime, and stamps never reset. Days off cost you nothing.', { total: STAMP_EVERY, slime: STAMP_SLIME })),
+      );
+    } else {
+      foot = el('p', 'today-foot account-note', t('Sign in to collect the Slime and keep your stamps. Without an account this only counts on this device.'));
+    }
     const open = box.querySelector('details')?.open ?? !document.documentElement.hasAttribute('data-phone-menu');
     const d = el('details', 'today-details');
     d.open = open;
