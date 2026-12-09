@@ -278,15 +278,15 @@ There is no way to exchange coins for Slime, so money can never buy a gameplay a
 
 5.15.2 To win coins you need an account with a confirmed email address, at least 7 days old, that has finished at least 10 matches. Anyone can play the challenges and appear on the boards; if a player can't win coins, the next player who can takes their place. No purchase or payment is needed to take part, and results come only from how you play: every run is checked by our server playing it back.
 
-5.15.3 Prize coins are free coins (Section 5.1.6): they have no cash value, are never refunded or exchanged for money (including under Section 5.5.4), and can only be spent in the shop like any other coins. We add them to the winner's account after the week ends and tell the winner the next time they open the game.
+5.15.3 Prize coins are free coins (Section 5.1.6): they have no cash value, are never refunded or exchanged for money (including under Section 5.5.4), and can only be spent in the shop like any other coins. We add them to the winner's account on the Tuesday after the week ends (UTC), so that runs finished late on Sunday still count, and tell the winner the next time they open the game.
 
-5.15.4 We may hold a prize while we check a result that looks impossible or unfair. Using extra accounts, automated means, modified copies of the game or anyone else's help to set results breaks these Terms (Section 4.1); if we find it, we may withhold or take back the prize, or the items bought with it, and close the accounts involved. We may change or end challenge prizes at any time; prizes already given stay yours.
+5.15.4 We may hold a prize while we check a result that looks impossible or unfair. Using extra accounts, automated means, modified copies of the game, or letting someone else play on your account, to set results breaks these Terms (Section 4.1); if we find it, we may withhold or take back the prize, or the items bought with it, and close the accounts involved. We may change or end challenge prizes at any time; prizes already given stay yours.
 
 ### 5.16 Share Rewards
 
 5.16.1 Two looks can be earned by sharing, once per account each: one for sharing a match card, and one for sharing a best shot, using the Share button in the game. They are a thank-you for tapping Share, are cosmetic only and are never sold. They never include coins, Slime, weapons or money.
 
-5.16.2 You need to be signed in. The game only opens your device's own share screen: you choose whether, where and with whom to share, and the game never posts anything for you. We can't see whether or where you shared, and the reward doesn't depend on it.
+5.16.2 You need to be signed in. In our apps, share rewards are only offered to players the app store tells us are 18 or over. The game only opens your device's own share screen: you choose whether, where and with whom to share, and the game never posts anything for you. We can't see whether or where you shared, and the reward doesn't depend on it.
 
 5.16.3 Share rewards stay yours on the same terms as any other item (Section 5.4), cannot be exchanged for money, coins or other items, and cannot be given as gifts. We may change or end share rewards at any time; looks already given stay yours.
 
