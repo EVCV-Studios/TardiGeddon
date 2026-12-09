@@ -1220,6 +1220,23 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .bundle-list li.owned { color: #3f7d2a; }
 .bundle-deal { font-size: 13px; font-weight: 800; }
 .shop-coins { display: flex; flex-direction: column; gap: 12px; }
+/* Free stuff (ui/freeStuff.ts) and Follow us (ui/follow.ts) */
+.free-stuff { display: flex; flex-direction: column; gap: 12px; }
+.free-intro { margin: 0; font-weight: 700; }
+.free-way { display: flex; flex-direction: column; gap: 6px; }
+.free-way-head { display: flex; align-items: center; gap: 8px; }
+.free-way-icon { font-size: 24px; line-height: 1; }
+.free-way-title { font-family: var(--title); font-weight: normal; font-size: 20px; }
+.free-way-text, .free-way-note { margin: 0; font-weight: 600; }
+.free-way-art svg { width: 80px; height: auto; display: block; }
+.free-way .big-btn, .free-way .hud-btn { align-self: flex-start; }
+.follow-us { display: flex; flex-direction: column; gap: 6px; }
+.follow-title { margin: 0; font-family: var(--title); font-weight: normal; font-size: 20px; }
+.follow-note { margin: 0; font-size: 13px; font-weight: 700; opacity: .8; }
+.follow-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.follow-link { display: inline-flex; align-items: center; min-height: 40px; padding: 4px 14px; border: 2.5px solid var(--ink); border-radius: 999px; background: var(--surface); color: var(--text); font-weight: 800; text-decoration: none; box-shadow: 0 3px 0 var(--ink); }
+.follow-link:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.settings-about .follow-us { margin-top: 10px; }
 .shop-coins .big-btn { align-self: flex-start; }
 .coin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
 .coin-pack { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 3px solid var(--ink); border-radius: 16px; background: var(--surface); padding: 14px 6px; box-shadow: 0 4px 0 var(--ink); font: inherit; color: inherit; }
@@ -2140,6 +2157,57 @@ button { font: inherit; color: inherit; cursor: pointer; }
 :where(:root[data-phone-menu]) .page-shop .banner-title { font-size: 22px; }
 :where(:root[data-phone-menu]) .page-shop .banner-minis { display: none; }
 :where(:root[data-phone-menu]) .page-shop .banner-go { font-size: 15px; padding: 4px 12px; }
+:where(:root[data-phone-menu]) .page-shop .shop-banner { display: none; } /* the home's Featured shelf instead */
+
+/* Tap-through Shop (ui/shop.ts renderPhoneShop): one column, one scrolling area per page. */
+:where(:root[data-phone-menu]) .menu.hub .page-shop-phone { display: flex; flex-direction: column; grid-template-columns: none; gap: 0; height: 100%; min-height: 0; }
+:where(:root[data-phone-menu]) .page-shop-phone > * { flex: 1; min-height: 0; }
+:where(:root[data-phone-menu]) .page-shop-phone .shop-body { overflow-y: auto; overscroll-behavior: contain; padding: 2px 4px 10px; }
+/* Home: Get coins and Free stuff, the group tiles, the Featured shelf. */
+:where(:root[data-phone-menu]) .page-shop-phone .shop-home { display: flex; flex-direction: column; gap: 10px; }
+:where(:root[data-phone-menu]) .shop-strip { display: flex; gap: 8px; flex-wrap: wrap; }
+:where(:root[data-phone-menu]) .shop-strip-btn { flex: 1 1 0; min-height: 44px; font-size: 16px; padding: 6px 12px; white-space: nowrap; }
+:where(:root[data-phone-menu]) .shop-strip-free { background: #8fe08a; color: #2b1b24; }
+:where(:root[data-phone-menu]) .shop-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+:where(:root[data-phone-menu]) .shop-tile {
+  display: grid; grid-template-columns: 52px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 8px; align-items: center;
+  min-height: 64px; padding: 6px 10px 6px 6px; text-align: left; font: inherit; color: var(--text);
+  border: 3px solid var(--ink); border-radius: 16px; background: var(--surface); box-shadow: 0 4px 0 var(--ink);
+}
+:where(:root[data-phone-menu]) .shop-tile:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+:where(:root[data-phone-menu]) .shop-tile-art { grid-row: 1 / 3; display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--cream); overflow: hidden; }
+:where(:root[data-phone-menu]) .shop-tile-art svg { width: 48px; height: auto; display: block; }
+:where(:root[data-phone-menu]) .shop-tile-art .bundle-art { transform: scale(.55); }
+:where(:root[data-phone-menu]) .shop-tile-art .shop-weapon-icon { font-size: 32px; }
+:where(:root[data-phone-menu]) .shop-tile-emoji { font-size: 32px; line-height: 1; }
+:where(:root[data-phone-menu]) .shop-tile-name { font-size: 15px; line-height: 1.1; align-self: end; overflow-wrap: anywhere; }
+:where(:root[data-phone-menu]) .shop-tile-count { font-size: 12px; font-weight: 700; opacity: .7; align-self: start; }
+:where(:root[data-phone-menu]) .shop-shelf { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(118px, 140px); gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+/* List: the group's name, its kinds and the filters stay put; the cards scroll. */
+:where(:root[data-phone-menu]) .page-shop-phone .shop-list { display: flex; flex-direction: column; gap: 6px; }
+:where(:root[data-phone-menu]) .shop-list-head { flex: none; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+:where(:root[data-phone-menu]) .shop-list-title { margin: 0; font-family: var(--title); font-weight: normal; font-size: 20px; white-space: nowrap; }
+:where(:root[data-phone-menu]) .shop-list .shop-pills { flex: 0 1 auto; max-width: 100%; overflow-x: auto; }
+:where(:root[data-phone-menu]) .shop-list .shop-pills .seg-btn { min-height: 36px; }
+:where(:root[data-phone-menu]) .shop-filters { display: flex; gap: 6px; overflow-x: auto; }
+:where(:root[data-phone-menu]) .shop-chip { flex: none; min-height: 36px; padding: 4px 12px; border: 2.5px solid var(--ink); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: 13px; font-weight: 800; white-space: nowrap; }
+:where(:root[data-phone-menu]) .shop-chip.on { background: var(--accent); color: var(--on-accent); }
+:where(:root[data-phone-menu]) .page-shop-phone .shop-list > .shop-body { flex: 1; min-height: 0; }
+:where(:root[data-phone-menu]) .page-shop-phone .shop-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+:where(:root[data-phone-menu]) .shop-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 8px; font-weight: 800; text-align: center; }
+/* Item: the stage fills the page, picture beside the words, with previous and next at the edges. */
+:where(:root[data-phone-menu]) .page-shop-phone .shop-item-page { display: flex; align-items: stretch; gap: 8px; min-height: 0; }
+:where(:root[data-phone-menu]) .shop-item-page .shop-stage { flex: 1; min-width: 0; flex-direction: row; text-align: left; gap: 16px; padding: 10px 16px; overflow-y: auto; justify-content: center; }
+:where(:root[data-phone-menu]) .shop-item-page .shop-stage-art { flex: none; justify-content: center; }
+:where(:root[data-phone-menu]) .shop-item-page .shop-stage-art svg { width: min(200px, 30vw); }
+:where(:root[data-phone-menu]) .shop-item-page .shop-stage-art .shop-weapon-icon { font-size: 96px; }
+:where(:root[data-phone-menu]) .shop-item-page .shop-stage-info, :where(:root[data-phone-menu]) .shop-item-page .shop-stage-action { align-items: flex-start; }
+:where(:root[data-phone-menu]) .shop-item-page .shop-stage-info { flex: 0 1 360px; justify-content: center; }
+:where(:root[data-phone-menu]) .shop-item-page .shop-stage-info > b { font-size: 24px; }
+:where(:root[data-phone-menu]) .shop-item-page .shop-stage-info .rarity { align-self: flex-start; }
+:where(:root[data-phone-menu]) .shop-item-page .shop-stage-action .big-btn { font-size: 18px; padding: 8px 18px; min-height: 44px; }
+:where(:root[data-phone-menu]) .shop-step { flex: none; align-self: center; width: 44px; min-height: 88px; padding: 0; font-size: 28px; }
+:where(:root[data-phone-menu]) .shop-step:disabled { opacity: .3; }
 
 /* ---- Account ---- */
 :where(:root[data-phone-menu]) .menu.hub .page-account { gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2667,6 +2735,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .splash-art .medal-icon { font-size: 18px; }
 .splash-art .medal-words b { font-size: 14px; }
 .splash-art .medal-words small { font-size: 9px; }
+/* In a narrow shop card a long translation of the medal's words wraps instead of spilling out. */
+.shop-card-art .splash-art .medal-pop { white-space: normal; max-width: 100%; padding: 3px 6px; gap: 3px; }
+.shop-card-art .splash-art .medal-icon { font-size: 14px; }
+.shop-card-art .splash-art .medal-words b { font-size: 11px; overflow-wrap: anywhere; }
+.shop-card { min-width: 0; }
+.shop-card-name { hyphens: auto; overflow-wrap: anywhere; }
 .series { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .series-title { margin: 0; font-family: var(--title); font-size: 20px; }
 .series-teams { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }

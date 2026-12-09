@@ -15,7 +15,7 @@ import { mascotSvg } from './mascot';
 import { loadProfiles } from './teams';
 import { buildLobby, trySetup, type Lobby, type MatchSetup } from './menu';
 import { newSignInState, renderAccountPage, renderStatsPage } from './account';
-import { newShopState, renderShop } from './shop';
+import { newShopState, renderShop, shopBack, showCategory, showCoins } from './shop';
 import { EARLY_BIRD_COINS, FOUNDER_COINS, INVITE_MATCHES } from '../shop/rewards';
 import { promoItem, shopItem } from '../shop/catalog';
 import { newSalesState, renderSalesPage } from './sales';
@@ -100,7 +100,11 @@ export function showHub(
   const right = el('div', 'hub-right');
   // Phones: instead of the tabs, a Back button and the page's name.
   const backBtn = el('button', 'hud-btn hub-back', t('← Back'));
-  backBtn.onclick = () => go('lobby');
+  // In the Shop, Back steps out of an item or a list first (phones' tap-through Shop).
+  backBtn.onclick = () => {
+    if (tab === 'shop' && shopBack(shopState)) render();
+    else go('lobby');
+  };
   const title = el('h1', 'hub-title');
   barInner.append(backBtn, logo, title, tabs, right);
   bar.append(barInner);
@@ -193,14 +197,14 @@ export function showHub(
       coins.onclick = () => {
         if (me.shop) {
           usage('coinstap', { from: 'wallet' });
-          shopState.category = 'coins';
+          showCoins(shopState);
         }
         go('shop');
       };
       const slime = el('button', 'chip chip-slime', `🟢 ${compact(me.wallet.slime)}`);
       slime.setAttribute('aria-label', t('{n} Slime: open the shop', { n: me.wallet.slime }));
       slime.onclick = () => {
-        shopState.category = 'weapon';
+        showCategory(shopState, 'weapon');
         go('shop');
       };
       const who = el('button', 'chip hub-me');
@@ -324,7 +328,7 @@ export function showHub(
     if (tab === 'lobby') {
       if (!lobby) {
         lobby = buildLobby(onStart, onOnline, go, onTutorial, onPractice, onChallenge, onReplays, onMapEditor, () => {
-          shopState.category = 'coins';
+          showCoins(shopState);
           go('shop');
         });
         page.replaceChildren(lobby.el);
@@ -376,6 +380,10 @@ export function showHub(
     go,
     tab: () => tab,
     back: () => {
+      if (tab === 'shop' && shopBack(shopState)) {
+        render();
+        return true;
+      }
       if (tab !== 'lobby') {
         go('lobby');
         return true;

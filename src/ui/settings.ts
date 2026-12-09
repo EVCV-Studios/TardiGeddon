@@ -13,6 +13,7 @@ import { TRACKS } from '../audio/music';
 import { SOUND_PACKS, sfx, useSoundPack } from '../audio/sfx';
 import { blockedPlayers, unblock } from '../net/blocked';
 import { TEXT_SIZES, deviceTextScale, menuScale, phoneMenu, setTextSize, textSize, uiScale } from './textSize';
+import { followBlock } from './follow';
 import { canUse, shopItem } from '../shop/catalog';
 import type { HubContext } from './hub';
 import { LEGAL } from './account';
@@ -218,7 +219,7 @@ export function renderSettingsPage(ctx: HubContext, state: SettingsState): HTMLE
     a.rel = 'noopener';
     links.append(a);
   }
-  about.append(links, el('p', 'account-note', t('Version {v}', { v: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev' })));
+  about.append(links, followBlock(), el('p', 'account-note', t('Version {v}', { v: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev' })));
   root.prepend(menu);
   root.append(about);
   return root;

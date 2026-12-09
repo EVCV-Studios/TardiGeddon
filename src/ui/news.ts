@@ -4,6 +4,7 @@
 // player's language; they are only ever shown as text, never as HTML.
 
 import { newsSignupBox } from './newsSignup';
+import { followBlock } from './follow';
 import { lang, t } from '../i18n/i18n';
 import { markNewsRead, newsPosts } from '../news/feed';
 import type { NewsPost } from '../news/news';
@@ -108,5 +109,6 @@ export function renderNewsPage(ctx: HubContext, state: NewsState): HTMLElement {
   if (state.section === 'fixing' && shown.length) {
     page.append(el('p', 'account-note news-foot', t('Found another problem? Email support@tardigeddon.com and tell us what happened and on which device.')));
   }
+  page.append(followBlock('card news-follow'));
   return page;
 }

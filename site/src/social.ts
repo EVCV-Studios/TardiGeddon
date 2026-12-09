@@ -1,7 +1,8 @@
 // The game's official accounts (docs/social/): the footer's "Follow" links and
 // the Organization's sameAs for search engines both come from this list.
 // Website only: the game and the apps never import it (Patreon must not be
-// linked from the apps).
+// linked from the apps). The game's own "Follow us" list is src/social.ts:
+// keep the two in step.
 
 import { PATREON_LIVE, PATREON_URL } from './patrons';
 
