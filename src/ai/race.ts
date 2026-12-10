@@ -65,11 +65,11 @@ export interface RaceStyle {
 
 /** Tuned by timing every skill round many courses (tests/racecpu.test.ts, docs/RACE_CPU.md). */
 export const RACE_STYLES: Record<CpuSkill, RaceStyle> = {
-  beginner: { aims: [0.42, 0.62, 0.82], backAims: [0.9], swings: [18, 32, 48, 66], reels: [0, 24], beam: 3, react: [30, 60], look: [150, 250], aimRate: 6, slip: 0.3, wobble: 10, settle: 1, think: [150, 300], sloppy: 0.3, blunder: 1.2, time: 53, vary: 0.1 },
-  easy: { aims: [0.42, 0.52, 0.72, 0.92], backAims: [0.8, 0.95], swings: [18, 32, 48, 66, 90], reels: [0, 24], beam: 3, react: [26, 50], look: [120, 220], aimRate: 8, slip: 0.2, wobble: 8, settle: 1, think: [120, 250], sloppy: 0.2, blunder: 1, time: 47, vary: 0.1 },
-  normal: { aims: [0.42, 0.52, 0.62, 0.78, 0.92], backAims: [0.8, 0.95], swings: [18, 32, 48, 66, 90], reels: [0, 24], beam: 3, react: [20, 40], look: [100, 180], aimRate: 10, slip: 0.12, wobble: 5, settle: 1, think: [90, 200], sloppy: 0.1, blunder: 0.5, time: 41, vary: 0.1 },
-  hard: { aims: [0.42, 0.52, 0.62, 0.72, 0.82, 0.92], backAims: [0.8, 0.95], swings: [18, 32, 48, 66, 90], reels: [0, 24], beam: 3, react: [14, 26], look: [60, 110], aimRate: 18, slip: 0.04, wobble: 3, settle: 0.9, think: [50, 90], sloppy: 0.05, blunder: 0.15, time: 35, vary: 0.1 },
-  perfect: { aims: [0.42, 0.52, 0.62, 0.72, 0.82, 0.92], backAims: [0.8, 0.95], swings: [18, 32, 48, 66, 90], reels: [0, 24], beam: 3, react: [8, 16], look: [30, 60], aimRate: 30, slip: 0, wobble: 0, settle: 0.8, think: [25, 50], sloppy: 0, blunder: 0, time: 26, vary: 0.08 },
+  beginner: { aims: [0.42, 0.62, 0.82], backAims: [0.9], swings: [18, 32, 48, 66], reels: [0, 24], beam: 3, react: [24, 44], look: [70, 130], aimRate: 7, slip: 0.2, wobble: 8, settle: 1, think: [100, 180], sloppy: 0.25, blunder: 0.7, time: 44, vary: 0.1 },
+  easy: { aims: [0.42, 0.52, 0.72, 0.92], backAims: [0.8, 0.95], swings: [18, 32, 48, 66, 90], reels: [0, 24], beam: 3, react: [20, 38], look: [60, 110], aimRate: 9, slip: 0.12, wobble: 6, settle: 1, think: [80, 150], sloppy: 0.15, blunder: 0.45, time: 37, vary: 0.1 },
+  normal: { aims: [0.42, 0.52, 0.62, 0.78, 0.92], backAims: [0.8, 0.95], swings: [18, 32, 48, 66, 90], reels: [0, 24], beam: 3, react: [14, 28], look: [40, 80], aimRate: 13, slip: 0.06, wobble: 4, settle: 0.8, think: [60, 120], sloppy: 0.07, blunder: 0.15, time: 33, vary: 0.1 },
+  hard: { aims: [0.42, 0.52, 0.62, 0.72, 0.82, 0.92], backAims: [0.8, 0.95], swings: [18, 32, 48, 66, 90], reels: [0, 24], beam: 3, react: [10, 20], look: [30, 60], aimRate: 20, slip: 0.03, wobble: 2, settle: 0.7, think: [40, 80], sloppy: 0.04, blunder: 0.05, time: 26, vary: 0.1 },
+  perfect: { aims: [0.42, 0.52, 0.62, 0.72, 0.82, 0.92], backAims: [0.8, 0.95], swings: [18, 32, 48, 66, 90], reels: [0, 24], beam: 3, react: [6, 12], look: [15, 35], aimRate: 30, slip: 0, wobble: 0, settle: 0.6, think: [25, 50], sloppy: 0, blunder: 0, time: 20, vary: 0.08 },
 };
 
 /** Most steps (casts) in one plan. */
@@ -79,7 +79,7 @@ const AIR_PAUSE_MAX = 24;
 /** Longest it spends turning the aim while still in the air. */
 const AIR_AIM_MAX = 18;
 /** Longest it stands looking at one place (ticks), however long it has to fill. */
-const MAX_LOOK = 250;
+const MAX_LOOK = 120;
 /** Ticks (fall time) it gives a landing before it gives up on it. */
 const LAND_MAX = 160;
 /** A go on an average course takes this long when it only does what physics asks (seconds): how its time scales to the course. */
