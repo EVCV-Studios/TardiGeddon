@@ -39,6 +39,9 @@ test('game style cards, grouped rules with what changed and Reset, and Ways to p
   // Back in the lobby after a match: one tip, which can be closed.
   page.once('dialog', (d) => void d.accept());
   await page.getByTitle('Quit to menu').click();
+  // A seasonal "what's new" (e.g. the winter festival) takes the spot first: close it.
+  const fresh = page.locator('.hub-news:not(.hub-tip):not(.hidden)');
+  if (await fresh.isVisible()) await fresh.getByRole('button', { name: 'Dismiss' }).click();
   const tip = page.locator('.hub-tip');
   await expect(tip).toBeVisible();
   const text = await tip.innerText();

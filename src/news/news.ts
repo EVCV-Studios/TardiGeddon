@@ -46,6 +46,19 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-10-phone-home-fix',
+    date: '2026-12-10',
+    kind: 'update',
+    text: {
+      en: { title: 'Phone home screen and Rope Race CPU fixes', body: ['On phones, Map editor and Guide no longer sit off the bottom of the home screen, and news like the winter festival no longer covers PLAY. The Rope Race CPU is now between its old speed and last update’s: quicker than before, still beatable on Normal.'] },
+      es: { title: 'Arreglos en la pantalla de inicio del móvil y la CPU de la Carrera de Cuerda', body: ['En el móvil, el Editor de mapas y la Guía ya no quedan fuera de la parte de abajo de la pantalla de inicio, y las novedades como el festival de invierno ya no tapan JUGAR. La CPU de la Carrera de Cuerda va ahora a medio camino entre su velocidad antigua y la de la última actualización: más rápida que antes, pero en Normal se le sigue pudiendo ganar.'] },
+      'pt-BR': { title: 'Correções na tela inicial do celular e na CPU da Corrida de Corda', body: ['No celular, o Editor de mapas e o Guia não ficam mais para fora da parte de baixo da tela inicial, e novidades como o festival de inverno não cobrem mais o JOGAR. A CPU da Corrida de Corda agora fica entre a velocidade antiga e a da última atualização: mais rápida que antes, mas ainda dá para vencer no Normal.'] },
+      de: { title: 'Fixes für den Startbildschirm am Handy und die Seilrennen-CPU', body: ['Am Handy ragen Karteneditor und Anleitung nicht mehr unten aus dem Startbildschirm, und Neuigkeiten wie das Winterfest verdecken SPIELEN nicht mehr. Die Seilrennen-CPU liegt jetzt zwischen ihrem alten Tempo und dem des letzten Updates: schneller als zuletzt, auf Normal aber weiter zu schlagen.'] },
+      fr: { title: 'Corrections de l’écran d’accueil sur téléphone et du CPU de la Course à la corde', body: ['Sur téléphone, l’Éditeur de cartes et le Guide ne dépassent plus en bas de l’écran d’accueil, et les nouveautés comme le festival d’hiver ne cachent plus JOUER. Le CPU de la Course à la corde est maintenant entre son ancienne vitesse et celle de la dernière mise à jour : plus rapide qu’avant, mais toujours battable en Normal.'] },
+      ja: { title: 'スマホのホーム画面とロープレースCPUの修正', body: ['スマホで、マップエディターとガイドがホーム画面の下にはみ出さなくなり、冬祭りなどのお知らせが「プレイ」を隠さなくなりました。ロープレースのCPUは、以前の速さと前回のアップデートの速さの中間になりました。前回より速くなりましたが、ノーマルなら勝てます。'] },
+    },
+  },
+  {
     id: '2026-12-13-rope-race-fair',
     date: '2026-12-13',
     kind: 'update',
