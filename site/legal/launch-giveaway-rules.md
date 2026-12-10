@@ -1,8 +1,8 @@
 # TardiGeddon Launch Giveaway: Official Rules
 
 **Effective Date:** 12 November 2026
-**Last Modified:** 12 November 2026
-**Document Version:** v1.0
+**Last Modified:** 10 December 2026
+**Document Version:** v1.1
 **Applies To:** the TardiGeddon Launch Giveaway, entered at https://tardigeddon.com/giveaway or on its entry page at https://app.socialmi.co.uk/tardigeddon-launch-giveaway/c29222/ (the "Giveaway")
 
 ---
@@ -71,7 +71,7 @@ and it is void wherever it is prohibited or restricted by law.
 
 - **Make a free TardiGeddon account** at https://tardigeddon.com/play and tell us your player name: 5 bonus entries. Accounts are free and are for ages 13 and over.
 - **Invite friends**: 3 bonus entries for each friend who enters using your personal referral link and confirms their entry. Your friends must be eligible to enter themselves. Please only invite people you know, and don't post your link where it breaks a website's or app's rules.
-- **Follow or subscribe to us** on Instagram, TikTok, YouTube, Facebook, X, Bluesky, Twitch and Reddit, follow TardiGeddon on itch.io, add it to your list on IGDB, and **join our Discord server** (ages 13 and over): 1 bonus entry each. Each of these sites has its own age rules; only use the ones you are old enough for.
+- **Follow or subscribe to us** on Instagram, TikTok, YouTube, Facebook, X, Bluesky, Twitch, Reddit and Pinterest, follow TardiGeddon on itch.io, add it to your list on IGDB, and **join our Discord server** (ages 13 and over): 1 bonus entry each. Each of these sites has its own age rules; only use the ones you are old enough for. The Pinterest option has been available since launch. This clarification does not change bonus values, the bonus cap or entries already earned.
 
 5.0.3 One person, one entry. You may enter only once, with one email address. Entries made using more than one email address, false details, automated means (bots, scripts), entry-swapping groups, or any other method that gets around these rules will be disqualified, along with every entry from that person.
 
