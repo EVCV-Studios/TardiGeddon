@@ -217,8 +217,9 @@ and last week's result) and, once, `challengeNews`. Decisions:
 - **Gold** is fixed in `prizes.ts` (there were no medals before): Targets 6 or
   more of 8, Rope Race 40 seconds or less. They sit near a good normal-level
   player (the in-game CPU at Normal gets 6 or more targets on about 86% of
-  days, and the Rope courses take it 7 to 20 seconds), well under the Expert
-  CPU's perfect score, so gold is a habit to keep, not a fluke. Gold counts the
+  days; on the Rope courses 40 seconds beats the Normal CPU, which takes about
+  45, and sits well above the Expert CPU's 22), so gold is a habit to keep, not
+  a fluke. Gold counts the
   days of the Monday-to-Sunday week with a gold run, 5 needed.
 - **Can't win yet:** such players stay on the board (their rank counts
   everyone) but are skipped for prizes; the next eligible player takes the
@@ -227,7 +228,8 @@ and last week's result) and, once, `challengeNews`. Decisions:
 - **Sanity ceiling:** a podium score faster than anyone plays by hand is held,
   not paid, until the owner pays or drops it on the Sales page: Targets
   under 3 seconds per target popped (the Expert CPU needs about 7), Rope Race
-  under 4 seconds (the shortest course takes the Expert CPU 6.7). It is loose
+  under 4 seconds (a flawless run to the finish line on the shortest course takes
+  4.6). It is loose
   on purpose. There is no device id, so the same-device check isn't built.
 - **Cap:** 140 coins a player a week across both challenges. Podium prizes
   count first, then gold weeks, so the cap cuts the smaller gold prizes first;

@@ -39,8 +39,9 @@ export const PRIZE_MIN_MATCHES = 10;
 
 /**
  * Gold: fixed scores, the same every day. Target Smash: 6 or more of the 8
- * targets. Rope Race: the flag in 40 seconds or less (the Expert CPU takes 7 to
- * 27 s on the day's course, so a regular player manages it on most days).
+ * targets. Rope Race: the finish line in 40 seconds or less (the Expert CPU
+ * takes 11 to 32 s, 22 on a typical course, and the Normal CPU 45, so a regular
+ * player manages it on most days).
  * Chosen so a regular player gets gold on most days and a new one on some.
  */
 export const GOLD_TARGETS = 6;
@@ -50,7 +51,8 @@ export const GOLD_ROPE_TICKS = GOLD_ROPE_SECONDS * TICK_RATE;
 /**
  * "Nobody can do that by hand": the server's replay is the real check, so this
  * only catches scores far past what the game's own Expert CPU can do (it needs
- * 6.7 s a target at best, and 6.7 s round the shortest Rope Race course). Those
+ * 6.7 s a target at best, and a flawless, pause-free run takes 4.6 s round the
+ * shortest Rope Race course, to the finish line). Those
  * are held for the owner's look instead of paying.
  */
 export const TARGET_MIN_TICKS_EACH = 3 * TICK_RATE;
