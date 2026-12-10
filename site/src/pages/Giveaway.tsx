@@ -258,7 +258,7 @@ export function Giveaway() {
               allowed.
             </li>
             <li>
-              <strong>Bonus entries.</strong> Make a free account (+5), invite friends (+3 each), and follow us on YouTube, TikTok, Instagram, Facebook, X, Bluesky, Twitch, Reddit, itch.io, IGDB or Discord (+1 each).
+              <strong>Bonus entries.</strong> Make a free account (+5), invite friends (+3 each), and follow us on YouTube, TikTok, Instagram, Facebook, X, Bluesky, Twitch, Reddit, Pinterest, itch.io, IGDB or Discord (+1 each).
             </li>
             <li>
               <strong>The draw.</strong> Winners are drawn within 7 days after the giveaway closes, and announced here by
