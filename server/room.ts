@@ -24,9 +24,12 @@ import type { MatchResult } from './store';
 import { encodeWorld, syncHash } from '../src/net/snapshot';
 import { cleanFrame, toWire, type ClientMsg, type LobbySlot, type LobbyTeam, type ServerMsg, type WireFrame } from '../src/net/protocol';
 import { MapDeck, mapLeftRandom } from '../src/maps/rotation';
+import { isOlder, OLDER_MAPS, OlderFrames, RACE_PROTOCOL, RACE_TOO_OLD } from './olderApps';
 
 /** The server's map deck for matches whose rules leave the map random (kept in memory). */
 const SERVER_DECK = new MapDeck();
+/** The same for rooms with an older app in them: only the maps it can build. */
+const OLDER_DECK = new MapDeck(null, Math.random, OLDER_MAPS);
 
 /** Frames are sent in small batches to cut message count. */
 const FLUSH_EVERY = 2;
@@ -40,6 +43,8 @@ export const TOO_LATE = tk('Too late: your turn had run out before your shot rea
 
 export interface Member {
   send(msg: ServerMsg): void;
+  /** Their game's protocol version (server/olderApps.ts); not set means the latest. */
+  version?: number;
   /**
    * A player id others can block and report: from the account when signed in
    * (stable, but never the account id itself), else made up per connection.
@@ -248,6 +253,8 @@ export class Room {
   private outbox: WireFrame[] = [];
   private outFrom = 0;
   private lastTeam = -1;
+  /** Puts frames in words an older app knows, while one is in the room (server/olderApps.ts). */
+  private older = new OlderFrames();
   /** Tick (ms clock) when the last connected human left; used to close empty rooms. */
   emptySince = 0;
   /** Called when a match finishes, with the signed-in players' results (for account stats). */
@@ -288,6 +295,16 @@ export class Room {
   /** Everyone connected to this room, watchers included. */
   get members(): Member[] {
     return [...this.slots.flatMap((s) => (s.member ? [s.member] : [])), ...this.watchers];
+  }
+
+  /** Someone here has an older app, so the match keeps to what it can play. */
+  private get hasOlder(): boolean {
+    return this.members.some((m) => isOlder(m.version));
+  }
+
+  /** A Rope Race is on: only games with its finish line can follow it. */
+  get racing(): boolean {
+    return !!this.state?.race;
   }
 
   /**
@@ -449,6 +466,14 @@ export class Room {
       const q = slot.queue.shift();
       if (q) slot.held = q.held;
       frame = q ?? { held: slot.held, pressed: 0 };
+      if (this.hasOlder) {
+        const o = this.older.next(frame, s);
+        if (o.again) {
+          slot.queue.unshift(frame);
+          slot.held = o.frame.held;
+        }
+        frame = o.frame;
+      }
     }
     const was = { phase: s.turn.phase, timer: s.turn.timer };
     const events: SimEvent[] = [];
@@ -541,6 +566,11 @@ export class Room {
 
   private startMatch(rawScheme: unknown, unlocked: string[], owned: string[]): void {
     this.scheme = { ...cleanScheme(rawScheme), unlocked: unlocked.filter((id) => isWeaponId(id) && WEAPONS[id].locked) };
+    // Older apps don't know the finish line: they'd race to the flag while everyone else had finished.
+    if (this.scheme.race && this.members.some((m) => m.version !== undefined && m.version < RACE_PROTOCOL)) {
+      this.slots[this.host]?.member?.send({ t: 'error', msg: RACE_TOO_OLD });
+      return;
+    }
     // The host picks the world everyone sees: a free one, or one they own.
     if (this.scheme.arena && !canUse('arena', this.scheme.arena, owned)) delete this.scheme.arena;
     this.teams = this.slots.map((s) => ({ name: s.team.name, color: s.team.color, hat: s.team.hat, skin: s.team.skin, aim: s.team.aim, fx: s.team.fx, dance: s.team.dance, grave: s.team.grave, emblem: s.team.emblem, face: s.team.face, oops: s.team.oops, party: s.team.party, pop: s.team.pop, chute: s.team.chute, rope: s.team.rope, trail: s.team.trail, tag: s.team.tag, splash: s.team.splash, names: s.team.names, cpu: s.cpu, charge: s.cpu ? 'normal' : s.team.charge }));
@@ -548,7 +578,7 @@ export class Room {
     try {
       // Map left random: the server's deck picks it (the map of the week now and then),
       // and the rules every player gets name it.
-      if (mapLeftRandom({ ...DEFAULT_SCHEME, ...this.scheme })) this.scheme.mapStyle = SERVER_DECK.next();
+      if (mapLeftRandom({ ...DEFAULT_SCHEME, ...this.scheme })) this.scheme.mapStyle = (this.hasOlder ? OLDER_DECK : SERVER_DECK).next();
       this.state = createWorld({ seed, teams: this.teams, scheme: { ...DEFAULT_SCHEME, ...this.scheme } });
     } catch (e) {
       // A custom map without room for everyone: tell the host, stay in the lobby.
@@ -570,6 +600,7 @@ export class Room {
     this.outbox = [];
     this.outFrom = 0;
     this.lastTeam = -1;
+    this.older.reset();
     this.broadcastRoom();
     this.slots.forEach((s, i) => s.member?.send({ t: 'start', seed, scheme: this.scheme, teams: this.teams, you: i }));
     for (const w of this.watchers) w.send({ t: 'start', seed, scheme: this.scheme, teams: this.teams, you: -1 });

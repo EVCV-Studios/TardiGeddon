@@ -46,6 +46,20 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-12-older-apps-online',
+    date: '2026-12-12',
+    kind: 'issue',
+    fixed: '2026-12-12',
+    text: {
+      en: { title: 'Online play in older versions of the app', body: ['For a couple of days, iPhone and Android apps that hadn’t been updated couldn’t play online and were told to reload the page. They can play online again. Online Rope Race needs the latest version, because its finish line is new.'] },
+      es: { title: 'Juego en línea en versiones antiguas de la app', body: ['Durante un par de días, las apps de iPhone y Android sin actualizar no podían jugar en línea y pedían recargar la página. Ya pueden volver a jugar en línea. La Carrera de Cuerda en línea necesita la última versión, porque su línea de meta es nueva.'] },
+      'pt-BR': { title: 'Jogo online em versões antigas do app', body: ['Por alguns dias, os apps de iPhone e Android que não tinham sido atualizados não conseguiam jogar online e pediam para recarregar a página. Eles já podem jogar online de novo. A Corrida de Corda online precisa da versão mais recente, porque a linha de chegada é nova.'] },
+      de: { title: 'Online spielen mit älteren Versionen der App', body: ['Ein paar Tage lang konnten iPhone- und Android-Apps ohne Update nicht online spielen und sollten die Seite neu laden. Jetzt können sie wieder online spielen. Das Seilrennen braucht online die neueste Version, weil seine Ziellinie neu ist.'] },
+      fr: { title: 'Le jeu en ligne dans les anciennes versions de l’app', body: ['Pendant quelques jours, les apps iPhone et Android non mises à jour ne pouvaient plus jouer en ligne et demandaient de recharger la page. Elles peuvent de nouveau jouer en ligne. La Course à la corde en ligne demande la dernière version, car sa ligne d’arrivée est nouvelle.'] },
+      ja: { title: '古いバージョンのアプリでのオンラインプレイ', body: ['数日間、更新していないiPhoneとAndroidのアプリではオンラインで遊べず、ページの再読み込みを求められていました。現在は再びオンラインで遊べます。オンラインのロープレースはゴールラインが新しくなったため、最新バージョンが必要です。'] },
+    },
+  },
+  {
     id: '2026-12-10-phone-home-fix',
     date: '2026-12-10',
     kind: 'update',

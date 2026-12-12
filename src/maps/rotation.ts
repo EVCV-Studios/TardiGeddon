@@ -62,6 +62,8 @@ export class MapDeck {
     private store: DeckStore | null = null,
     /** 0 ≤ r < 1. Picking a map is outside the sim, so any randomness will do. */
     private rand: () => number = Math.random,
+    /** The maps it deals (all of them, unless someone playing has an older app: server/olderApps.ts). */
+    private maps: readonly MapStyle[] = MAP_STYLES.map((m) => m.id),
   ) {
     this.state = { left: [], last: null };
     try {
@@ -78,7 +80,7 @@ export class MapDeck {
   next(now: number = Date.now()): MapStyle {
     const week = featuredMap(now);
     let pick: MapStyle;
-    if (week !== this.state.last && this.rand() * FEATURED_ONE_IN < 1) {
+    if (this.maps.includes(week) && week !== this.state.last && this.rand() * FEATURED_ONE_IN < 1) {
       pick = week;
       // It's been played: no need for the deck to bring it round again soon.
       this.state.left = this.state.left.filter((m) => m !== week);
@@ -102,7 +104,7 @@ export class MapDeck {
   }
 
   private shuffled(): MapStyle[] {
-    const a: MapStyle[] = MAP_STYLES.map((m) => m.id);
+    const a: MapStyle[] = [...this.maps];
     for (let i = a.length - 1; i > 0; i--) {
       const j = Math.floor(this.rand() * (i + 1));
       [a[i], a[j]] = [a[j], a[i]];

@@ -14,7 +14,8 @@ import { unlockedWeapons } from '../src/shop/catalog';
 import { withEveryone } from '../src/shop/prizeRules';
 import { Matchmaker, cleanBlocks } from './matchmaker';
 import { SCHEME_PRESETS } from '../src/sim/schemes';
-import { PROTOCOL_VERSION, type ClientMsg, type ServerMsg } from '../src/net/protocol';
+import type { ClientMsg, ServerMsg } from '../src/net/protocol';
+import { RACE_PROTOCOL, RACE_TOO_OLD, versionProblem } from './olderApps';
 import { TICK_RATE } from '../src/sim/types';
 import { tk } from '../src/i18n/tk';
 import { waitBucket, type UsageDetail, type UsageEvent } from '../src/usage/catalog';
@@ -376,7 +377,9 @@ wss.on('connection', (ws: WebSocket, req) => {
 
   const handle = (msg: ClientMsg, ownedItems: string[]): void => {
     if (msg.t === 'create' || msg.t === 'join' || msg.t === 'quick') {
-      if (msg.v !== PROTOCOL_VERSION) return fail(tk('Please reload the page: the game has been updated.'));
+      const problem = versionProblem(msg.v);
+      if (problem) return fail(problem);
+      member.version = msg.v;
       // Shop hats only for players who own them.
       // An online try (docs/SHOP_REWORK.md §3): one look they don't own, for signed-in players with a try left.
       // Only that one look counts as theirs for this team; the room uses the try up when the match starts.
@@ -414,11 +417,14 @@ wss.on('connection', (ws: WebSocket, req) => {
       return;
     }
     if (msg.t === 'watch') {
-      if (msg.v !== PROTOCOL_VERSION) return fail(tk('Please reload the page: the game has been updated.'));
+      const problem = versionProblem(msg.v);
+      if (problem) return fail(problem);
+      member.version = msg.v;
       leaveRoom(member);
       matchmaker.remove(member);
       const r = rooms.get(String(msg.code).toUpperCase().trim());
       if (!r) return fail(tk('No room with that code.'));
+      if (r.racing && msg.v < RACE_PROTOCOL) return fail(RACE_TOO_OLD);
       if (!r.watch(member)) return fail(tk('That room already has as many people watching as it can take.'));
       roomOf.set(member, r);
       return;

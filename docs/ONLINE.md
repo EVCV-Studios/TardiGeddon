@@ -19,6 +19,30 @@ same match while only a few bytes per tick go over the network.
 - **Tests:** `tests/room.test.ts` (rooms, sync, rejoin, desync recovery, lag),
   `tests/lag.test.ts` and `e2e/online.spec.ts` (two browsers play a match).
 
+## Older apps
+
+The website updates when a PR is merged, the server when it's deployed, but
+the store apps only days later, after review and once players update. So the
+server plays with more than one version (`PROTOCOL_VERSION` and
+`OLDEST_PROTOCOL` in `src/net/protocol.ts`), and `server/olderApps.ts` holds
+what it does differently for a room with an older app in it:
+
+- **Version 12** (App Store 1.0.0, Google Play 1.2.0, up to 1.10.0): everything
+  but Rope Race, whose finish line came in with version 13. The host is told
+  why a race won't start. Random maps come from the seven it can build, and
+  drag throws are put in commands it knows.
+- What's left sorts itself out: the first hash (2 s in) doesn't match, as older
+  games don't keep the newer looks, so they ask for a snapshot and carry on.
+
+**Changing the match rules (`src/sim`)?** Raise `PROTOCOL_VERSION`, and before
+deploying the server either make allowances in `server/olderApps.ts` (checked
+by playing the older version's own `src/net/lockstep.ts`, from git, against
+`Room`) or get the new apps into the stores first. Raise `OLDEST_PROTOCOL` only
+when the apps in both stores are newer: it cuts off everyone below it.
+
+Daily challenge runs are played back with the server's own rules, and say no
+version, so a run from an older app may score differently there.
+
 ## Lag
 
 The server is ahead of each player's screen by their connection's delay. So:
