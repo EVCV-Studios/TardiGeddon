@@ -10,6 +10,12 @@ import { isWeaponId } from '../sim/weapons';
 import type { TeamConfig } from '../sim/world';
 
 export const PROTOCOL_VERSION = 13;
+/**
+ * The oldest version the server still plays with. The store apps update days
+ * after the server does, so raising this cuts their players off: only once the
+ * apps in the stores are newer (docs/ONLINE.md "Older apps").
+ */
+export const OLDEST_PROTOCOL = 12;
 
 /** A player's team as shown in the lobby. */
 export interface LobbyTeam {

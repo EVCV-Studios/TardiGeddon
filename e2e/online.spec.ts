@@ -44,13 +44,16 @@ test('two players can play an online match', async ({ browser }, info) => {
 
   // Both clients follow the server's simulation.
   await a.waitForFunction(() => ((window as unknown as { __tardi?: Tardi }).__tardi?.world.tick ?? 0) > 150);
-  // The second browser reaches the same tick (it may trail a little on a busy
-  // machine: comparing two reads taken one after the other is racy).
-  const wa = await world(a);
-  await b.waitForFunction((t) => ((window as unknown as { __tardi?: Tardi }).__tardi?.world.tick ?? 0) >= t, wa!.tick, { timeout: 10_000 });
-  const wb = await world(b);
-  expect(wb!.tick - wa!.tick).toBeLessThan(100);
-  expect(wa!.turn.teamIdx).toBe(wb!.turn.teamIdx);
+  await b.waitForFunction(() => ((window as unknown as { __tardi?: Tardi }).__tardi?.world.tick ?? 0) > 150);
+  // Both are at the same point in the match. Read at the same moment: read one
+  // after the other, a busy machine lets the match run on for seconds between.
+  let wa = await world(a);
+  let wb = await world(b);
+  await expect(async () => {
+    [wa, wb] = await Promise.all([world(a), world(b)]);
+    expect(Math.abs(wb!.tick - wa!.tick)).toBeLessThan(100);
+    expect(wa!.turn.teamIdx).toBe(wb!.turn.teamIdx);
+  }).toPass({ timeout: 15_000 });
 
   // Whoever's turn it is skips it; the other browser sees the turn pass.
   const active = wa!.turn.teamIdx === 0 ? a : b;
