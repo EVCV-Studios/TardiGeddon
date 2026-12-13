@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createWorld, tick } from '../src/sim/world';
 import { presetScheme } from '../src/sim/schemes';
 import { CpuPlayer, type CpuSkill } from '../src/ai/cpu';
@@ -22,7 +22,25 @@ function cpuRace(seed: number, skill: CpuSkill = 'perfect'): number {
   return -1;
 }
 
+/** The same "random" numbers every run (mulberry32): the CPU rolls dice, and six races are too few to judge by luck. */
+function seededRandom(seed: number): () => number {
+  let a = seed;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 describe('Rope Race CPU', () => {
+  beforeEach(() => {
+    vi.spyOn(Math, 'random').mockImplementation(seededRandom(1));
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('ropes its way to the finish line, mines and all, on nearly every course', () => {
     const times: number[] = [];
     for (let seed = 1; seed <= 12; seed++) times.push(cpuRace(seed * 7919));
