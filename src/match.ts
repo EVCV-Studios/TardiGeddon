@@ -48,7 +48,7 @@ import { InputCollector, attachKeyboard, doAction, type KeyboardHooks } from './
 import { actionFor, chargeStyle, controls } from './input/controls';
 import { WEAPONS } from './sim/weapons';
 import { noteLocalMatch, payoutBlock, todayShown } from './ui/today';
-import { DRAG_CANCEL_PX } from './render/touchAim';
+import { DRAG_CANCEL_PX, dragPower } from './render/touchAim';
 import { dragIntroSeen, markDragIntroSeen } from './ui/fireSwitches';
 import { Hud } from './ui/hud';
 import { CpuPlayer } from './ai/cpu';
@@ -540,6 +540,7 @@ export class Match {
         const human = this.isHumanTurn();
         // Tap-to-fire (Settings) only applies to weapons you charge.
         this.input.chargeWeapon = WEAPONS[s.turn.weapon]?.kind === 'charge' && human;
+        this.noteCharge(s);
         const humanInput = this.input.frame(); // always drain
         const pb = this.playback;
         if (pb && pb.i >= pb.frames.length) {
@@ -582,7 +583,12 @@ export class Match {
     this.playSounds(this.events);
     this.events.length = 0;
     this.renderer.showLastShot = this.isHumanTurn();
-    this.renderer.touchScreen = touchMode;
+    const drag = controls().dragAim;
+    this.renderer.touchScreen = touchMode && drag !== 'off';
+    this.renderer.dragThrows = drag === 'fire';
+    this.renderer.aimDemo = !!this.coach?.showingDrag && drag === 'fire' && this.isHumanTurn() && !this.hud.panelOpen;
+    this.hud.dragging = this.input.dragging;
+    for (const words of [this.hud.root, this.coach?.root]) words?.classList.toggle('aim-dragging', !!this.renderer.aimDrag);
     this.renderer.render(this.state, Math.min(1, this.acc / TICK_MS), dt / 1000, true);
     this.hud.update(this.state, this.isHumanTurn());
     this.captions.update();
@@ -709,6 +715,7 @@ export class Match {
     while (this.acc >= TICK_MS) {
       this.acc -= TICK_MS;
       this.input.chargeWeapon = ls.myTurn && WEAPONS[ls.state.turn.weapon]?.kind === 'charge';
+      this.noteCharge(ls.state);
       const f = this.input.frame();
       if (ls.myTurn) {
         // The server forgets held buttons when a turn starts.
@@ -809,6 +816,9 @@ export class Match {
         }
         case 'turnStart':
           sfx.turn();
+          // A drag still held from the turn before doesn't carry on into this one.
+          this.stopDrag();
+          this.input.stopCharging();
           this.announceTurn();
           break;
         case 'gameover':
@@ -918,7 +928,8 @@ export class Match {
       this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, moved: false, aim, button: e.button, charging: false });
       if (this.pointers.size === 2) {
         this.pinchDist = this.pointerSpread();
-        this.renderer.aimDrag = null;
+        // A second finger is a pinch: a throw being dragged is called off, not let go.
+        this.stopDrag();
       }
     };
     c.onpointermove = (e) => {
@@ -977,6 +988,23 @@ export class Match {
       cam.zoom = Math.max(this.renderer.minZoom(), Math.min(3, cam.zoom * (e.deltaY > 0 ? 0.9 : 1.1)));
       cam.userZoom = true;
     };
+  }
+
+  /** How the charge is going, for a drag throw (InputCollector). */
+  private noteCharge(s: WorldState): void {
+    this.input.charged = s.turn.charging ? s.turn.power : 0;
+    const style = s.teams[s.turn.teamIdx].charge;
+    this.input.bounces = style === 'bounce' || style === 'slowbounce';
+  }
+
+  /** Call off any drag-aim in progress (its finger does nothing more until it's lifted). */
+  private stopDrag(): void {
+    this.renderer.aimDrag = null;
+    for (const p of this.pointers.values()) {
+      if (p.aim && p.charging) this.input.dragEnd(true);
+      p.aim = false;
+      p.moved = true;
+    }
   }
 
   private pickTarget(sx: number, sy: number): void {
@@ -1050,6 +1078,8 @@ export class Match {
    * turns into a shot. A thrown weapon charges for real while you drag, to the
    * power your finger's distance asks for, and goes when you let go; a weapon
    * with no power (the pistol, the punch, the rope) goes when you let go.
+   * (Not the ones dropped at your own feet: there's nothing to aim, and a stray
+   * drag would blow you up. Fire drops those.)
    * Null when this weapon or this moment can't be fired that way.
    */
   private dragFireKind(): 'charge' | 'press' | null {
@@ -1059,8 +1089,10 @@ export class Match {
     const def = WEAPONS[s.turn.weapon];
     if (!me || !def || !this.isHumanTurn() || s.turn.phase !== 'aim' || me.rope || s.turn.shotsLeft <= 0) return null;
     if (s.teams[s.turn.teamIdx].ammo[def.id] === 0) return null;
+    // In the air only the rope works: a throw started now would never charge.
+    if (me.airborne && def.kind !== 'rope') return null;
     if (def.kind === 'charge') return def.projectile?.homing && !s.turn.target ? null : 'charge';
-    return def.kind === 'hitscan' || def.kind === 'melee' || def.kind === 'walker' || def.kind === 'drop' || def.kind === 'rope' ? 'press' : null;
+    return def.kind === 'hitscan' || def.kind === 'melee' || def.kind === 'walker' || def.kind === 'rope' ? 'press' : null;
   }
 
   /** How far the finger is from the tardigrade in screen pixels, and the power that asks for (0..1000; 0 inside the cancel ring). */
@@ -1070,9 +1102,8 @@ export class Match {
     if (!me) return { power: 0, cancel: true };
     const w = this.renderer.screenToWorld(sx, sy);
     const d = Math.hypot(w.x - me.x, w.y - me.y) * this.renderer.camera.zoom;
-    const full = Math.max(130, Math.min(230, Math.min(window.innerWidth, window.innerHeight) * 0.38));
     if (d < DRAG_CANCEL_PX) return { power: 0, cancel: true };
-    return { power: Math.round(1000 * Math.min(1, (d - DRAG_CANCEL_PX) / (full - DRAG_CANCEL_PX))), cancel: false };
+    return { power: dragPower(d, window.innerWidth, window.innerHeight), cancel: false };
   }
 
   /** The finger moved while dragging: begin or follow the charge. */

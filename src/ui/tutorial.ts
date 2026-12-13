@@ -14,6 +14,8 @@ import { walkTo } from '../ai/cpu';
 import { WEAPONS } from '../sim/weapons';
 import { presetScheme } from '../sim/schemes';
 import { actionFor, bindingText, controls, type Action } from '../input/controls';
+import { saveControls } from '../account/session';
+import { dragChoice, markDragIntroSeen } from './fireSwitches';
 import { t } from '../i18n/i18n';
 import { usage } from '../usage/usage';
 import type { USAGE_TUTORIAL } from '../usage/catalog';
@@ -128,6 +130,8 @@ interface Step {
   /** What to do, for touch and for keyboard/mouse. */
   text: (touch: boolean) => string;
   done: (v: CoachView, c: Coach) => boolean;
+  /** The drag-to-throw step: the game plays an example, and the card has the setting's own buttons. */
+  drag?: boolean;
 }
 
 const keys = (a: Action) => bindingText(controls(), a);
@@ -168,7 +172,7 @@ const FIRST: Step[] = [
   {
     id: 'aim',
     text: (touch) =>
-      touch ? t('Aim: drag from your tardigrade, or use ▲ and ▼. The crosshair shows where you’re pointing.') : t('Aim with {up} and {down}. The crosshair shows where you’re pointing.', { up: keys('up'), down: keys('down') }),
+      touch ? t('Aim with ▲ and ▼. The crosshair shows where you’re pointing.') : t('Aim with {up} and {down}. The crosshair shows where you’re pointing.', { up: keys('up'), down: keys('down') }),
     done: (v, c) => Math.abs(v.state.turn.aim - c.startAim) > AIM_MAX / 6,
   },
   {
@@ -188,10 +192,21 @@ const FIRST: Step[] = [
     done: (v) => v.state.turn.weapon === 'bazooka' && !v.panelOpen,
   },
   {
+    id: 'drag',
+    drag: true,
+    text: (touch) =>
+      controls().dragAim !== 'fire'
+        ? t('Dragging doesn’t throw at the moment. Pick “{option}” to try it, or just fire to carry on.', { option: t('Aim and fire') })
+        : touch
+          ? t('Throw by dragging: put a finger on your tardigrade, drag out, and let go. The dots show how it will fly. Drag further for more power.')
+          : t('Throw by dragging: hold the left mouse button on your tardigrade, drag out, and let go. The dots show how it will fly. Drag further for more power.'),
+    done: (_v, c) => c.firedThisStep,
+  },
+  {
     id: 'fire',
     text: (touch) =>
       touch ? t('Hold FIRE to charge up, and let go to shoot. The longer you hold, the further it flies.') : t('Hold {key} to charge up, and let go to shoot. The longer you hold, the further it flies.', { key: keys('fire') }),
-    done: (_v, c) => c.firedBazooka,
+    done: (_v, c) => c.firedThisStep,
   },
   {
     id: 'hit',
@@ -292,7 +307,6 @@ export class Coach {
   private lastHtml = '';
   /** Things that happened (for steps that can be done ahead of time). */
   seen = new Set<string>();
-  firedBazooka = false;
   /** A bazooka shot since the current step began. */
   firedThisStep = false;
   startX = 0;
@@ -306,10 +320,16 @@ export class Coach {
     private touch: boolean,
     private hooks: { onMenu: () => void; onAgain: () => void },
   ) {
-    this.steps = LESSON_STEPS[lesson];
+    // (With the left button bound to an action, like Fire, the mouse can't drag from the tardigrade.)
+    this.steps = LESSON_STEPS[lesson].filter((s) => !s.drag || touch || !actionFor(controls(), 'Mouse0'));
     noteLessonStarted(lesson);
     this.root.className = 'coach';
     this.root.setAttribute('role', 'status');
+  }
+
+  /** The drag-to-throw step is up: the game shows how it's done (renderer.aimDemo). */
+  get showingDrag(): boolean {
+    return !this.finished && this.started && !!this.steps[this.step]?.drag;
   }
 
   /** Call every frame, with the frame's events. */
@@ -318,7 +338,7 @@ export class Coach {
     for (const e of v.events) {
       const mine = (id: number) => v.state.tardis.find((x) => x.id === id)?.team === 0;
       if (e.t === 'jump' && mine(e.id)) this.seen.add('jump'); // (dummies can move too)
-      else if (e.t === 'fire' && e.weapon === 'bazooka') this.firedBazooka = this.firedThisStep = true;
+      else if (e.t === 'fire' && e.weapon === 'bazooka') this.firedThisStep = true;
     }
     if (!this.started) {
       this.started = true;
@@ -344,6 +364,27 @@ export class Coach {
     if (wind !== undefined && v.humanTurn) v.state.wind = wind;
     const text = v.humanTurn ? this.steps[this.step].text(this.touch) : t('The dummies’ turn: they have a look round, but never fight back. Yours is next!');
     this.show(`<div class="coach-step">${t('Step {n} of {total}', { n: this.step + 1, total: this.steps.length })}</div><p class="coach-text"></p>`, text);
+    if (v.humanTurn && this.steps[this.step].drag) this.showDragChoice();
+  }
+
+  /** Under the drag step's words: the setting itself, to turn it on or off there and then, and where it lives afterwards. */
+  private showDragChoice(): void {
+    if (this.root.querySelector('.coach-drag')) return;
+    markDragIntroSeen(); // (this says it better than the first match's panel would)
+    const box = document.createElement('div');
+    box.className = 'coach-drag';
+    const note = document.createElement('small');
+    note.id = 'coach-drag-note';
+    note.textContent = t('Change this any time with the ? button, or in Settings → Game controls.');
+    box.append(
+      dragChoice((next) => {
+        // (Signed in, it's saved to the account; if that fails it still lasts on this device.)
+        void saveControls(next).catch(() => {});
+        this.lastHtml = ''; // draw the card again with the new choice
+      }, note.id),
+      note,
+    );
+    this.root.append(box);
   }
 
   /** Remember where things were when a step started. */
@@ -361,6 +402,7 @@ export class Coach {
     const key = html + text;
     if (key === this.lastHtml) return;
     this.lastHtml = key;
+    this.root.classList.toggle('coach-with-drag', this.showingDrag);
     this.root.innerHTML = html;
     this.root.querySelector('.coach-text')!.textContent = text;
   }

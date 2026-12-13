@@ -109,7 +109,6 @@
  "Aim with ↑/↓, then tap Fire to power up": "Vise avec ↑/↓, puis appuie sur Tir pour charger",
  "Aim, then Fire to shoot a silk line": "Vise, puis Tir pour lancer un fil de soie",
  "Aim, then hold Fire to launch": "Vise, puis maintiens Tir pour lancer",
- "Aim: drag from your tardigrade, or use ▲ and ▼. The crosshair shows where you’re pointing.": "Viser : glisse depuis ton tardigrade, ou utilise ▲ et ▼. Le réticule montre où tu pointes.",
  "Algae Bomblet": "Mini-bombe d’algue",
  "Algae Cluster": "Grappe d’algues",
  "Alien Planet": "Planète extraterrestre",
@@ -2145,5 +2144,13 @@
  "🥇 Gold days: {n} of {total}": "🥇 Jours d’or : {n} sur {total}",
  "🪙 {n} coins right now": "🪙 {n} pièces pour l’instant",
  "↺ From earlier days: {left} of {n} left": "↺ Des jours précédents : encore {left} sur {n}",
- "ⓘ How Slime and stamps work": "ⓘ Comment marchent le Slime et les tampons"
+ "ⓘ How Slime and stamps work": "ⓘ Comment marchent le Slime et les tampons",
+ "Aim with ▲ and ▼. The crosshair shows where you’re pointing.": "Vise avec ▲ et ▼. Le réticule montre où tu pointes.",
+ "Change this any time with the ? button, or in Settings → Game controls.": "Tu peux le changer à tout moment avec le bouton ? ou dans Réglages → Commandes de jeu.",
+ "Drag from your tardigrade to aim, then let go to fire": "Glisse depuis ton tardigrade pour viser, puis relâche pour tirer",
+ "Dragging doesn’t throw at the moment. Pick “{option}” to try it, or just fire to carry on.": "Pour l’instant, glisser ne lance pas. Choisis « {option} » pour essayer, ou tire simplement pour continuer.",
+ "Throw by dragging: hold the left mouse button on your tardigrade, drag out, and let go. The dots show how it will fly. Drag further for more power.": "Lance en glissant : maintiens le bouton gauche de la souris sur ton tardigrade, glisse vers l’extérieur et relâche. Les points montrent la trajectoire. Glisse plus loin pour plus de puissance.",
+ "Throw by dragging: put a finger on your tardigrade, drag out, and let go. The dots show how it will fly. Drag further for more power.": "Lance en glissant : pose un doigt sur ton tardigrade, glisse vers l’extérieur et relâche. Les points montrent la trajectoire. Glisse plus loin pour plus de puissance.",
+ "{angle} · curve at {power}% power": "{angle} · courbe à {power} % de puissance",
+ "👆 Drag out, then let go to throw": "👆 Glisse, puis relâche pour lancer"
 }

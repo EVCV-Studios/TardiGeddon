@@ -109,7 +109,6 @@
  "Aim with ↑/↓, then tap Fire to power up": "Mire com ↑/↓ e toque em Atirar para carregar",
  "Aim, then Fire to shoot a silk line": "Mire e Atire para lançar um fio de seda",
  "Aim, then hold Fire to launch": "Mire e segure Atirar para lançar",
- "Aim: drag from your tardigrade, or use ▲ and ▼. The crosshair shows where you’re pointing.": "Mira: arraste a partir do seu tardígrado ou use ▲ e ▼. A mira mostra para onde você está apontando.",
  "Algae Bomblet": "Bombinha de Alga",
  "Algae Cluster": "Cacho de Algas",
  "Alien Planet": "Planeta Alienígena",
@@ -2145,5 +2144,13 @@
  "🥇 Gold days: {n} of {total}": "🥇 Dias de ouro: {n} de {total}",
  "🪙 {n} coins right now": "🪙 {n} moedas agora",
  "↺ From earlier days: {left} of {n} left": "↺ De dias anteriores: faltam {left} de {n}",
- "ⓘ How Slime and stamps work": "ⓘ Como funcionam a Gosma e os selos"
+ "ⓘ How Slime and stamps work": "ⓘ Como funcionam a Gosma e os selos",
+ "Aim with ▲ and ▼. The crosshair shows where you’re pointing.": "Mire com ▲ e ▼. A mira mostra para onde você está apontando.",
+ "Change this any time with the ? button, or in Settings → Game controls.": "Mude quando quiser no botão ? ou em Configurações → Controles do jogo.",
+ "Drag from your tardigrade to aim, then let go to fire": "Arraste a partir do seu tardígrado para mirar e solte para atirar",
+ "Dragging doesn’t throw at the moment. Pick “{option}” to try it, or just fire to carry on.": "No momento, arrastar não lança. Escolha “{option}” para experimentar ou só atire para continuar.",
+ "Throw by dragging: hold the left mouse button on your tardigrade, drag out, and let go. The dots show how it will fly. Drag further for more power.": "Lance arrastando: segure o botão esquerdo do mouse no seu tardígrado, arraste para fora e solte. Os pontos mostram como vai voar. Arraste mais longe para ter mais força.",
+ "Throw by dragging: put a finger on your tardigrade, drag out, and let go. The dots show how it will fly. Drag further for more power.": "Lance arrastando: ponha um dedo no seu tardígrado, arraste para fora e solte. Os pontos mostram como vai voar. Arraste mais longe para ter mais força.",
+ "{angle} · curve at {power}% power": "{angle} · curva com {power}% de força",
+ "👆 Drag out, then let go to throw": "👆 Arraste e solte para lançar"
 }

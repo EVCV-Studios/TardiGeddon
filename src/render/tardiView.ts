@@ -434,7 +434,7 @@ export class TardiView {
     this.shownArmour = -1;
   }
 
-  update(t: Tardi, x: number, y: number, time: number, active: boolean, showLabels: boolean): void {
+  update(t: Tardi, x: number, y: number, time: number, active: boolean, showLabels: boolean, words = 1): void {
     if (this.glint.parent) {
       // A quick flash every couple of seconds (held still in calm mode).
       const k = (time * 0.55 + t.id * 0.37) % 1;
@@ -514,9 +514,11 @@ export class TardiView {
     this.hpText.visible = showLabels;
     this.armourText.visible = showLabels && t.armour > 0;
     const bounce = (active ? Math.abs(Math.sin(time * 4)) * 3 : 0) + (t.chute ? 34 : 0);
-    this.label.y = -30 - bounce - this.labelLift;
-    this.tagPlate.y = this.label.y;
+    // `words`: smaller in the world when zoomed right in, so they keep their size on screen.
+    for (const part of [this.label, this.tagPlate, this.hpText, this.armourText]) part.scale.set(words);
     this.hpText.y = -17 - bounce;
-    this.armourText.position.set(this.hpText.width / 2 + 2, -17.5 - bounce);
+    this.label.y = this.hpText.y - 13 * words - this.labelLift;
+    this.tagPlate.y = this.label.y;
+    this.armourText.position.set(this.hpText.width / 2 + 2 * words, this.hpText.y - 0.5 * words);
   }
 }

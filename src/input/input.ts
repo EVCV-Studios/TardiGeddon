@@ -3,6 +3,11 @@
 import { BTN_DOWN, BTN_FIRE, BTN_LEFT, BTN_RIGHT, BTN_UP, PRESS_JUMP, type Command, type InputFrame } from '../sim/types';
 import { actionFor, controls, type Action } from './controls';
 
+/** The longest a let-go drag waits for its power: a full charge at half speed, and some lag online. */
+const DRAG_CATCH_UP_TICKS = 150;
+/** A step or two under full (the bar climbs at most 20 a tick past the cap). */
+const BOUNCE_DRAG_MAX = 970;
+
 export class InputCollector {
   // Each source (key code or touch button id) holds a bit while down.
   private sources = new Map<string, number>();
@@ -22,10 +27,22 @@ export class InputCollector {
   private dragCharge = false;
   private dragPower: number | null = null;
   private dragEnding = false;
+  /**
+   * Let go before the charge got up to the power the finger showed (a quick
+   * flick): Fire stays held, this many ticks so far, until it does.
+   */
+  private dragCatchUp: number | null = null;
   /** Let go of a drag throw: the frame that lets go still says the power the finger asked for. */
   private dragRelease: number | null = null;
   /** Set by the game each frame: the weapon in hand charges (so tap-to-fire applies). */
   chargeWeapon = false;
+  /** Set by the game each frame: how far the sim's charge has got (0..1000). */
+  charged: number = Infinity;
+  /**
+   * Set by the game each frame: this team's bar falls back once it's full (Team.charge).
+   * A drag then stops just short of full, or the power would drop away under the finger.
+   */
+  bounces = false;
 
   hold(source: string, bit: number, down: boolean): void {
     if (bit === BTN_FIRE && this.chargeWeapon && controls().tapFire) {
@@ -61,12 +78,17 @@ export class InputCollector {
   dragStart(power: number): void {
     this.dragCharge = true;
     this.dragEnding = false;
-    this.dragPower = power;
+    this.dragCatchUp = null;
+    this.dragPower = this.dragMost(power);
+  }
+
+  private dragMost(power: number): number {
+    return this.bounces ? Math.min(power, BOUNCE_DRAG_MAX) : power;
   }
 
   /** The finger moved: the most power the throw may have now (0 = it would be called off). */
   dragMove(power: number): void {
-    if (this.dragCharge && !this.dragEnding) this.dragPower = power;
+    if (this.dragCharge && !this.dragEnding && this.dragCatchUp === null) this.dragPower = this.dragMost(power);
   }
 
   /** A drag that fires something that isn't charged (a punch, a rope, a shot of the pistol). */
@@ -74,16 +96,26 @@ export class InputCollector {
     this.latched |= BTN_FIRE;
   }
 
-  /** Let go: the throw goes at the power it reached. Cancelled, it's called off instead. */
+  /** Let go: the throw goes at the power the finger showed, as soon as the charge reaches it. Cancelled, it's called off instead. */
   dragEnd(cancel: boolean): void {
     if (!this.dragCharge) return;
     if (cancel) {
       // Power to nothing first, then let go a frame later: a throw of no power is called off, not fired.
       this.dragPower = 0;
       this.dragEnding = true;
+      this.dragCatchUp = null;
       return;
     }
+    this.dragCatchUp ??= 0;
+    this.dragLetGo();
+  }
+
+  /** Let go of Fire once the charge is up to the finger's power (or never going to be). */
+  private dragLetGo(): void {
+    if (this.dragCatchUp === null || this.dragPower === null) return;
+    if (this.charged < this.dragPower && this.dragCatchUp++ < DRAG_CATCH_UP_TICKS) return;
     this.dragCharge = false;
+    this.dragCatchUp = null;
     this.dragRelease = this.dragPower;
     this.dragPower = null;
   }
@@ -99,6 +131,7 @@ export class InputCollector {
     this.dragCharge = false;
     this.dragPower = null;
     this.dragEnding = false;
+    this.dragCatchUp = null;
     this.dragRelease = null;
   }
 
@@ -108,11 +141,13 @@ export class InputCollector {
     this.dragCharge = false;
     this.dragPower = null;
     this.dragEnding = false;
+    this.dragCatchUp = null;
     this.dragRelease = null;
   }
 
   /** Build the frame for the next tick and clear one-shot inputs. */
   frame(): InputFrame {
+    this.dragLetGo();
     let held = this.latched;
     for (const bit of this.sources.values()) held |= bit;
     if (this.fireOn || this.dragCharge) held |= BTN_FIRE;
