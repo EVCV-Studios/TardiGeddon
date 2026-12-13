@@ -46,6 +46,85 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-13-drag-to-throw',
+    date: '2026-12-13',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'Drag, see the curve, let go to throw',
+        body: [
+          'Throwing by dragging now works straight away: put a finger (or the mouse) on your tardigrade, drag out to see how the shot will fly, and let go to throw.',
+          '- The throw always has the power shown, even after a quick flick.',
+          '- Let go close to your tardigrade, or add a second finger, to cancel.',
+          '- Prefer the Fire button? Choose Aim or Off with the ? button in a match, or in Settings → Game controls. Your choice is now remembered on your device.',
+          '- The first lesson in Tardi School shows you how it’s done.',
+          '- Every medal, like Big hit or Long shot, now pops up in the middle of the screen, not at the side.',
+          '- When the view moves in on the winner, names and speech bubbles stay a normal size.',
+        ],
+      },
+      es: {
+        title: 'Arrastra, mira la curva y suelta para lanzar',
+        body: [
+          'Lanzar arrastrando ya funciona desde el principio: pon un dedo (o el ratón) sobre tu tardígrado, arrastra hacia fuera para ver cómo volará el disparo y suelta para lanzar.',
+          '- El lanzamiento siempre lleva la potencia que se muestra, aunque el gesto sea rápido.',
+          '- Suelta cerca de tu tardígrado, o pon un segundo dedo, para cancelar.',
+          '- ¿Prefieres el botón Disparo? Elige Apuntar o No con el botón ? durante la partida, o en Ajustes → Controles del juego. Tu elección ahora se guarda en tu dispositivo.',
+          '- La primera lección de la Escuela Tardi te enseña cómo se hace.',
+          '- Todas las medallas, como Golpetazo o Tiro lejano, aparecen ahora en el centro de la pantalla, no a un lado.',
+          '- Cuando la cámara se acerca al ganador, los nombres y los bocadillos mantienen un tamaño normal.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Arraste, veja a curva e solte para lançar',
+        body: [
+          'Lançar arrastando agora funciona de primeira: ponha um dedo (ou o mouse) no seu tardígrado, arraste para fora para ver como o tiro vai voar e solte para lançar.',
+          '- O lançamento sempre sai com a força mostrada, mesmo num gesto rápido.',
+          '- Solte perto do seu tardígrado, ou ponha um segundo dedo, para cancelar.',
+          '- Prefere o botão Atirar? Escolha Mirar ou Desligado no botão ? durante a partida, ou em Configurações → Controles do jogo. Sua escolha agora fica guardada no seu aparelho.',
+          '- A primeira lição da Escola Tardi mostra como se faz.',
+          '- Todas as medalhas, como Pancada e Tiro de longe, agora aparecem no meio da tela, não no canto.',
+          '- Quando a câmera se aproxima do vencedor, os nomes e os balões de fala ficam em tamanho normal.',
+        ],
+      },
+      de: {
+        title: 'Ziehen, Flugkurve sehen, loslassen und werfen',
+        body: [
+          'Werfen per Ziehen klappt jetzt sofort: Leg einen Finger (oder die Maus) auf dein Bärtierchen, zieh nach außen, sieh dir die Flugkurve an und lass zum Werfen los.',
+          '- Der Wurf hat immer die angezeigte Kraft, auch wenn du nur kurz wischst.',
+          '- Lass nah an deinem Bärtierchen los oder nimm einen zweiten Finger dazu, um abzubrechen.',
+          '- Lieber mit der Feuer-Taste? Wähle im Spiel mit der ?-Taste oder unter Einstellungen → Spielsteuerung „Zielen“ oder „Aus“. Deine Wahl bleibt jetzt auf deinem Gerät gespeichert.',
+          '- Die erste Lektion der Tardi-Schule zeigt dir, wie es geht.',
+          '- Alle Medaillen, etwa Volltreffer oder Weitschuss, erscheinen jetzt in der Bildschirmmitte statt am Rand.',
+          '- Wenn die Kamera auf den Sieger zoomt, bleiben Namen und Sprechblasen normal groß.',
+        ],
+      },
+      fr: {
+        title: 'Glisse, regarde la courbe, relâche pour lancer',
+        body: [
+          'Lancer en glissant marche maintenant tout de suite : pose un doigt (ou la souris) sur ton tardigrade, glisse vers l’extérieur pour voir la trajectoire, puis relâche pour lancer.',
+          '- Le lancer a toujours la puissance affichée, même après un geste rapide.',
+          '- Relâche près de ton tardigrade, ou pose un deuxième doigt, pour annuler.',
+          '- Tu préfères le bouton Tir ? Choisis Viser ou Non avec le bouton ? pendant une partie, ou dans Réglages → Commandes de jeu. Ton choix est maintenant gardé sur ton appareil.',
+          '- La première leçon de l’École des tardis te montre comment faire.',
+          '- Toutes les médailles, comme Gros coup ou Tir lointain, s’affichent maintenant au milieu de l’écran, plus sur le côté.',
+          '- Quand la vue se rapproche du vainqueur, les noms et les bulles gardent une taille normale.',
+        ],
+      },
+      ja: {
+        title: 'ドラッグして軌道を見て、離して投げる',
+        body: [
+          'ドラッグで投げる操作が、最初から使えるようになりました。クマムシに指（またはマウス）を置き、外へドラッグすると飛び方が見え、離すと投げます。',
+          '- すばやく操作しても、必ず表示されたパワーで投げます。',
+          '- クマムシの近くで離すか、2本目の指を置くとキャンセルできます。',
+          '- 発射ボタンのほうが好きなら、試合中の？ボタンか、設定 → ゲーム操作で「狙う」か「オフ」を選べます。選んだ設定は端末に保存されるようになりました。',
+          '- クマムシ学校の最初のレッスンで、やり方を見られます。',
+          '- 大ダメージやロングショットなどのメダルは、すべて画面の端ではなく中央に表示されます。',
+          '- 勝者にズームしたときも、名前と吹き出しは普通の大きさのままです。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-12-older-apps-online',
     date: '2026-12-12',
     kind: 'issue',

@@ -65,7 +65,8 @@ This policy explains what cookies and similar technologies are, and how TardiGed
 | `tardigeddon.menu` | Local storage | TardiGeddon (first party) | Your game style, custom rules, players and CPU skill | Strictly necessary | Until you change it or clear site data |
 | `tardigeddon.dragAim` | Local storage | TardiGeddon (first party) | That you have aimed by dragging, so the "Drag to aim" tip isn't shown again | Strictly necessary | Until you clear site data |
 | `tardigeddon.today` | Local storage | TardiGeddon (first party) | If you are not signed in: today's goal progress, your Moss stamp count and the last day you got one | Strictly necessary | Until you clear site data (goal progress starts again each day) |
-| `tardigeddon.dragAimIntro` | Local storage | TardiGeddon (first party) | That you have been shown the aiming choices, so they don't open again | Strictly necessary | Until you clear site data |
+| `tardigeddon.dragMode` | Local storage | TardiGeddon (first party) | What you chose dragging from your tardigrade to do (aim and fire, only aim, or nothing), so it stays that way on your next visit | Strictly necessary | Until you change it or clear site data |
+| `tardigeddon.dragThrowIntro` | Local storage | TardiGeddon (first party) | That you have been shown the aiming choices, so they don't open again | Strictly necessary | Until you clear site data |
 | `tardigeddon.tutorial` | Local storage | TardiGeddon (first party) | That you have started the tutorial, so the menu stops suggesting it | Strictly necessary | Until you clear site data |
 | `tardigeddon.tips` | Local storage | TardiGeddon (first party) | Which "Did you know?" tips you have been shown, so each appears once | Strictly necessary | Until you clear site data |
 | `tardigeddon.school` | Local storage | TardiGeddon (first party) | Which Tardi School lessons you have done, which new one is being pointed out and on what day | Strictly necessary | Until you clear site data |

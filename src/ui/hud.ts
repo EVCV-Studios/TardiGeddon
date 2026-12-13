@@ -191,7 +191,11 @@ export class Hud {
   private progress: HTMLElement | null = null;
   private goals: HTMLElement | null = null;
   /** Medals just earned. */
-  private medals = el('div', 'medal-pops');
+  /** Medals waiting for their moment, and the timer of the one showing. */
+  private splashes: { id: MedalId; team: WorldState['teams'][number] }[] = [];
+  private splashTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Set by the game each frame: a throw is being dragged (the hint says how to let go of it). */
+  dragging = false;
   private touch = el('div', 'touch-pad');
   /** The ▲▼ aim buttons: hidden for weapons that don't aim (strikes, drops...). */
   private aimPad: HTMLElement | null = null;
@@ -246,7 +250,7 @@ export class Hud {
     bottom.append(clock, this.teams, tools);
 
     this.buildPanel();
-    this.root.append(top, this.banner, this.hint, this.medals, bottom, this.panel, this.help, this.gameOver);
+    this.root.append(top, this.banner, this.hint, bottom, this.panel, this.help, this.gameOver);
     if (touchMode) this.buildTouch();
   }
 
@@ -426,6 +430,7 @@ export class Hud {
     } = {},
   ): void {
     const w = s.turn.winner;
+    this.clearSplashes();
     this.gameOver.innerHTML = '';
     const box = el('div', 'overlay-box gameover-box');
     box.setAttribute('role', 'dialog');
@@ -581,38 +586,42 @@ export class Hud {
     return wrap;
   }
 
-  /** A medal just earned: a card under the clock, one at a time (an own goal gets the big splash instead). */
+  /**
+   * A medal just earned, good or bad: a big moment in the middle of the screen,
+   * where nobody misses it. Several from one shot take turns, each a bit shorter.
+   */
   showMedal(id: MedalId, team: WorldState['teams'][number]): void {
-    if (id === 'owngoal') return this.splash(id, team);
-    const card = el('div', `medal-pop splash-${splashClass(team.splash)}`);
-    card.setAttribute('role', 'status');
-    card.dataset.medal = id;
-    card.style.setProperty('--team', hex(shown(team.color)));
-    const words = el('span', 'medal-words');
-    words.append(el('b', '', t(MEDALS[id].name)), el('small', '', `${teamSymbol(team.color)}${teamLabel(team)}`));
-    card.append(medalIcon(id, team, 'medal-icon'), words);
-    this.medals.append(card);
-    // At most three on screen; each goes by itself.
-    while (this.medals.childElementCount > 3) this.medals.firstElementChild!.remove();
-    setTimeout(() => card.remove(), 3500);
+    this.splashes.push({ id, team });
+    if (!this.splashTimer) this.nextSplash();
   }
 
-  /**
-   * The funny ones get a big moment in the middle of the screen instead of a card
-   * (read out like the cards). The next turn's banner waits underneath meanwhile.
-   */
-  private splash(id: MedalId, team: WorldState['teams'][number]): void {
+  /** The next medal waiting, or none left: the turn's banner shows again (it waits underneath meanwhile). */
+  private nextSplash(): void {
+    this.splashTimer = null;
     this.root.querySelector('.medal-splash')?.remove();
+    const next = this.splashes.shift();
+    this.root.classList.toggle('splashing', !!next);
+    if (!next) return;
+    const ms = this.splashes.length ? 1500 : 2400;
+    this.splash(next.id, next.team, ms);
+    this.splashTimer = setTimeout(() => this.nextSplash(), ms);
+  }
+
+  /** The results are up: medals still waiting are listed there. */
+  private clearSplashes(): void {
+    this.splashes = [];
+    if (this.splashTimer) clearTimeout(this.splashTimer);
+    this.nextSplash();
+  }
+
+  private splash(id: MedalId, team: WorldState['teams'][number], ms: number): void {
     const box = el('div', `medal-splash splash-${splashClass(team.splash)}`);
     box.setAttribute('role', 'status');
+    box.dataset.medal = id;
     box.style.setProperty('--team', hex(shown(team.color)));
+    box.style.setProperty('--splash', `${ms}ms`);
     box.append(medalIcon(id, team, 'splash-icon'), el('b', 'splash-title', t(MEDALS[id].name)), el('small', 'splash-team', `${teamSymbol(team.color)}${teamLabel(team)}`));
     this.root.append(box);
-    this.root.classList.add('splashing');
-    setTimeout(() => {
-      box.remove();
-      if (!this.root.querySelector('.medal-splash')) this.root.classList.remove('splashing');
-    }, 2400);
   }
 
   /**
@@ -827,8 +836,10 @@ export class Hud {
     } else if (humanTurn && turn.phase === 'aim' && me && s.race && !me.rope) {
       hint = s.scheme.raceRounds > 1 ? t('Rope your way to the flag! Try {n} of {total}', { n: Math.ceil(turn.turnNumber / s.teams.length), total: s.scheme.raceRounds }) : t('Rope your way to the flag! Mind the mines.');
     } else if (help && humanTurn && turn.phase === 'aim' && me) {
+      const drag = controls().dragAim;
       if (me.rope) hint = t('←/→ swing · ↑/↓ climb · Jump or Fire to let go');
-      else if (def.kind === 'rope') hint = tap ? t('Drag from your tardigrade to aim, then Fire to shoot a silk line') : t('Aim, then Fire to shoot a silk line');
+      else if (tap && drag === 'fire' && (def.kind === 'rope' || def.kind === 'hitscan')) hint = t('Drag from your tardigrade to aim, then let go to fire');
+      else if (def.kind === 'rope') hint = tap && drag !== 'off' ? t('Drag from your tardigrade to aim, then Fire to shoot a silk line') : t('Aim, then Fire to shoot a silk line');
       else if (def.kind === 'parachute') hint = me.chute ? t('←/→ to steer') : me.airborne ? t('Fire to open the leaf!') : t('Jump off something, then Fire to open');
       else if (def.girder) hint = !turn.target ? (tap ? t('Tap the map where to build') : t('Click the map where to build')) : girderFits(s) ? t('↑/↓ rotate · Fire to build') : t('Won’t fit there — move or rotate it');
       else if (def.id === 'teleport') hint = turn.target ? t('Press Fire to teleport there') : tap ? t('Tap the map where to teleport to') : t('Click the map where to teleport to');
@@ -839,11 +850,11 @@ export class Hud {
       else if (def.kind === 'drop') hint = t('Fire to drop it, then run!');
       else if (def.shower) hint = t('Fire to bring the slides crashing down!');
       else if (def.kind === 'melee') hint = t('Walk right up to them, then Fire to punch');
-      else if (def.kind === 'hitscan') hint = tap ? t('Drag from your tardigrade to aim, then Fire') : t('Aim with ↑/↓, then Fire');
-      else if (def.kind === 'charge' && controls().dragAim === 'fire' && !turn.charging) hint = t('Drag out from your tardigrade, then let go to throw');
+      else if (def.kind === 'hitscan') hint = tap && drag !== 'off' ? t('Drag from your tardigrade to aim, then Fire') : t('Aim with ↑/↓, then Fire');
+      else if (def.kind === 'charge' && tap && drag === 'fire' && !turn.charging) hint = t('Drag out from your tardigrade, then let go to throw');
       else if (def.kind === 'charge') {
-        if (turn.charging) hint = controls().dragAim === 'fire' && !tapFire ? t('Let go to throw, or drag back to your tardigrade to cancel') : tapFire ? t('Tap Fire again to throw') : t('Let go of Fire to throw');
-        else if (tap) hint = tapFire ? t('Drag from your tardigrade to aim, then tap Fire to power up') : t('Drag from your tardigrade to aim, then hold Fire to power up');
+        if (turn.charging) hint = this.dragging ? t('Let go to throw, or drag back to your tardigrade to cancel') : tapFire ? t('Tap Fire again to throw') : t('Let go of Fire to throw');
+        else if (tap && drag !== 'off') hint = tapFire ? t('Drag from your tardigrade to aim, then tap Fire to power up') : t('Drag from your tardigrade to aim, then hold Fire to power up');
         else hint = tapFire ? t('Aim with ↑/↓, then tap Fire to power up') : t('Aim with ↑/↓, then hold Fire to power up');
       }
     } else if (humanTurn && turn.phase === 'retreat' && s.projectiles.some((p) => p.dir !== 0)) {

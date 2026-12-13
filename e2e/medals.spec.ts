@@ -59,7 +59,19 @@ test('a medal drops in when earned, is listed at the end, and the results fit a 
     m.callMedals(s, [{ t: 'fire', weapon: 'bazooka', x: 0, y: 0 }, { t: 'drown', id: them[0].id }, { t: 'drown', id: them[1].id }]);
     m.callMedals(s, [{ t: 'damage', id: them[2].id, amount: 90 }]);
   });
-  await expect(page.locator('.medal-pop')).toHaveCount(3);
+  // In the middle of the screen, like an own goal, one after another.
+  const splash = page.locator('.medal-splash');
+  const seen = new Set<string>();
+  await expect
+    .poll(async () => {
+      const id = await splash.getAttribute('data-medal', { timeout: 500 }).catch(() => null);
+      if (id) seen.add(id);
+      return seen.size;
+    }, { timeout: 15000, intervals: [100] })
+    .toBe(3);
+  const title = (await page.locator('.splash-title').boundingBox({ timeout: 1000 }).catch(() => null));
+  if (title) expect(Math.abs(title.x + title.width / 2 - page.viewportSize()!.width / 2)).toBeLessThan(30);
+  await expect(splash).toHaveCount(0, { timeout: 5000 });
   await finish(page);
   const box = page.locator('.gameover-box');
   await expect(box.locator('.gameover-medals li').first()).toBeVisible({ timeout: 20000 });

@@ -109,7 +109,6 @@
  "Aim with ↑/↓, then tap Fire to power up": "↑/↓で狙って、発射をタップでパワーをためる",
  "Aim, then Fire to shoot a silk line": "狙って発射で、シルクの糸を撃ちます",
  "Aim, then hold Fire to launch": "狙って、発射を長押しで発射",
- "Aim: drag from your tardigrade, or use ▲ and ▼. The crosshair shows where you’re pointing.": "狙う：クマムシからドラッグするか、▲ と ▼ を使います。照準が向いている方向を示します。",
  "Algae Bomblet": "藻の子爆弾",
  "Algae Cluster": "藻のクラスター",
  "Alien Planet": "エイリアンの惑星",
@@ -2145,5 +2144,13 @@
  "🥇 Gold days: {n} of {total}": "🥇 金の日：{n}／{total}",
  "🪙 {n} coins right now": "🪙 現在{n}コイン",
  "↺ From earlier days: {left} of {n} left": "↺ 前の日から：{n}個中あと{left}個",
- "ⓘ How Slime and stamps work": "ⓘ スライムとスタンプのしくみ"
+ "ⓘ How Slime and stamps work": "ⓘ スライムとスタンプのしくみ",
+ "Aim with ▲ and ▼. The crosshair shows where you’re pointing.": "▲ と ▼ で狙います。照準が向いている方向を示します。",
+ "Change this any time with the ? button, or in Settings → Game controls.": "？ボタンか、設定 → ゲーム操作でいつでも変更できます。",
+ "Drag from your tardigrade to aim, then let go to fire": "クマムシからドラッグして狙い、離すと発射します",
+ "Dragging doesn’t throw at the moment. Pick “{option}” to try it, or just fire to carry on.": "今はドラッグしても投げません。「{option}」を選んで試すか、そのまま発射して進みましょう。",
+ "Throw by dragging: hold the left mouse button on your tardigrade, drag out, and let go. The dots show how it will fly. Drag further for more power.": "ドラッグで投げる：クマムシの上でマウスの左ボタンを押したまま外へドラッグし、離します。点が飛び方を示します。遠くまでドラッグするほどパワーが上がります。",
+ "Throw by dragging: put a finger on your tardigrade, drag out, and let go. The dots show how it will fly. Drag further for more power.": "ドラッグで投げる：クマムシに指を置き、外へドラッグして離します。点が飛び方を示します。遠くまでドラッグするほどパワーが上がります。",
+ "{angle} · curve at {power}% power": "{angle} · パワー {power}% の軌道",
+ "👆 Drag out, then let go to throw": "👆 ドラッグして離すと投げる"
 }

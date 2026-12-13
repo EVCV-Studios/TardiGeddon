@@ -5,7 +5,8 @@
 import { DRAG_AIMS, controls, type Controls, type DragAim } from '../input/controls';
 import { t } from '../i18n/i18n';
 
-const SEEN = 'tardigeddon.dragAimIntro';
+// (A new name in 1.12.0, when letting go to throw became the usual way: everyone is asked once more.)
+const SEEN = 'tardigeddon.dragThrowIntro';
 
 /** Has the player been shown the drag-to-aim choice (it opens by itself once, in their first local match)? */
 export function dragIntroSeen(): boolean {
@@ -24,9 +25,28 @@ export function markDragIntroSeen(): void {
   }
 }
 
-/** Off / Aim / Aim and fire: what dragging from your own tardigrade does. */
-function dragRow(save: (next: Controls) => void): HTMLElement {
+/** The Off / Aim / Aim and fire buttons on their own (the tutorial's drag step shows them too). */
+export function dragChoice(save: (next: Controls) => void, labelledBy: string): HTMLElement {
   const now = controls().dragAim;
+  const seg = document.createElement('div');
+  seg.className = 'seg';
+  seg.setAttribute('role', 'group');
+  seg.setAttribute('aria-labelledby', labelledBy);
+  const names: Record<DragAim, string> = { off: t('Off'), point: t('Aim'), fire: t('Aim and fire') };
+  for (const id of DRAG_AIMS) {
+    const b = document.createElement('button');
+    b.className = 'seg-btn' + (now === id ? ' on' : '');
+    b.dataset.drag = id;
+    b.textContent = names[id];
+    b.setAttribute('aria-pressed', String(now === id));
+    b.onclick = () => save({ ...controls(), dragAim: id });
+    seg.append(b);
+  }
+  return seg;
+}
+
+/** What dragging from your own tardigrade does, with what each choice means. */
+function dragRow(save: (next: Controls) => void): HTMLElement {
   const r = document.createElement('div');
   r.className = 'access-row access-row-wide';
   const name = document.createElement('b');
@@ -38,20 +58,7 @@ function dragRow(save: (next: Controls) => void): HTMLElement {
   const label = document.createElement('div');
   label.className = 'access-text';
   label.append(name, note);
-  const seg = document.createElement('div');
-  seg.className = 'seg';
-  seg.setAttribute('role', 'group');
-  seg.setAttribute('aria-labelledby', name.id);
-  const names: Record<DragAim, string> = { off: t('Off'), aim: t('Aim'), fire: t('Aim and fire') };
-  for (const id of DRAG_AIMS) {
-    const b = document.createElement('button');
-    b.className = 'seg-btn' + (now === id ? ' on' : '');
-    b.textContent = names[id];
-    b.setAttribute('aria-pressed', String(now === id));
-    b.onclick = () => save({ ...controls(), dragAim: id });
-    seg.append(b);
-  }
-  r.append(label, seg);
+  r.append(label, dragChoice(save, name.id));
   return r;
 }
 

@@ -23,7 +23,7 @@ export const USAGE_ERRORS = ['error', 'promise', 'webgl', 'audio', 'desync'] as 
 /** Where the game was: the menus, or a match by its mode (watching a replay, or an online match as a spectator). */
 export const USAGE_PLACES = ['menu', ...USAGE_MODES, 'replay', 'watch'] as const;
 /** The first lesson's steps, in order (src/ui/tutorial.ts), then finishing it. ('wind' was in it until 1.2.0: older apps still send it.) */
-export const USAGE_TUTORIAL = ['walk', 'jump', 'aim', 'look', 'weapons', 'pick', 'fire', 'hit', 'bank', 'double', 'strike', 'wind', 'done'] as const;
+export const USAGE_TUTORIAL = ['walk', 'jump', 'aim', 'look', 'weapons', 'pick', 'drag', 'fire', 'hit', 'bank', 'double', 'strike', 'wind', 'done'] as const;
 /** Tardi School's later lessons (src/ui/lessons.ts). */
 export const USAGE_LESSONS = ['wind', 'cluster', 'punch'] as const;
 /** Where a "Get coins" button was tapped. */

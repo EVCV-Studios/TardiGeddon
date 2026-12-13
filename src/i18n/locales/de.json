@@ -109,7 +109,6 @@
  "Aim with ↑/↓, then tap Fire to power up": "Ziele mit ↑/↓, dann tippe Feuer für mehr Kraft",
  "Aim, then Fire to shoot a silk line": "Ziele und drück Feuer für ein Seidenseil",
  "Aim, then hold Fire to launch": "Ziele und halte Feuer zum Abschießen",
- "Aim: drag from your tardigrade, or use ▲ and ▼. The crosshair shows where you’re pointing.": "Zielen: Zieh von deinem Bärtierchen aus oder nutze ▲ und ▼. Das Fadenkreuz zeigt, wohin du zielst.",
  "Algae Bomblet": "Algen-Bömbchen",
  "Algae Cluster": "Algen-Streubombe",
  "Alien Planet": "Alienplanet",
@@ -2145,5 +2144,13 @@
  "🥇 Gold days: {n} of {total}": "🥇 Gold-Tage: {n} von {total}",
  "🪙 {n} coins right now": "🪙 jetzt {n} Münzen",
  "↺ From earlier days: {left} of {n} left": "↺ Von früheren Tagen: noch {left} von {n}",
- "ⓘ How Slime and stamps work": "ⓘ So funktionieren Schleim und Stempel"
+ "ⓘ How Slime and stamps work": "ⓘ So funktionieren Schleim und Stempel",
+ "Aim with ▲ and ▼. The crosshair shows where you’re pointing.": "Ziele mit ▲ und ▼. Das Fadenkreuz zeigt, wohin du zielst.",
+ "Change this any time with the ? button, or in Settings → Game controls.": "Jederzeit änderbar mit der ?-Taste oder unter Einstellungen → Spielsteuerung.",
+ "Drag from your tardigrade to aim, then let go to fire": "Zieh von deinem Bärtierchen aus, um zu zielen, und lass los zum Feuern",
+ "Dragging doesn’t throw at the moment. Pick “{option}” to try it, or just fire to carry on.": "Im Moment wirft Ziehen nicht. Wähle „{option}“, um es auszuprobieren, oder feuere einfach, um weiterzumachen.",
+ "Throw by dragging: hold the left mouse button on your tardigrade, drag out, and let go. The dots show how it will fly. Drag further for more power.": "Werfen per Ziehen: Halte die linke Maustaste auf deinem Bärtierchen, zieh nach außen und lass los. Die Punkte zeigen die Flugbahn. Weiter ziehen heißt mehr Kraft.",
+ "Throw by dragging: put a finger on your tardigrade, drag out, and let go. The dots show how it will fly. Drag further for more power.": "Werfen per Ziehen: Leg einen Finger auf dein Bärtierchen, zieh nach außen und lass los. Die Punkte zeigen die Flugbahn. Weiter ziehen heißt mehr Kraft.",
+ "{angle} · curve at {power}% power": "{angle} · Kurve bei {power} % Kraft",
+ "👆 Drag out, then let go to throw": "👆 Ziehen und loslassen zum Werfen"
 }

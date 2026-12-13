@@ -307,7 +307,7 @@ export const SHOP_ITEMS: ShopItem[] = [
   tag('ribbon', 'Ribbon', 'A banner in your team’s colour.', 'rare', { coins: 600 }),
   tag('neon', 'Neon', 'Glowing in your team’s colour.', 'epic', { coins: 900 }),
   tag('gold', 'Gold plate', 'Engraved in gold, as it should be.', 'legendary', { coins: 1500 }),
-  // Medal frames: the cards your team's medals pop up on, and the big own-goal splash. Everyone sees them. The plain badge is free; the stamp is earned with Slime.
+  // Medal frames: the frame round your team's medals when they splash up mid-screen (the shop shows a card). Everyone sees them. The plain badge is free; the stamp is earned with Slime.
   splash('stamp', 'Postage stamp', 'Every medal, first class.', 'common', { slime: 400 }),
   splash('gold', 'Gold rim', 'Medals deserve a bit of gold.', 'rare', { coins: 500 }),
   splash('sticker', 'Sticker', 'Slapped on, slightly wonky.', 'rare', { coins: 600 }),

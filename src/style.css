@@ -2203,6 +2203,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .coach-step { font-size: 12px; font-weight: 800; opacity: .7; }
 .coach-text { margin: 2px 0 0; font-weight: 800; font-size: 15px; line-height: 1.3; }
+.coach-drag { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 6px; }
+.coach-drag .seg { pointer-events: auto; }
+.coach-drag small { font-size: 12px; font-weight: 700; }
+/* Dragging a throw: the words get out of the way, so the curve can be seen. */
+.aim-dragging .hud-hint, .coach.aim-dragging { opacity: 0; transition: opacity .15s; }
 .coach-end {
   pointer-events: auto;
   top: 50%;
@@ -2213,6 +2218,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .coach-title { font-family: var(--title); font-weight: normal; font-size: 28px; margin: 0; }
 .coach-buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
 @media (max-height: 450px) {
+  /* The drag step: at the bottom, between the buttons, so the example above it can be seen. */
+  .coach-with-drag { top: auto; bottom: calc(6px + var(--safe-b)); width: min(440px, calc(calc(100 * var(--vw)) - 455px)); }
+  .coach-with-drag .coach-step { display: none; }
+  .coach-with-drag .coach-text { font-size: 13px; }
+  .coach-with-drag .seg-btn { padding-top: 4px; padding-bottom: 4px; }
+  .coach-drag small { font-size: 11px; line-height: 1.2; }
   .coach { padding: 5px 10px; }
   .coach-text { font-size: 13px; }
 }
@@ -2966,26 +2977,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .gameover-review { display: block; margin: 10px auto 0; font-weight: 800; font-size: 15px; color: var(--text); }
 .gameover-go { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .gameover-go .big-btn { flex: 1 1 180px; }
-/* Medals: cards that drop in at the side as they're earned, and a list at the end. */
-.medal-pops { position: absolute; top: calc(18% + 56px); right: calc(10px + env(safe-area-inset-right)); display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
-.medal-pop { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 8px; background: var(--paper); color: var(--text); border: 3px solid var(--ink); border-left: 10px solid var(--team); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); animation: medal-in .45s cubic-bezier(.34, 1.56, .64, 1) both; }
+/* Medals: the card (the shop's picture of a medal frame), the big splash as one is earned, and a list at the end. */
+.medal-pop { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 8px; background: var(--paper); color: var(--text); border: 3px solid var(--ink); border-left: 10px solid var(--team); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); }
 .medal-icon { font-size: 24px; line-height: 1; }
 .medal-words { display: flex; flex-direction: column; text-align: left; line-height: 1.1; }
 .medal-words b { font-family: var(--title); font-weight: 400; font-size: 19px; }
 .medal-words small { font-size: 11px; font-weight: 800; }
-@keyframes medal-in { from { opacity: 0; transform: translateX(30px) scale(.8); } }
-@media (prefers-reduced-motion: reduce) { .medal-pop { animation: none; } }
-.replaying .medal-pops { visibility: hidden; }
-/* An own goal: big, in the middle near the top, wobbling, then gone. */
-.medal-splash { position: absolute; left: 0; right: 0; top: 14%; display: flex; flex-direction: column; align-items: center; pointer-events: none; z-index: 4; animation: splash 2.4s cubic-bezier(.34, 1.56, .64, 1) both; }
+/* A medal as it's earned: big, in the middle near the top, wobbling, then gone. */
+.medal-splash { position: absolute; left: 0; right: 0; top: 14%; display: flex; flex-direction: column; align-items: center; pointer-events: none; z-index: 4; animation: splash var(--splash, 2.4s) cubic-bezier(.34, 1.56, .64, 1) both; }
 .splash-icon { display: grid; place-items: center; width: clamp(76px, 21vh, 140px); aspect-ratio: 1; border-radius: 50%; background: #fff8ec; border: 4px solid #1b1016; box-shadow: 0 5px 0 #1b1016, 0 0 0 6px var(--team); font-size: clamp(48px, 13vh, 92px); line-height: 1; animation: splash-wobble .45s ease-in-out .3s 3; }
 .splash-title { font-family: var(--title); font-weight: 400; font-size: clamp(34px, 10vh, 64px); line-height: 1; color: var(--team); -webkit-text-stroke: 3px #1b1016; paint-order: stroke fill; text-shadow: 0 4px 0 #1b1016; transform: rotate(-4deg); margin-top: 2px; padding: 4px 22px; background: radial-gradient(closest-side, rgba(27, 16, 22, .6), rgba(27, 16, 22, 0)); }
 .splash-team { margin-top: 4px; padding: 1px 10px; border-radius: 99px; background: rgba(27, 16, 22, .7); color: #fff; font-size: 13px; font-weight: 800; }
 @keyframes splash { 0% { opacity: 0; transform: translateY(-24px) scale(.3); } 14% { opacity: 1; transform: none; } 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(.85); } }
 @keyframes splash-wobble { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
 @keyframes splash-fade { 0%, 100% { opacity: 0; } 8%, 85% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .medal-splash { animation: splash-fade 2.4s both; } .splash-icon { animation: none; } }
-.calm .medal-splash { animation: splash-fade 2.4s both; }
+@media (prefers-reduced-motion: reduce) { .medal-splash { animation: splash-fade var(--splash, 2.4s) both; } .splash-icon { animation: none; } }
+.calm .medal-splash { animation: splash-fade var(--splash, 2.4s) both; }
 .calm .splash-icon { animation: none; }
 .replaying .medal-splash { visibility: hidden; }
 /* The next turn's banner would land under the splash: it stays hidden until the splash has gone. */
@@ -3087,7 +3094,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .series-title { font-size: 16px; }
   .series-teams b { font-size: 18px; }
   .gameover-medals li { font-size: 11px; }
-  .medal-pops { top: 64px; }
   .medal-words b { font-size: 15px; }
   .medal-icon { font-size: 19px; }
 }

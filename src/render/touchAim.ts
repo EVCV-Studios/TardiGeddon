@@ -12,6 +12,17 @@ const KEY = 'tardigeddon.dragAim';
 /** Letting go this close to your tardigrade (screen pixels) calls a drag-fired throw off. */
 export const DRAG_CANCEL_PX = 44;
 
+/** The power (0..1000) a drag this many screen pixels long asks for: full at a comfortable thumb's reach. */
+export function dragPower(d: number, screenW: number, screenH: number): number {
+  const full = dragFull(screenW, screenH);
+  return Math.round(1000 * Math.max(0, Math.min(1, (d - DRAG_CANCEL_PX) / (full - DRAG_CANCEL_PX))));
+}
+
+/** How long a full-power drag is, in screen pixels. */
+export function dragFull(screenW: number, screenH: number): number {
+  return Math.max(130, Math.min(230, Math.min(screenW, screenH) * 0.38));
+}
+
 function learnt(): boolean {
   try {
     return localStorage.getItem(KEY) === '1';
@@ -39,6 +50,14 @@ export interface AimScene {
   cy: number;
   /** Degrees above level (negative: below). */
   degrees: number;
+  /** The finger is near the top of the screen: write the angle beside it, not above, where the hint and the clock are. */
+  nearTop: boolean;
+  /** The tutorial's example: draw a finger, pressed or just let go. */
+  finger: 'down' | 'up' | null;
+  /** The power the arc is drawn at, when it isn't the drag's own (0..1000). */
+  arcPower: number | null;
+  /** Letting go throws (the tip says so). */
+  throws: boolean;
   /** Power of this team's last throw, 0..1000, if this weapon is thrown and it has thrown before. */
   lastPower: number | null;
   /** Where a thrown weapon would fly from this drag (world units), drawn in place of a straight line. */
@@ -139,11 +158,26 @@ export class TouchAimView {
           ? t('Let go to cancel')
           : t('{angle} · power {power}%', { angle, power: Math.round(a.power / 10) })
         : a.lastPower === null
-          ? angle
+          ? a.arcPower === null
+            ? angle
+            : t('{angle} · curve at {power}% power', { angle, power: Math.round(a.arcPower / 10) })
           : t('{angle} · last power {power}%', { angle, power: Math.round(a.lastPower / 10) });
       this.readout.scale.set(k);
-      this.readout.position.set(x, y - 62 * k);
+      if (a.nearTop) {
+        // Beside the finger, on the side with the tardi (there's always room that way).
+        const side = x >= a.x ? -1 : 1;
+        this.readout.position.set(x + side * (this.readout.width / 2 + 34 * k), y + 34 * k);
+      } else {
+        this.readout.position.set(x, y - 62 * k);
+      }
       this.readout.visible = true;
+      if (a.finger) {
+        const up = a.finger === 'up';
+        this.tip.text = '👆';
+        this.tip.scale.set((up ? 2.5 : 2.1) * k);
+        this.tip.position.set(x + 4 * k, y + (up ? 34 : 22) * k);
+        this.tip.visible = true;
+      }
       return;
     }
     if (!a.touch || a.charging) return;
@@ -162,7 +196,7 @@ export class TouchAimView {
     }
     g.stroke({ width: 2.5 * k, color: a.color, alpha: this.done ? 0.6 : 1, cap: 'round' });
     if (this.done) return;
-    this.tip.text = t('👆 Drag to aim');
+    this.tip.text = a.throws ? t('👆 Drag out, then let go to throw') : t('👆 Drag to aim');
     this.tip.scale.set(k);
     this.tip.position.set(a.x, a.y + 52 * k);
     this.tip.visible = true;

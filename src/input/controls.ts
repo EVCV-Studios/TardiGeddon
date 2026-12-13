@@ -32,12 +32,17 @@ export const MAX_BINDINGS = 2;
 export type TouchSize = 's' | 'm' | 'l';
 
 /**
- * Dragging from your own tardigrade: 'off' leaves the drag to move the camera,
- * 'aim' points the crosshair at your finger (Fire still works as usual) and
- * 'fire' also sets the power from how far you drag and throws when you let go.
+ * Dragging from your own tardigrade: 'fire' (the default) shows where the shot
+ * will fly, sets the power from how far you drag and throws when you let go;
+ * 'point' only points the crosshair at your finger (Fire works as usual); and
+ * 'off' leaves the drag to move the camera.
+ *
+ * Until 1.12.0 the default was to point only, saved as 'aim' whether or not the
+ * player had picked it. So a saved 'aim' counts as "never chose" and becomes the
+ * default, and choosing it now is saved as 'point' (which older apps read as 'aim').
  */
-export type DragAim = 'off' | 'aim' | 'fire';
-export const DRAG_AIMS: DragAim[] = ['off', 'aim', 'fire'];
+export type DragAim = 'off' | 'point' | 'fire';
+export const DRAG_AIMS: DragAim[] = ['off', 'point', 'fire'];
 
 export interface Controls {
   /**
@@ -83,7 +88,7 @@ export function defaultControls(): Controls {
     touchSize: 'm',
     touchSwap: false,
     tapFire: false,
-    dragAim: 'aim',
+    dragAim: 'fire',
     slowPower: false,
     powerBounce: false,
   };
@@ -125,7 +130,7 @@ export function sanitiseControls(v: unknown): Controls | null {
   out.touchSize = o.touchSize === 's' || o.touchSize === 'l' ? o.touchSize : 'm';
   out.touchSwap = o.touchSwap === true;
   out.tapFire = o.tapFire === true;
-  out.dragAim = o.dragAim === 'off' || o.dragAim === 'fire' ? o.dragAim : 'aim';
+  out.dragAim = o.dragAim === 'off' || o.dragAim === 'point' ? o.dragAim : 'fire';
   out.slowPower = o.slowPower === true;
   out.powerBounce = o.powerBounce === true;
   return out;
@@ -208,6 +213,8 @@ export function bindingText(c: Controls, action: Action): string {
 // ---- The current settings, for this page ----
 
 const SESSION_KEY = 'tardigeddon.controls';
+/** The drag choice alone stays on the device, so nobody signed out has to make it again every visit. */
+const DRAG_KEY = 'tardigeddon.dragMode';
 let current: Controls | null = null;
 const listeners = new Set<() => void>();
 
@@ -219,7 +226,16 @@ export function controls(): Controls {
     } catch {
       /* storage blocked */
     }
-    current = sanitiseControls(stored) ?? defaultControls();
+    current = sanitiseControls(stored);
+    if (!current) {
+      current = defaultControls();
+      try {
+        const drag = localStorage.getItem(DRAG_KEY);
+        current.dragAim = DRAG_AIMS.find((d) => d === drag) ?? current.dragAim;
+      } catch {
+        /* storage blocked */
+      }
+    }
   }
   return current;
 }
@@ -229,6 +245,7 @@ export function setControls(c: Controls): void {
   current = c;
   try {
     sessionStorage.setItem(SESSION_KEY, JSON.stringify(c));
+    localStorage.setItem(DRAG_KEY, c.dragAim);
   } catch {
     /* storage blocked: they last until the page closes */
   }

@@ -15,7 +15,7 @@ import { WeatherView } from './weather';
 import { GroundWeather } from './groundWeather';
 import { baseZoom, bounds, spring1, springTo, type Vec } from './cameraMotion';
 import { ShotTrails, type Trail } from './trails';
-import { DRAG_CANCEL_PX, TouchAimView } from './touchAim';
+import { DRAG_CANCEL_PX, TouchAimView, dragFull, dragPower } from './touchAim';
 import { accessSettings } from '../ui/access';
 import { t } from '../i18n/i18n';
 import { tk } from '../i18n/tk';
@@ -85,6 +85,8 @@ export class Camera {
 
 /** How much closer a close-up goes. */
 const CLOSE_UP = 1.3;
+/** Dragging only to aim, before this team has thrown anything: the power its curve is drawn at (and says so). */
+const GUESS_POWER = 600;
 /** How long the face looks hurt after a hit, in seconds. */
 const HURT_FACE = 1.5;
 /** How long the shooter looks embarrassed after an own goal, in seconds. */
@@ -115,6 +117,10 @@ export class GameRenderer {
   readonly touchAim = new TouchAimView();
   /** This is a touch screen (set by the match). */
   touchScreen = false;
+  /** Settings: letting go of a drag throws. */
+  dragThrows = false;
+  /** The tutorial's drag step: play the example (a finger dragging out and letting go) until the player drags. */
+  aimDemo = false;
   /** Where on the screen a finger or pointer is dragging to aim (set by the match). */
   /** `power`: what "Aim and fire" would throw at if let go now (0..1000). */
   aimDrag: { x: number; y: number; fire: boolean; cancel: boolean; power: number } | null = null;
@@ -544,11 +550,22 @@ export class GameRenderer {
   }
 
   /**
+   * How big names, health, speech bubbles and floating words are drawn in the
+   * world. Zoomed in close (the winner's dance above all) they stop growing, so
+   * on screen they stay the size of ordinary writing instead of filling it.
+   */
+  private wordScale(): number {
+    const most = Math.max(1.1, Math.min(1.5, this.app.screen.height / 500));
+    return Math.min(1, most / this.camera.zoom);
+  }
+
+  /**
    * Tardigrades standing close together: their name tags would sit on top of
    * each other (long names especially), so each one that would overlap one to
    * its left is lifted a line higher.
    */
   private unstackLabels(): void {
+    const line = 13 * this.wordScale();
     const tags = [...this.tardiViews.values()]
       .filter((v) => v.root.visible && v.labelWidth > 0)
       .map((v) => ({ v, x: v.root.x, y: v.root.y, w: v.labelWidth, lift: 0 }))
@@ -556,9 +573,9 @@ export class GameRenderer {
     for (let i = 0; i < tags.length; i++) {
       const a = tags[i];
       for (let tries = 0; tries < 4; tries++) {
-        const hit = tags.slice(0, i).some((b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 + 4 && Math.abs(a.y - a.lift - (b.y - b.lift)) < 13);
+        const hit = tags.slice(0, i).some((b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 + 4 && Math.abs(a.y - a.lift - (b.y - b.lift)) < line);
         if (!hit) break;
-        a.lift += 13;
+        a.lift += line;
       }
       a.v.labelLift = a.lift;
     }
@@ -818,7 +835,7 @@ export class GameRenderer {
       // Rope Race: only the current racer is solid; the rest wait as ghosts.
       const ghost = s.race !== null && t.id !== active?.id && s.turn.phase !== 'gameover';
       v.root.alpha = ghost ? 0.35 : 1;
-      v.update(t, p.x, p.y, this.time, t.id === active?.id && s.turn.phase !== 'settle', dyingSince === undefined && !ghost);
+      v.update(t, p.x, p.y, this.time, t.id === active?.id && s.turn.phase !== 'settle', dyingSince === undefined && !ghost, this.wordScale());
       if (dyingSince !== undefined && v.dying >= 1) this.pop(t.id, p.x, p.y, shown(this.state.teams[t.team].color), this.state.teams[t.team].grave, this.state.teams[t.team].pop);
     }
     this.unstackLabels();
@@ -924,11 +941,12 @@ export class GameRenderer {
         b.x = p.x;
         b.y = p.y;
       }
-      b.root.position.set(b.x, b.y - 48);
+      const words = this.wordScale();
+      b.root.position.set(b.x, b.y - 17 - 31 * words);
       // Readable even when zoomed right out; an emote pops in first.
       const age = b.born === undefined ? 1 : this.time - b.born;
       const pop = age < 0.3 ? 0.4 + 0.6 * Math.sin((age / 0.3) * Math.PI * 0.75) / Math.sin(Math.PI * 0.75) : 1;
-      b.root.scale.set(Math.max(1, 0.8 / this.camera.zoom) * pop);
+      b.root.scale.set(Math.max(words, 0.8 / this.camera.zoom) * pop);
       if (b.icon && !VIEW.calm) {
         const k = this.time * Math.PI * 2;
         b.icon.rotation = b.anim === 'wave' ? Math.sin(k) * 0.35 : b.anim === 'shake' ? Math.sin(k * 3) * 0.12 : 0;
@@ -1068,8 +1086,9 @@ export class GameRenderer {
     if (active && (s.turn.phase === 'start' || s.turn.phase === 'aim')) {
       const ap = this.lerpPos(active.id, active.x, active.y, alpha);
       const b = Math.abs(Math.sin(this.time * 5)) * 6;
-      const ay = ap.y - 52 - b - (active.chute ? 34 : 0);
-      ov.poly([ap.x - 7, ay - 8, ap.x + 7, ay - 8, ap.x, ay]).fill(shown(s.teams[active.team].color)).stroke({ width: 2, color: PALETTE.outline });
+      const k = this.wordScale();
+      const ay = ap.y - 17 - 35 * k - b - (active.chute ? 34 : 0);
+      ov.poly([ap.x - 7 * k, ay - 8 * k, ap.x + 7 * k, ay - 8 * k, ap.x, ay]).fill(shown(s.teams[active.team].color)).stroke({ width: 2, color: PALETTE.outline });
     }
 
     this.updateFx(dt);
@@ -1113,6 +1132,7 @@ export class GameRenderer {
     const me = activeTardi(s);
     const def = WEAPONS[s.turn.weapon];
     const aims = def && (def.kind === 'charge' || def.kind === 'hitscan' || def.kind === 'rope' || !!this.aimDrag);
+    const demo = this.aimDemo && !this.aimDrag && def?.kind === 'charge' && !s.turn.charging ? this.demoDrag() : null;
     if (!this.showLastShot || !me || !aims || me.rope || s.turn.phase !== 'aim' || s.projectiles.length) {
       this.touchAim.hide();
       return;
@@ -1122,14 +1142,19 @@ export class GameRenderer {
     const style = aimStyle(s.teams[me.team].aim);
     const lastPower = def.kind === 'charge' && s.scheme.aimGuide > 0 ? this.shots.lastPower(s.turn.teamIdx) : null;
     // Dragging a thrown weapon: the curve it would really fly, not a straight line to
-    // the finger. At the drag's power with "Aim and fire", else at the last throw's.
+    // the finger. At the drag's power with "Aim and fire", else at the last throw's
+    // (middling before the first one).
     // Pro (no shot-path guide) keeps the plain line.
     let arc: { x: number; y: number }[] | null = null;
-    if (this.aimDrag && def.kind === 'charge' && s.scheme.aimGuide > 0 && !this.aimDrag.cancel) {
-      const power = this.aimDrag.fire ? this.aimDrag.power : lastPower;
+    let arcPower: number | null = null;
+    const drag = this.aimDrag ?? demo;
+    const aim = demo ? demo.aim : s.turn.aim;
+    if (drag && def.kind === 'charge' && s.scheme.aimGuide > 0 && !drag.cancel) {
+      const power = drag.fire ? drag.power : lastPower ?? GUESS_POWER;
+      if (!drag.fire && lastPower === null) arcPower = power;
       if (power) {
         const ticks = s.scheme.aimGuide >= 2 || def.projectile?.homing ? 300 : 90;
-        arc = predictPath(s, def.id, me, s.turn.aim, power, s.turn.fuseSeconds * 50, ticks, 2).map((q) => ({ x: q.x + at.x - me.x, y: q.y + at.y - me.y }));
+        arc = predictPath(s, def.id, me, aim, power, s.turn.fuseSeconds * 50, ticks, 2).map((q) => ({ x: q.x + at.x - me.x, y: q.y + at.y - me.y }));
       }
     }
     this.touchAim.draw({
@@ -1137,11 +1162,15 @@ export class GameRenderer {
       y: at.y,
       cx: at.x + dx * 46,
       cy: at.y + dy * 46,
-      degrees: Math.round((s.turn.aim * 90) / AIM_MAX),
+      degrees: Math.round((aim * 90) / AIM_MAX),
       lastPower,
+      arcPower,
+      nearTop: (this.aimDrag ? this.aimDrag.y : demo ? this.app.screen.height / 2 + (at.y - this.camera.y) * this.camera.zoom + demo.dy : Infinity) < 105,
+      finger: demo ? (demo.up ? 'up' : 'down') : null,
+      throws: this.dragThrows && def.kind === 'charge',
       arc,
       arcFades: s.scheme.aimGuide < 2,
-      drag: this.aimDrag && this.screenToWorld(this.aimDrag.x, this.aimDrag.y),
+      drag: this.aimDrag ? this.screenToWorld(this.aimDrag.x, this.aimDrag.y) : demo && { x: at.x + (me.facing * demo.dx) / this.camera.zoom, y: at.y + demo.dy / this.camera.zoom },
       touch: this.touchScreen,
       charging: s.turn.charging,
       zoom: this.camera.zoom,
@@ -1149,11 +1178,27 @@ export class GameRenderer {
       color: style.marker === 'team' ? shown(s.teams[me.team].color) : style.marker === 'rainbow' ? rainbowAt(this.time * 0.5) : style.marker,
       laser: style.laser,
       marker: (g, x, y, r) => this.drawMarker(g, x, y, r, style.marker === 'team' ? shown(s.teams[me.team].color) : style.marker === 'rainbow' ? rainbowAt(this.time * 0.5) : style.marker, style),
-      fire: !!this.aimDrag?.fire,
-      power: this.aimDrag?.fire ? this.aimDrag.power : s.turn.charging ? s.turn.power : 0,
-      cancel: !!this.aimDrag?.cancel,
+      fire: !!drag?.fire,
+      power: drag?.fire ? drag.power : s.turn.charging ? s.turn.power : 0,
+      cancel: !!drag?.cancel,
       cancelPx: DRAG_CANCEL_PX,
     });
+  }
+
+  /**
+   * The tutorial's example drag, going round and round: press, drag out, hold,
+   * let go. Distances are in screen pixels, forwards and up from the tardi.
+   * With calmer effects (or less motion) it stays still, dragged out.
+   */
+  private demoDrag(): { fire: true; power: number; cancel: boolean; aim: number; dx: number; dy: number; up: boolean } | null {
+    const { width, height } = this.app.screen;
+    const at = VIEW.calm ? 0.7 : (this.time % 3.4) / 3.4;
+    if (at > 0.94) return null; // a beat with nothing, before it starts again
+    const out = Math.min(1, at / 0.5);
+    const d = dragFull(width, height) * 0.82 * (1 - (1 - out) * (1 - out));
+    // 45 degrees up: equal parts forwards and up.
+    const side = d * Math.SQRT1_2;
+    return { fire: true, power: dragPower(d, width, height), cancel: d < DRAG_CANCEL_PX, aim: Math.round(AIM_MAX / 2), dx: side, dy: -side, up: at > 0.8 };
   }
 
   private drawMarker(ov: Graphics, x: number, y: number, r: number, color: number, style: AimStyle): void {
@@ -1232,6 +1277,7 @@ export class GameRenderer {
       f.life -= dt;
       f.text.y -= dt * 22;
       f.text.alpha = Math.min(1, f.life);
+      f.text.scale.set(this.wordScale());
       if (f.life <= 0) f.text.destroy();
     }
     this.floats = this.floats.filter((f) => f.life > 0);
@@ -1565,7 +1611,7 @@ export class GameRenderer {
       cam.held && cam.heldAt && me && s.turn.phase === 'aim' && s.projectiles.length === 0 && !me.airborne && Math.abs(me.x - cam.heldAt.x) + Math.abs(me.y - cam.heldAt.y) < 6;
     if (now > cam.manualUntil && !lookingAround) {
       const champ = s.turn.phase === 'gameover' ? s.tardis.find((t) => t.alive && t.team === s.turn.winner) : undefined;
-      const { width } = this.app.screen;
+      const { width, height } = this.app.screen;
       if (cam.steady) {
         this.steadyCamera(s, dt, alpha, champ);
       } else {
@@ -1573,7 +1619,8 @@ export class GameRenderer {
         if (champ) {
           // Game over: right in on the winners' dance (it's what their looks are for).
           const v = this.victoryShot(s, champ, alpha);
-          target = { x: v.x, y: v.y + 40 };
+          // (A little below the middle, clear of the banners across the top.)
+          target = { x: v.x, y: v.y + 40 - (this.app.screen.height * 0.08) / v.zoom };
           cam.closeFrom = null;
           cam.wideFrom = null;
           this.turnZoom = null;
@@ -1591,6 +1638,8 @@ export class GameRenderer {
           if (moving) target = this.lerpPos(moving.id, moving.x, moving.y, alpha);
           else if (this.watch) target = this.watch;
           else if (a?.alive) target = this.lerpPos(a.id, a.x, a.y, alpha);
+          // On a phone the drag lesson's card is at the bottom: the tardi and its example sit above it.
+          if (target && this.aimDemo && height < 450) target = { x: target.x, y: target.y + 40 + (height * 0.05) / cam.zoom };
         }
         if (target) {
           // A spring, not a snap: a new target starts a smooth pan (tight on a shot in flight).

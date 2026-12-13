@@ -64,6 +64,50 @@ describe('drag to aim and fire', () => {
     }
   });
 
+  it('a quick flick still throws at the power the finger showed, not what had charged so far', () => {
+    for (const power of [300, 900, 1000]) {
+      const s = ready();
+      const input = new InputCollector();
+      const me = s.tardis.find((x) => x.id === s.turn.activeTardi)!;
+      input.dragStart(power);
+      input.command({ t: 'aim', facing: me.facing, aim: 100 });
+      const events: SimEvent[] = [];
+      const play = (n: number) => {
+        for (let i = 0; i < n && !events.some((e) => e.t === 'fire'); i++) {
+          input.charged = s.turn.charging ? s.turn.power : 0; // as match.ts does
+          tick(s, input.frame(), events);
+        }
+      };
+      play(4); // let go after 0.08 s: hardly anything has charged
+      input.dragEnd(false);
+      play(80);
+      expect(events.some((e) => e.t === 'fire')).toBe(true);
+      const want = launchVelocity(WEAPONS[s.turn.weapon].projectile!, me.facing, 100, power);
+      expect(s.projectiles[0].vx).toBeCloseTo(want.vx, 1);
+      expect(input.dragging).toBe(false);
+    }
+  });
+
+  it('holds near full with the bar set to fall back, instead of dropping away', () => {
+    const s = ready();
+    s.teams[s.turn.teamIdx].charge = 'bounce';
+    const input = new InputCollector();
+    input.bounces = true;
+    input.dragStart(1000);
+    step(s, input, 140);
+    expect(s.turn.power).toBeGreaterThan(950);
+  });
+
+  it('a flick that can never charge lets go of Fire in the end', () => {
+    const input = new InputCollector();
+    input.charged = 0;
+    input.dragStart(800);
+    input.dragEnd(false);
+    for (let i = 0; i < 200; i++) input.frame();
+    expect(input.dragging).toBe(false);
+    expect(input.frame().held & BTN_FIRE).toBe(0);
+  });
+
   it('presses Fire once for a weapon with no charge', () => {
     const input = new InputCollector();
     input.dragFire();
@@ -139,12 +183,15 @@ describe('a drag throw online', () => {
 });
 
 describe('the drag-aim setting', () => {
-  it('is Aim by default and only accepts off, aim or fire', () => {
-    expect(defaultControls().dragAim).toBe('aim');
+  it('throws by default, and only accepts off, point or fire', () => {
+    expect(defaultControls().dragAim).toBe('fire');
     const base = defaultControls();
     expect(sanitiseControls({ ...base, dragAim: 'fire' })?.dragAim).toBe('fire');
     expect(sanitiseControls({ ...base, dragAim: 'off' })?.dragAim).toBe('off');
-    expect(sanitiseControls({ ...base, dragAim: 'bogus' })?.dragAim).toBe('aim');
-    expect(sanitiseControls({ keys: base.keys })?.dragAim).toBe('aim');
+    expect(sanitiseControls({ ...base, dragAim: 'point' })?.dragAim).toBe('point');
+    expect(sanitiseControls({ ...base, dragAim: 'bogus' })?.dragAim).toBe('fire');
+    expect(sanitiseControls({ keys: base.keys })?.dragAim).toBe('fire');
+    // Saved before 1.12.0, when pointing only was the default nobody had picked.
+    expect(sanitiseControls({ ...base, dragAim: 'aim' })?.dragAim).toBe('fire');
   });
 });

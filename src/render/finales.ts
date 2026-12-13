@@ -63,7 +63,7 @@ export const POPS: GraveDef[] = [
   { id: 'rainbow', name: 'Rainbow pop' },
 ];
 
-/** Medal frames: how the team's medal cards and own-goal splash look (ui/hud.ts, `.splash-<id>` in style.css). */
+/** Medal frames: how the team's medals look, as the big splash when one's earned and as a card in the shop (ui/hud.ts, `.splash-<id>` in style.css). */
 export const SPLASHES: GraveDef[] = [
   { id: 'classic', name: 'Plain badge' },
   { id: 'stamp', name: 'Postage stamp' },

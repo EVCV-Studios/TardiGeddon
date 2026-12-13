@@ -38,6 +38,18 @@ drag out from your tardigrade and let go). Look at how aiming, power and the
 aim markers behave when dragging, on phones and with a mouse, and agree
 what "right" means with the owner before changing it.
 
+Agreed and built 13 Dec 2026 (News `2026-12-13-drag-to-throw`): "right" is the
+flight drawn as dots while you drag, and the throw going when you let go. Why it
+kept looking broken:
+- The default was "Aim", which never throws, and drew a straight line until the
+  team had thrown once. The default is now "Aim and fire". A saved `'aim'` was
+  the old default, so it becomes `'fire'`; choosing Aim is now saved as `'point'`.
+- Signed out, the choice was forgotten when the game closed (session storage).
+  It's now kept on the device (`tardigeddon.dragMode`).
+- A quick flick threw at whatever had charged so far, not the power shown. Fire
+  now stays held until the charge gets there (`InputCollector.dragLetGo`).
+- The first lesson has a drag step, with an example and the setting on its card.
+
 ## 3. Maps and rotations (after the above)
 
 Revisit the maps, the map styles and how they rotate between matches (which

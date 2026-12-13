@@ -710,8 +710,10 @@ monetisation (cosmetics only, no ads, no power for sale).
   Microscope Slide Slam (glass shards rain across the whole map).
 - Silk Rope wraps round corners it swings into (and unwraps on the way
   back); if a corner is blown away the rope falls back to the one before.
-- Drag-to-aim: drag from your own tardi to point the crosshair (touch and
-  mouse); other drags still pan the camera.
+- Drag to aim and throw: drag out from your own tardi (touch and mouse), the
+  dots show the flight, how far sets the power and letting go throws. A setting
+  (`Controls.dragAim`: Aim and fire by default, Aim only, or Off); other drags
+  still pan the camera. Pro has no shot-path guide, so it shows a plain line.
 - **Online play (Phase 2, part 1):** Node WebSocket server (`server/`) runs
   the sim and streams lockstep input frames; room codes and invite links,
   lobby with CPU slots and game style, rejoin with snapshot, hash-based
