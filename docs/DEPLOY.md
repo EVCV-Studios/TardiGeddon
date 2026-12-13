@@ -68,7 +68,8 @@ Check: an email to support@tardigeddon.com arrives in your inbox.
    `cd TardiGeddon`, `fly apps create tardigeddon-server`. If that name is
    taken, pick another and put it as `app` in `fly.toml`. Then run
    `fly deploy --ha=false`: rooms live in memory, so there must be exactly one
-   machine, and without the flag Fly starts two.
+   machine, and without the flag Fly starts two. That's for the first time
+   only: from then on use `npm run deploy:server` (below).
 4. Check `https://tardigeddon-server.fly.dev` shows "TardiGeddon server ok".
 5. `fly certs add server.tardigeddon.com`. It prints the DNS records to add:
    an `A` and an `AAAA` record for `server` with the app's IP addresses.
@@ -79,6 +80,12 @@ Check: an email to support@tardigeddon.com arrives in your inbox.
 
 Check: https://server.tardigeddon.com shows "TardiGeddon server ok", and
 **Play online → Quick play** on https://tardigeddon.com/play/ connects.
+
+**Updating the server:** after merging a change to it, run
+`npm run deploy:server`. It always deploys the latest merged `main`, from a
+clean copy, whatever branch your folder is on, and signs you in to Fly if
+needed. Matches being played at that moment end, so pick a quiet time.
+(`-- --dry-run` shows what would go live without deploying.)
 
 ## 6a. Visit statistics (Cloudflare Web Analytics)
 
@@ -105,7 +112,7 @@ Turnstile widgets (the website's, and the phone apps') and their four keys on
 Fly: `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `TURNSTILE_APP_SITE_KEY`,
 `TURNSTILE_APP_SECRET_KEY`. Without them voting and ideas stay switched off
 (the Roadmap itself still shows). The game server must be deployed again
-(`fly deploy`) after a roadmap item is added, for votes on it.
+(`npm run deploy:server`) after a roadmap item is added, for votes on it.
 
 ## 7. Final touches
 

@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "e2e": "playwright test",
     "server": "tsx server/main.ts",
+    "deploy:server": "node scripts/deploy-server.mjs",
     "site:dev": "vite --config site/vite.config.ts",
     "site:build": "vite build --config site/vite.config.ts && vite build --config site/vite.config.ts --ssr src/entry-server.tsx --outDir ../dist-ssr --emptyOutDir && node site/prerender.mjs",
     "site:preview": "vite preview --config site/vite.config.ts --port 4174",

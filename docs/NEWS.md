@@ -66,8 +66,8 @@ Add the post **at the top** of `NEWS` in `src/news/news.ts` (the top one is
 - **A roadmap item?** A "coming" post is one: give it a `stage` (`now`, `next`
   or `later`; no stage means `next`), and note that **every "coming" post can be
   voted on** and shows its first paragraph on the Roadmap. Dates never show on
-  Roadmap items. See `docs/ROADMAP.md`; after adding one, `fly deploy` the
-  game server so it accepts votes for it.
+  Roadmap items. See `docs/ROADMAP.md`; after adding one, deploy the
+  game server (`npm run deploy:server`) so it accepts votes for it.
 - **Every pull request that changes something players notice adds or updates
   its News post** (`CLAUDE.md`), and `ships` the roadmap item it delivers.
 - **Use the game's own names** for things (weapons, modes, packs), as the
