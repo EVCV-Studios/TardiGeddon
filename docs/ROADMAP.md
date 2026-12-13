@@ -55,7 +55,8 @@ apps at the next website deploy (`/news.json`).
 > **Deploy the game server after adding a roadmap item.** The server only
 > accepts votes for items it knew about when it was built (`comingIds(NEWS)` in
 > `server/accounts.ts`), so a new item shows at once on the website and in the
-> game but says "That idea isn't open for voting" until `fly deploy`.
+> game but says "That idea isn't open for voting" until
+> `npm run deploy:server`.
 
 ## Votes
 
@@ -141,7 +142,7 @@ How it's set up (`server/turnstile.ts`):
    (The site keys reach the game through `/api/me`, signed in only; nothing is
    needed at build time, and secrets never leave the server.) A platform is
    only on when both its keys are set.
-3. `fly deploy`, so the server has the roadmap tables and routes (it makes them
+3. `npm run deploy:server`, so the server has the roadmap tables and routes (it makes them
    itself), and check: sign in, open **📰 News → Roadmap**, vote, then take it
    back. In the Cloudflare dashboard, Turnstile → the widget → analytics shows
    the checks.

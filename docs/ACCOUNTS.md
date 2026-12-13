@@ -260,7 +260,7 @@ your password manager; never paste them into chats, issues or code.
    game (a few minutes): the updated legal pages go live, and the game is
    ready for accounts but hides them until the server has a database.
 2. Deploy the game server from `main` (see DEPLOY.md step 6):
-   `git pull && fly deploy --ha=false`.
+   `npm run deploy:server`.
 
 Check: https://server.tardigeddon.com/api/me shows `{"accounts":false}`, and
 online play still works.

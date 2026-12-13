@@ -100,7 +100,7 @@ unchanged, so lockstep is unaffected).
 The game server runs on **Fly.io** at `server.tardigeddon.com`; the web game
 is on Cloudflare Pages and connects to it via `VITE_SERVER_URL`. The full
 setup is in `docs/DEPLOY.md` (step 6). To ship server changes, run
-`fly deploy` from the repo folder.
+`npm run deploy:server`.
 
 Any Node host with WebSockets works the same way (Render, Railway, a VPS):
 run `npm ci && npm run server` with `PORT` set, and point `VITE_SERVER_URL` at it.

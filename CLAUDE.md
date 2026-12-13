@@ -8,6 +8,7 @@ The iOS app plan: `docs/IOS.md`.
 
 - `npm run dev` — dev server (add `?autostart=cpu`, `?autostart=hotseat`, `?autostart=tutorial` or `?autostart=practice` (`&endless` for endless targets) to skip the menu, `&players=N` for 2–10 teams, `&style=armoured` (a game style), `&map=sky` (a map style), `&seed=N`, `?touch` to force touch controls)
 - `npm run server` — online game server on :8787 (`npm run dev` on localhost connects to it; see `docs/ONLINE.md`)
+- `npm run deploy:server` — put the game server live (the owner runs it): always the latest merged `main`, whatever branch the folder is on. Don't tell the owner to run `fly deploy` by hand: it sends whatever the folder holds
 - `npm run site:dev` / `site:build` — the public website (React + GSAP + Lenis + React Bits; see `docs/WEBSITE.md`; every page is prerendered to HTML, search setup in `docs/SEO.md`)
 - `npm run build:all` — site + game (at `/play/`) into `dist-site/`, as deployed to Cloudflare Pages (`docs/DEPLOY.md`)
 - `npm run app:build` — the Android and iOS apps (Capacitor, `android/`, `ios/`; `npm run app:ios` opens Xcode on a Mac); see `docs/APPS.md`, `docs/IOS.md`, and `docs/GOOGLE_PLAY.md` for the store (signed builds, listing, forms; images via `scripts/store-images.mjs`). Keep the Data safety answers and `site/legal/` in step with what the code stores
@@ -55,6 +56,7 @@ The iOS app plan: `docs/IOS.md`.
   no need to ask first), or update the open one for that branch. Give the owner its link and say
   what to check after merging. Merging to `main` is what deploys the site and game and builds
   TestFlight; the owner merges.
+- **The owner's main folder stays on `main`.** Do branch work in a worktree of its own (`git worktree add ../TardiGeddon-<name> -b claude/<name> origin/main`), never by switching branches in the main folder; left on an old branch, it once put an old server live. After a merge, `git pull --ff-only` there if it's on `main`.
 - **Every PR that changes something players notice adds or updates its News post** (`src/news/news.ts`, all six languages), and `ships` the roadmap item it delivers (`docs/NEWS.md`, `docs/ROADMAP.md`).
 - **Every PR that changes something players or visitors get raises the version** — web (game and website), Android and iOS share one number, in `package.json` (`npm version <x.y.z> --no-git-tag-version`; the iOS and Android builds and the game's menu footer all take it from there). Since launch (1.0.0, 1 Dec 2026):
   - **small** changes and fixes → last number (1.0.1 → 1.0.2);
