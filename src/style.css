@@ -3132,6 +3132,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .gameover-tools { gap: 4px; }
   .gameover-tools .hud-btn { font-size: 12px; padding: 2px 5px; border-width: 2px; }
   .gameover-stats th, .gameover-stats td { padding: 2px 3px; }
+  .gameover-stats thead th { font-size: 10px; }
+  .gameover-stats tbody th { max-width: 130px; border-left-width: 6px; }
+  .gameover-side { flex-basis: 205px; }
 }
 
 /* ---------- Daily challenge ---------- */
