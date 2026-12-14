@@ -133,6 +133,9 @@ the owner needs to keep doing. Last full review: 10 October 2026.
   (`allowNavigation` in `capacitor.config.ts`).
 - No other site may put ours in a frame (no clickjacking of the shop or
   account pages); HTTPS only (HSTS); no MIME sniffing.
+- `/.well-known/security.txt` tells researchers where to report a problem
+  (support@tardigeddon.com). `site/securityTxt.ts` writes it at each build with
+  an end date 330 days on, so it only runs out if nothing is deployed for that long.
 - Everything players type is shown with `textContent`, never as HTML. So
   is the news (`/news.json`), which the game also checks before showing
   (`src/news/feed.ts`). It's the one file any site may read
@@ -142,6 +145,17 @@ the owner needs to keep doing. Last full review: 10 October 2026.
 Adding anything third-party (a font, a script, an embed, a new API host)?
 Add its host to the Content-Security-Policy in `site/public/_headers`, or the
 browser will block it. Test the built site with the headers on (see below).
+
+**Email in our name** (DNS in Cloudflare)
+- SPF and DKIM cover everything that sends as `@tardigeddon.com`: 20i
+  (`s1._domainkey`), Utobo (`utobo…._domainkey`, `send.`) and Cloudflare Email
+  Routing (`cf2024-1._domainkey`). Checked on 14 December 2026 in Cloudflare →
+  Email → DMARC Management: over 30 days all of them passed. The only failures
+  (20) were one press email that a mailing list at PC Gamer passed on to its staff.
+- DMARC tells other mail servers what to do with email that fails those checks.
+  `p=quarantine` means it goes to spam. Before adding another service that
+  sends as `@tardigeddon.com`, set up its DKIM first or its email goes to spam
+  too. After a few quiet weeks in DMARC Management, `p=reject` is the next step.
 
 ## Owner checklist
 
