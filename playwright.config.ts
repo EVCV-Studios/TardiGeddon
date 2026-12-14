@@ -8,7 +8,7 @@ const launchOptions = {
 };
 
 /** Tests that try many screen sizes: their own project, run last (see projects). */
-const SCREENS = /(foldable|tablet)\.spec\.ts$/;
+const SCREENS = /(foldable|results|tablet)\.spec\.ts$/;
 
 export default defineConfig({
   testDir: 'e2e',

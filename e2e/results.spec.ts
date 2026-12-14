@@ -1,8 +1,11 @@
-import { expect, test } from '@playwright/test';
+import { devices, expect, test } from '@playwright/test';
 
 // The results after a match, on a phone: who won and the buttons are always on
 // the screen. (The box used to be taller than a phone on its side, and opened
 // scrolled down to "Rematch", with the winner off the top.)
+
+// In the "screens" project (many sizes, run last), so it sets the phone itself.
+test.use({ ...devices['Pixel 7 landscape'] });
 
 type Match = {
   state: { turn: { phase: string }; tardis: { team: number; alive: boolean; hp: number }[] };
@@ -17,8 +20,8 @@ type Match = {
 const SCREENS = [[640, 300], [667, 331], [740, 312], [750, 342], [844, 390], [932, 430]] as const;
 
 for (const [lang, teams] of [['en', 4], ['de', 2], ['pt-BR', 2], ['ja', 10]] as const) {
-  test(`the winner and the buttons are on the screen after a match (${lang}, ${teams} teams)`, async ({ page }, info) => {
-    test.skip(info.project.name !== 'phone', 'phone layout');
+  test(`the winner and the buttons are on the screen after a match (${lang}, ${teams} teams)`, async ({ page }) => {
+    test.setTimeout(150_000); // the game draws slowly on CI
     await page.addInitScript(() => localStorage.setItem('tardigeddon.dragThrowIntro', '1'));
     await page.goto(`/?autostart=cpu&players=${teams}&seed=3&lang=${lang}`);
     await page.waitForFunction(() => (window as unknown as { __tardi?: Match }).__tardi?.state.turn.phase === 'aim', undefined, { timeout: 30_000 });
@@ -37,7 +40,6 @@ for (const [lang, teams] of [['en', 4], ['de', 2], ['pt-BR', 2], ['ja', 10]] as 
       await page.setViewportSize({ width, height });
       await page.waitForTimeout(150);
       const at = `${width}×${height}`;
-      await page.screenshot({ path: info.outputPath(`results-${width}x${height}.png`) });
       const off = await page.evaluate(() => {
         const bad: string[] = [];
         for (const sel of ['.gameover-box', '.gameover-box h1', '.gameover-tools .hud-btn', '.gameover-go .big-btn']) {
