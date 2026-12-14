@@ -75,6 +75,7 @@ test('the result box has a Today / This week board, and the week shows each plac
   await expect(box.locator('h2.card-title')).toHaveText('This week’s leaderboard');
   expect(asked).toEqual(['day', 'week']);
 
+  await page.screenshot({ path: info.outputPath('challenge-result.png') });
   // It fits: nothing sticks out of the box sideways, and the box stays on the screen (it scrolls inside itself).
   const spill = await box.evaluate((b) => {
     const r = b.getBoundingClientRect();
