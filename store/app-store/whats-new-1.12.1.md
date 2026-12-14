@@ -23,7 +23,7 @@ LEVEL UP
 
 NEW PLACES TO BLOW UP
 - Four new maps: Volcano, Terraces, Bridges and Crater, plus a map of the week.
-- Seasonal events with double Slime and a free hat. The Winter festival is on until 29 December.
+- Seasonal events with double Slime and a free hat.
 - Rope Race: a proper finish line, a fairer computer player and your own ghost to beat.
 
 MAKE IT YOURS
@@ -55,7 +55,7 @@ SUBE DE NIVEL
 
 NUEVOS SITIOS QUE HACER ESTALLAR
 - Cuatro mapas nuevos: Volcán, Terrazas, Puentes y Cráter, y un mapa de la semana.
-- Eventos de temporada con Baba doble y un gorro gratis. El Festival de invierno dura hasta el 29 de diciembre.
+- Eventos de temporada con Baba doble y un gorro gratis.
 - Carrera de Cuerda: una línea de meta de verdad, un rival del ordenador más justo y tu propio fantasma al que ganar.
 
 HAZLO TUYO
@@ -87,7 +87,7 @@ SUBA DE NÍVEL
 
 NOVOS LUGARES PARA EXPLODIR
 - Quatro mapas novos: Vulcão, Terraços, Pontes e Cratera, e um mapa da semana.
-- Eventos sazonais com Gosma em dobro e um chapéu grátis. O Festival de inverno vai até 29 de dezembro.
+- Eventos sazonais com Gosma em dobro e um chapéu grátis.
 - Corrida de Corda: uma linha de chegada de verdade, um computador mais justo e o seu próprio fantasma para vencer.
 
 DEIXE COM A SUA CARA
@@ -119,7 +119,7 @@ STEIG AUF
 
 NEUE ORTE ZUM SPRENGEN
 - Vier neue Karten: Vulkan, Terrassen, Brücken und Krater, dazu eine Karte der Woche.
-- Saison-Events mit doppeltem Schleim und einem Gratis-Hut. Das Winterfest läuft bis 29. Dezember.
+- Saison-Events mit doppeltem Schleim und einem Gratis-Hut.
 - Seilrennen: eine echte Ziellinie, ein fairerer Computergegner und dein eigener Geist zum Schlagen.
 
 MACH ES ZU DEINEM
@@ -151,7 +151,7 @@ MONTE DE NIVEAU
 
 DE NOUVEAUX ENDROITS À FAIRE SAUTER
 - Quatre nouvelles cartes : Volcan, Terrasses, Ponts et Cratère, plus une carte de la semaine.
-- Des événements de saison avec Slime doublé et un chapeau offert. La Fête d’hiver dure jusqu’au 29 décembre.
+- Des événements de saison avec Slime doublé et un chapeau offert.
 - Course à la corde : une vraie ligne d’arrivée, un ordinateur plus juste et ton propre fantôme à battre.
 
 À TON IMAGE
@@ -183,7 +183,7 @@ ET AUSSI
 
 【新しい戦場】
 ・新マップ4つ：火山、段々畑、橋、クレーター。さらに今週のマップも。
-・スライム2倍と無料の帽子がもらえる季節イベント。冬祭りは12月29日まで。
+・スライム2倍と無料の帽子がもらえる季節イベント。
 ・ロープレース：新しいゴールライン、公平になったコンピューター、そして自分のゴーストとの勝負。
 
 【自分だけのチームに】
