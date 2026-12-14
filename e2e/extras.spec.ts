@@ -29,10 +29,12 @@ test('a finished match can be watched again, with working replay controls', asyn
   await page.goto('/?autostart=cpu');
   await page.waitForFunction(() => (window as unknown as { __tardi?: W }).__tardi?.world.turn.phase === 'aim');
   // End it quickly: on our go, our whole team falls in the water. (Waiting for
-  // the CPU to pop all four took most of two minutes on CI.)
+  // the CPU to pop all four took most of two minutes on CI.) If the CPU goes
+  // first, its go ends at once.
   await page.waitForFunction(
     () => {
       const w = (window as unknown as { __tardi: W }).__tardi.world;
+      if (w.turn.teamIdx !== 0 && w.turn.phase === 'aim') w.turn.timer = 1;
       if (w.turn.teamIdx === 0 && w.turn.phase === 'aim') {
         for (const t of w.tardis) {
           if (t.team !== 0) continue;
