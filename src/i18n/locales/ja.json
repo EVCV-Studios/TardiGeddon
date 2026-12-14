@@ -2152,5 +2152,8 @@
  "Throw by dragging: hold the left mouse button on your tardigrade, drag out, and let go. The dots show how it will fly. Drag further for more power.": "ドラッグで投げる：クマムシの上でマウスの左ボタンを押したまま外へドラッグし、離します。点が飛び方を示します。遠くまでドラッグするほどパワーが上がります。",
  "Throw by dragging: put a finger on your tardigrade, drag out, and let go. The dots show how it will fly. Drag further for more power.": "ドラッグで投げる：クマムシに指を置き、外へドラッグして離します。点が飛び方を示します。遠くまでドラッグするほどパワーが上がります。",
  "{angle} · curve at {power}% power": "{angle} · パワー {power}% の軌道",
- "👆 Drag out, then let go to throw": "👆 ドラッグして離すと投げる"
+ "👆 Drag out, then let go to throw": "👆 ドラッグして離すと投げる",
+ "Free to enter, no purchase needed. Run by EVCV Limited. Apple and Google are not sponsors of these prizes and are not involved in them in any way.": "参加は無料で、購入は必要ありません。主催はEVCV Limitedです。AppleとGoogleはこの賞品のスポンサーではなく、いかなる形でも関与していません。",
+ "To win coins: a confirmed email, an account at least {days} days old and {matches} matches played.": "コインを獲得するには：メール確認済み、作成から{days}日以上のアカウント、{matches}試合以上のプレイが必要です。",
+ "Full rules: Terms, section 5.15": "くわしいルール：利用規約 5.15"
 }

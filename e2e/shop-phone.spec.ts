@@ -108,6 +108,9 @@ test('on a phone the Shop is groups, a list and a page per look, and Back steps 
   // Free stuff: the ways to earn, and the Follow links (plain links, opening outside the game).
   await page.locator('.shop-strip-free').click();
   await expect(page.locator('.free-stuff')).toBeVisible();
+  // The challenge prizes' rules say who runs them, and that Apple isn't involved (App Review 5.3.2).
+  await expect(page.locator('.prize-sponsor')).toContainText('Apple and Google are not sponsors');
+  await expect(page.locator('.prize-sponsor a')).toHaveAttribute('href', /terms-of-service$/);
   await expect(page.locator('.account-invite')).toBeVisible();
   const links = page.locator('.free-stuff .follow-link');
   expect(await links.count()).toBeGreaterThanOrEqual(5);

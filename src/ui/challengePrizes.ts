@@ -18,7 +18,8 @@ import {
   type KindStatus,
 } from '../challenge/prizes';
 import type { MeResponse } from '../account/session';
-import { challengeTitle, resultText } from './challenge';
+import { legalLink } from './account';
+import { challengeTitle, prizeSponsorText, resultText } from './challenge';
 import { formatNumber } from '../shop/catalog';
 import { t } from '../i18n/i18n';
 
@@ -111,8 +112,11 @@ export function challengePrizesCard(me: MeResponse): HTMLElement {
       }
       box.append(last);
     }
-  }
+  } else box.append(el('p', 'prize-hint', t('To win coins: a confirmed email, an account at least {days} days old and {matches} matches played.', { days: PRIZE_MIN_ACCOUNT_DAYS, matches: PRIZE_MIN_MATCHES })));
   box.append(el('p', 'prize-hint', t('Weeks run Monday to Sunday (UTC). Prizes are paid as free coins on the Tuesday after.')));
+  const rules = el('p', 'prize-hint prize-sponsor', `${prizeSponsorText()} `);
+  rules.append(legalLink('terms-of-service', t('Full rules: Terms, section 5.15')));
+  box.append(rules);
   return box;
 }
 

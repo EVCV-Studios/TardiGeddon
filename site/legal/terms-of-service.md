@@ -1,8 +1,8 @@
 # Terms of Service
 
 **Effective Date:** 3 November 2026
-**Last Modified:** 10 December 2026
-**Document Version:** v2.8
+**Last Modified:** 14 December 2026
+**Document Version:** v2.9
 **Applies To:** https://tardigeddon.com, the TardiGeddon game (including https://tardigeddon.com/play), its online game server (server.tardigeddon.com), and any associated subdomains, applications, and services (together, the "Website" or "Services")
 
 ---
@@ -281,6 +281,8 @@ There is no way to exchange coins for Slime, so money can never buy a gameplay a
 5.15.3 Prize coins are free coins (Section 5.1.6): they have no cash value, are never refunded or exchanged for money (including under Section 5.5.4), and can only be spent in the shop like any other coins. We add them to the winner's account on the Tuesday after the week ends (UTC), so that runs finished late on Sunday still count, and tell the winner the next time they open the game.
 
 5.15.4 We may hold a prize while we check a result that looks impossible or unfair. Using extra accounts, automated means, modified copies of the game, or letting someone else play on your account, to set results breaks these Terms (Section 4.1); if we find it, we may withhold or take back the prize, or the items bought with it, and close the accounts involved. We may change or end challenge prizes at any time; prizes already given stay yours.
+
+5.15.5 These prizes are run and sponsored only by EVCV Limited. Apple and Google are not sponsors of them and are not involved in them in any way.
 
 ### 5.16 Share Rewards
 

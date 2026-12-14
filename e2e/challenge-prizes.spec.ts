@@ -64,6 +64,7 @@ test('the result box has a Today / This week board, and the week shows each plac
   await expect(box.locator('.board li')).toHaveCount(10);
   await expect(box.locator('.board.prized')).toHaveCount(0);
   await expect(box.locator('.board-note')).toContainText('Best score of the week wins coins: 100, 60 and 40');
+  await expect(box.locator('.board-note')).toContainText('Apple and Google are not sponsors'); // App Review 5.3.2
   await expect(box.locator('.board-seg .seg-btn.on')).toHaveText('Today');
   expect(asked).toEqual(['day']);
 
