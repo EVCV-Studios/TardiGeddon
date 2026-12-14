@@ -1,4 +1,4 @@
-# What's New, version 1.12.1
+# What's New, version 1.12.2
 
 Paste into App Store Connect → the version → "What's New in This Version" for each language
 (Apple's limit is 4000 characters). **This covers everything since 1.0.0**, the first version in
