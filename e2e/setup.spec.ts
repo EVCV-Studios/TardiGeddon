@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('game style cards, grouped rules with what changed and Reset, and Ways to play', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'the big-screen setup');
+  test.setTimeout(120_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   // Past the one-time drag-aim intro, which opens the "?" panel by itself (the click below would close it).
@@ -27,9 +28,21 @@ test('game style cards, grouped rules with what changed and Reset, and Ways to p
   await page.locator('.guide-btn').click();
   await page.locator('.way[data-style=chaos] button').click();
   await expect(page.locator('.hud-timer')).toBeVisible({ timeout: 20_000 });
+  // If the CPU goes first, end its go: the game runs slower than real time on CI,
+  // where waiting for it to think, walk and shoot could take most of a minute.
+  await page.waitForFunction(
+    () => {
+      const turn = (window as unknown as { __tardi?: { state: { turn: { teamIdx: number; phase: string; timer: number } } } }).__tardi?.state.turn;
+      if (turn?.phase !== 'aim') return false;
+      if (turn.teamIdx !== 0) turn.timer = 1;
+      return turn.teamIdx === 0;
+    },
+    null,
+    { timeout: 45_000, polling: 300 },
+  );
   // In the match, "?" opens the firing switches.
   const help = page.locator('.hud-help');
-  await expect(help).toBeEnabled({ timeout: 45_000 });
+  await expect(help).toBeEnabled();
   await help.click();
   const tap = page.locator('.aim-help').getByRole('switch', { name: 'Tap to fire' });
   await expect(tap).toHaveAttribute('aria-checked', 'false');

@@ -437,12 +437,18 @@ export class Hud {
     box.setAttribute('aria-label', t('Match over'));
     const title = el('h1', 'title-small', w >= 0 ? t('{team} wins!', { team: `${teamSymbol(s.teams[w].color)}${teamLabel(s.teams[w])}` }) : t('Draw!'));
     if (w >= 0) title.style.color = hex(shown(s.teams[w].color));
-    box.append(title);
-    if (extra.series) box.append(seriesScore(s, extra.series));
-    if (extra.stats && !s.race) box.append(statsTable(s, extra.stats));
-    if (extra.medals?.length) box.append(medalList(s, extra.medals));
-    if (this.progress) box.append(this.progress);
-    if (this.goals) box.append(this.goals);
+    // The winner above and the buttons below always show; what's between scrolls if it must
+    // (two columns on a phone, so it mostly needn't: "End of match" in style.css).
+    const body = el('div', 'gameover-body');
+    const main = el('div', 'gameover-main');
+    const side = el('div', 'gameover-side');
+    body.append(main, side);
+    box.append(title, body);
+    if (extra.series) main.append(seriesScore(s, extra.series));
+    if (extra.stats && !s.race) main.append(statsTable(s, extra.stats));
+    if (extra.medals?.length) main.append(medalList(s, extra.medals));
+    if (this.progress) side.append(this.progress);
+    if (this.goals) side.append(this.goals);
     const tools = el('div', 'gameover-tools');
     if (extra.onBestOf3) {
       const three = el('button', 'hud-btn best-of-3', t('🏆 Best of 3'));
@@ -454,7 +460,7 @@ export class Hud {
       replay.onclick = extra.onReplay;
       tools.append(replay);
     }
-    // The look you can earn by sharing (ui/shareReward.ts), said once under the buttons until it's earned.
+    // The look you can earn by sharing (ui/shareReward.ts), said once above the buttons until it's earned.
     const reward = el('p', 'gameover-reward');
     reward.hidden = true;
     const showReward = () =>
@@ -482,7 +488,7 @@ export class Hud {
     }
     if (tools.childElementCount) box.append(tools);
     if (extra.shareHint) {
-      box.append(reward);
+      side.append(reward);
       showReward();
     }
     if (extra.reviewUrl) {
@@ -490,7 +496,7 @@ export class Hud {
       review.setAttribute('href', extra.reviewUrl);
       review.setAttribute('target', '_blank');
       review.setAttribute('rel', 'noopener');
-      box.append(review);
+      side.append(review);
     }
     const again = el('button', 'big-btn', labels[0]);
     again.onclick = onAgain;
@@ -512,26 +518,25 @@ export class Hud {
     box.append(go);
     this.gameOver.append(box);
     this.gameOver.classList.remove('hidden');
-    first.focus();
+    first.focus({ preventScroll: true });
   }
 
   /** The XP bar on the results (put in whether they're up yet or not: it can arrive after). */
   showProgress(gain: number, now: LevelShown, before?: LevelShown): void {
     this.progress = progressBlock(gain, now, before);
-    const box = this.gameOver.querySelector('.gameover-box');
-    if (!box) return;
-    box.querySelector('.gameover-xp')?.remove();
-    const anchor = box.querySelector('.gameover-tools') ?? box.querySelector('.gameover-go');
-    box.insertBefore(this.progress, anchor);
+    const side = this.gameOver.querySelector('.gameover-side');
+    if (!side) return;
+    side.querySelector('.gameover-xp')?.remove();
+    side.prepend(this.progress);
   }
 
   /** What Today's goals and the Moss stamp gave (put in whether the results are up yet or not). */
   showGoals(block: HTMLElement): void {
     this.goals = block;
-    const box = this.gameOver.querySelector('.gameover-box');
-    if (!box) return;
-    box.querySelector('.gameover-goals')?.remove();
-    box.insertBefore(block, box.querySelector('.gameover-tools') ?? box.querySelector('.gameover-go'));
+    const side = this.gameOver.querySelector('.gameover-side');
+    if (!side) return;
+    side.querySelector('.gameover-goals')?.remove();
+    side.insertBefore(block, side.querySelector('.gameover-xp')?.nextSibling ?? side.firstChild);
   }
 
   /** This player's HUD theme (ui/hudThemes.ts): CSS variables the "HUD themes" block in style.css uses. */

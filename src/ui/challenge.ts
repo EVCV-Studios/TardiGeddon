@@ -134,7 +134,13 @@ export function showChallengeResult(
   const box = el('div', 'overlay-box gameover-box');
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-label', t('Challenge result'));
-  box.append(el('h1', 'title-small', challengeTitle(kind)), el('p', 'challenge-result', resultText(kind, result.value, result.ticks)));
+  // The name above and the buttons below always show; the rest scrolls if it must (as after a match, ui/hud.ts).
+  const body = el('div', 'gameover-body');
+  const side = el('div', 'gameover-side');
+  const main = el('div', 'gameover-main');
+  body.append(side, main);
+  box.append(el('h1', 'title-small', challengeTitle(kind)), body);
+  side.append(el('p', 'challenge-result', resultText(kind, result.value, result.ticks)));
   const share = el('button', 'hud-btn challenge-share', t('📤 Share'));
   const shared = el('span', 'gameover-note');
   shared.setAttribute('role', 'status');
@@ -150,7 +156,8 @@ export function showChallengeResult(
   const status = el('p', 'account-note');
   status.setAttribute('role', 'status');
   const boardBox = el('div', 'gameover-stats');
-  box.append(status, boardBox);
+  side.append(status);
+  main.append(boardBox);
   // Today's board, or this week's (each player's best of the week, with the coins each place wins).
   let weekly = false;
   const showBoard = async () => {
@@ -200,5 +207,5 @@ export function showChallengeResult(
   box.append(go);
   overlay.append(box);
   host.append(overlay);
-  again.focus();
+  again.focus({ preventScroll: true });
 }

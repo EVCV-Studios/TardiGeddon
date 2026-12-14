@@ -46,6 +46,61 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-14-results-fit',
+    date: '2026-12-14',
+    kind: 'update',
+    text: {
+      en: {
+        title: 'The results fit your phone',
+        body: [
+          'After a match on a phone, the winner’s name and all the buttons are now always on the screen. Before, the results opened scrolled down, with the winner off the top.',
+          '- The match’s numbers sit beside your XP and Today’s goals, so there’s much less to scroll.',
+          '- The daily challenge’s result fits the same way.',
+        ],
+      },
+      es: {
+        title: 'Los resultados caben en tu móvil',
+        body: [
+          'Al terminar una partida en el móvil, el nombre del ganador y todos los botones están ahora siempre en pantalla. Antes, los resultados se abrían desplazados hacia abajo y el ganador quedaba fuera por arriba.',
+          '- Los números de la partida van al lado de tu XP y los objetivos de Hoy, así que hay que desplazarse mucho menos.',
+          '- El resultado del desafío diario se ajusta igual.',
+        ],
+      },
+      'pt-BR': {
+        title: 'Os resultados cabem no seu celular',
+        body: [
+          'Depois de uma partida no celular, o nome do vencedor e todos os botões agora ficam sempre na tela. Antes, os resultados abriam rolados para baixo, com o vencedor fora da tela, lá em cima.',
+          '- Os números da partida ficam ao lado do seu XP e das metas de Hoje, então há bem menos para rolar.',
+          '- O resultado do desafio diário se ajusta do mesmo jeito.',
+        ],
+      },
+      de: {
+        title: 'Das Ergebnis passt auf dein Handy',
+        body: [
+          'Nach einem Spiel auf dem Handy sind der Name des Siegers und alle Tasten jetzt immer zu sehen. Vorher war das Ergebnis beim Öffnen nach unten gescrollt und der Sieger oben aus dem Bild.',
+          '- Die Zahlen zum Spiel stehen neben deinen XP und den Zielen von Heute, du musst also viel weniger scrollen.',
+          '- Das Ergebnis der täglichen Herausforderung passt sich genauso an.',
+        ],
+      },
+      fr: {
+        title: 'Les résultats tiennent sur ton téléphone',
+        body: [
+          'Après une partie sur téléphone, le nom du gagnant et tous les boutons sont maintenant toujours à l’écran. Avant, les résultats s’ouvraient défilés vers le bas, et le gagnant était caché en haut.',
+          '- Les chiffres de la partie sont à côté de tes XP et des objectifs d’Aujourd’hui : il y a bien moins à faire défiler.',
+          '- Le résultat du défi du jour s’adapte de la même façon.',
+        ],
+      },
+      ja: {
+        title: '試合結果がスマホの画面に収まるようになりました',
+        body: [
+          'スマホで試合が終わったとき、勝者の名前とすべてのボタンがいつも画面に表示されるようになりました。これまでは結果が下にスクロールした状態で開き、勝者の名前が画面の上に隠れていました。',
+          '- 試合の数字がXPや「今日」の目標の横に並ぶので、スクロールがずっと少なくなりました。',
+          '- デイリーチャレンジの結果も同じように収まります。',
+        ],
+      },
+    },
+  },
+  {
     id: '2026-12-13-drag-to-throw',
     date: '2026-12-13',
     kind: 'update',
