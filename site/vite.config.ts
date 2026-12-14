@@ -3,6 +3,7 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { APPS, APP_STORE_ID, appleAppSiteAssociation, assetLinks } from '../src/apps';
+import { securityTxt } from './securityTxt';
 
 /** The app-link files at /.well-known/, from src/apps.ts (docs/APPS.md, "App links"). */
 function appLinks(): Plugin {
@@ -20,9 +21,19 @@ function appLinks(): Plugin {
   };
 }
 
+/** /.well-known/security.txt: where to report a security problem (docs/SECURITY.md). */
+function securityFile(): Plugin {
+  return {
+    name: 'security-txt',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: '.well-known/security.txt', source: securityTxt(new Date()) });
+    },
+  };
+}
+
 export default defineConfig({
   root: __dirname,
-  plugins: [react(), appLinks()],
+  plugins: [react(), appLinks(), securityFile()],
   build: { outDir: '../dist-site', emptyOutDir: true },
   server: { port: 5174 },
 });
