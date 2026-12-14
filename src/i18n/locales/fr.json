@@ -2152,5 +2152,8 @@
  "Throw by dragging: hold the left mouse button on your tardigrade, drag out, and let go. The dots show how it will fly. Drag further for more power.": "Lance en glissant : maintiens le bouton gauche de la souris sur ton tardigrade, glisse vers l’extérieur et relâche. Les points montrent la trajectoire. Glisse plus loin pour plus de puissance.",
  "Throw by dragging: put a finger on your tardigrade, drag out, and let go. The dots show how it will fly. Drag further for more power.": "Lance en glissant : pose un doigt sur ton tardigrade, glisse vers l’extérieur et relâche. Les points montrent la trajectoire. Glisse plus loin pour plus de puissance.",
  "{angle} · curve at {power}% power": "{angle} · courbe à {power} % de puissance",
- "👆 Drag out, then let go to throw": "👆 Glisse, puis relâche pour lancer"
+ "👆 Drag out, then let go to throw": "👆 Glisse, puis relâche pour lancer",
+ "Free to enter, no purchase needed. Run by EVCV Limited. Apple and Google are not sponsors of these prizes and are not involved in them in any way.": "Participation gratuite, sans obligation d’achat. Organisé par EVCV Limited. Apple et Google ne sponsorisent pas ces prix et n’y sont impliqués d’aucune façon.",
+ "To win coins: a confirmed email, an account at least {days} days old and {matches} matches played.": "Pour gagner des pièces : un e-mail confirmé, un compte d’au moins {days} jours et {matches} parties jouées.",
+ "Full rules: Terms, section 5.15": "Règles complètes : Conditions, section 5.15"
 }

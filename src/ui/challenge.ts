@@ -63,6 +63,14 @@ export function weekBoardNote(): string {
   });
 }
 
+/**
+ * Who runs the prizes, shown wherever they are advertised. Apple's review rule
+ * 5.3.2: the rules must be in the app and say Apple isn't a sponsor or involved.
+ */
+export function prizeSponsorText(): string {
+  return t('Free to enter, no purchase needed. Run by EVCV Limited. Apple and Google are not sponsors of these prizes and are not involved in them in any way.');
+}
+
 /** A leaderboard list; a week's board (rows with `prize`) shows the coins each place wins. */
 export function boardList(kind: ChallengeKind, rows: BoardRow[], me: BoardRow | null, week = false): HTMLElement {
   const ol = el('ol', week ? 'board prized' : 'board');
@@ -178,7 +186,7 @@ export function showChallengeResult(
       el('h2', 'card-title', weekly ? t('This week’s leaderboard') : t('Today’s leaderboard')),
       seg,
       board ? boardList(kind, board.rows.slice(0, 10), board.me, weekly) : el('p', 'account-note', t('The leaderboard can’t be reached right now.')),
-      el('p', 'board-note', weekBoardNote()),
+      el('p', 'board-note', `${weekBoardNote()} ${prizeSponsorText()}`),
     );
   };
   if (!account().me?.user) {

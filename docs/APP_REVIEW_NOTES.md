@@ -1,36 +1,32 @@
 # App Review notes (iOS, answer to Guideline 2.1, 20 Nov 2026)
 
 Paste the block below into App Store Connect → the version → App Review
-Information → **Notes** (limit 4,000 characters; this is about 3,300). Fill in
-the demo account first, and attach the screen recording (see the shot list
-at the end).
+Information → **Notes** (limit 4,000 characters; this is just under). Updated
+14 December 2026 for 1.12.2, the first update after 1.0.0. Fill in the demo
+account first. A screen recording is only needed if Apple asks for one (shot
+list at the end).
 
 ---
 
 ```
-Thank you for the review. Answers to your questions:
-
-SCREEN RECORDING
-Attached, recorded on an iPhone running iOS [26.x], starting from launch. It shows: a match against the computer, account sign-up, sign-in, buying coins (sandbox) and spending them on a cosmetic look, Report and Block in an online room, and Account > Delete account.
-
 1. PURPOSE AND AUDIENCE
-TardiGeddon is a turn-based artillery strategy game starring tardigrades (water bears). Teams take turns aiming and firing over destructible landscapes until one team is left. It is for players aged 13 and over who want short, funny strategy matches on their own (against the computer, a tutorial, practice challenges), with friends on one device (pass and play), or online. Everything original: our own art, sound and names.
+TardiGeddon is a turn-based artillery strategy game starring tardigrades (water bears). Teams take turns aiming and firing over destructible landscapes until one team is left. For players aged 13 and over: short, funny matches against the computer, with friends on one device, or online.
 
 2. HOW TO USE IT
-- No login is needed to play. On launch tap Play (or Tutorial for a guided first match). Aim by dragging, choose a weapon from the weapon button, tap Fire.
+- No login is needed to play. On launch tap Play (or Tutorial for a guided first match). Choose a weapon from the weapon button, drag out from your tardigrade to aim, and let go to throw.
 - Online: Play online > Quick play, or create a private room and share its code.
 - Accounts are optional; they keep stats, friends and coins across devices. Account > Sign in (email, Sign in with Apple or Google).
 - Demo account: [email] / [password] (already holds some coins and items).
 - Shop: Shop > Coins buys coin packs through Apple In-App Purchase (sandbox works). Coins buy cosmetic looks only (hats, skins, effects, gravestones, arenas, music, sounds). No gameplay advantage, no random items or loot boxes. Weapons unlock with Slime, earned only by playing, never sold.
 - Coins bought on our website or Android app are the same account balance and can be spent here (Guideline 3.1.3(b)); in the iOS app coins are only sold through Apple In-App Purchase, with no links to other ways to pay.
-- Delete account: Account > Delete account (also https://tardigeddon.com/legal/delete-account).
+- Supporter pack and Patron pack: one-off cosmetic looks, also Apple In-App Purchase, on sale until 31 January 2027. Restore purchases is in the Shop.
+- Delete account: Account > Delete account.
 - User content: players choose team and tardigrade names and can make maps. There is no chat. Names are checked for rude or personal words; in online rooms each other player has Report (sent to our support team) and Block (blocked players never join your quick-play games); in a match the Players button offers both.
 
 3. EXTERNAL SERVICES
-- Our own game server (hosted on Fly.io) for online matches, accounts and the shop; database on Neon (Postgres).
+- Our own game server (hosted on Fly.io) for online matches, accounts, email and the shop; database on Neon (Postgres).
 - Better Auth (open-source library on our server) for accounts; Sign in with Apple and Google Sign-In.
 - Apple In-App Purchase (StoreKit) for coins, checked and granted by our server; App Store Server Notifications.
-- Email for confirmation and password reset via our mail provider (SMTP).
 - Cloudflare (website hosting; Turnstile bot check only when a signed-in player votes or sends an idea on the Roadmap).
 - No ads, no tracking, no AI services.
 
@@ -43,6 +39,12 @@ The game works the same everywhere it is offered. Differences are legal only:
 
 5. REGULATED INDUSTRY / THIRD-PARTY MATERIAL
 Not a regulated industry; no gambling. All art, characters, sounds and names are our own; fonts and code libraries are open-source under their licences. Seller: EVCV Limited (England and Wales, 13570383).
+
+6. NEW SINCE 1.0.0
+- Player levels, daily goals and Moss stamps are earned by playing, never bought. They pay Slime; levels 10, 20, 30, 40 and 50 also pay a few free coins (confirmed email needed).
+- Weekly daily-challenge prizes: free coins for the best scores, based on skill, with no purchase needed. The sponsor is EVCV Limited; Apple is not a sponsor or involved, as the app says beside the prizes (Shop > Free stuff) and Terms 5.15.5.
+- Two cosmetic looks can be earned by tapping Share. Nothing is posted for the player, and no rating, review or download is asked for.
+- All coins are spent only on cosmetic items. They have no cash value.
 
 Support: support@tardigeddon.com
 ```
