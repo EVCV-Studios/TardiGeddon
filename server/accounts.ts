@@ -961,7 +961,7 @@ export async function createAccounts(
     const checked = checkRun(body.kind, body.day, body.frames, body.charge);
     if (!checked?.result.done) return json(res, 400, { error: tk('That run didn’t finish.') });
     const { result, digest } = checked;
-    if (!(await claimTrace(db, user.id, body.kind, body.day, digest))) {
+    if (!(await claimTrace(db, user.id, body.kind, body.day, digest, checked.legacy))) {
       return json(res, 409, { error: tk('Bad request.') });
     }
     const best = await saveRun(db, user.id, body.kind, body.day, result);

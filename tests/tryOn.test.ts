@@ -71,23 +71,41 @@ describe('online tries in a room', () => {
     // 'hat:wizard' is a shop look; the host and a second player.
     const room = new Room('TRYME', Date.now, () => 0.42);
     const used: { id: string; item: string }[] = [];
-    room.onTryUsed = (m, item) => used.push({ id: m.userId!, item });
+    room.onTryUsed = async (m, item) => {
+      used.push({ id: m.userId!, item });
+      return m.triesLeft! - 1;
+    };
     const a: Client = Object.assign(new Client(), { userId: 'ua', owned: [] as string[], triesLeft: 3 });
     const b: Client = Object.assign(new Client(), { userId: 'ub', owned: [] as string[], triesLeft: 3 });
     return { room, used, a, b };
   };
   const startedTeams = (c: Client) => (c.msgs.find((m) => m.t === 'start') as Extract<ServerMsg, { t: 'start' }> | undefined)?.teams;
 
-  it('uses the try when the match starts, once per wearing player, and shows the look to everyone', () => {
+  it('uses the try when the match starts, once per wearing player, and shows the look to everyone', async () => {
     const { room, used, a, b } = setup();
     enter(room, a, 'wizard', 'hat:wizard');
     enter(room, b, 'tophat');
     expect(used).toEqual([]); // not when picked
     room.handle(a, { t: 'start', scheme: { tardisPerTeam: 1 } });
+    await new Promise(resolve => setImmediate(resolve));
     expect(used).toEqual([{ id: 'ua', item: 'hat:wizard' }]);
     expect(a.triesLeft).toBe(2);
     expect(b.triesLeft).toBe(3);
     expect(startedTeams(b)![0].hat).toBe('wizard');
+  });
+
+  it('waits for the account and strips a refused trial before play', async () => {
+    const { room, a, b } = setup();
+    enter(room, a, 'wizard', 'hat:wizard');
+    enter(room, b, 'tophat');
+    room.onTryUsed = async () => null;
+    room.handle(a, { t: 'start', scheme: { tardisPerTeam: 1 } });
+    room.step();
+    expect(room.world!.tick).toBe(0);
+    expect(startedTeams(b)).toBeUndefined();
+    await new Promise(resolve => setImmediate(resolve));
+    expect(startedTeams(b)![0].hat).toBe('beanie');
+    expect(room.world!.teams[0].hat).toBe('beanie');
   });
 
   it('gives nothing for a look not asked as a try, or not worn, or with no tries left', () => {
@@ -131,11 +149,12 @@ describe('online tries in a room', () => {
     expect(a.triesLeft).toBe(3);
   });
 
-  it('is for that one match: the look goes back to the default for a rematch', () => {
+  it('is for that one match: the look goes back to the default for a rematch', async () => {
     const { room, used, a, b } = setup();
     enter(room, a, 'wizard', 'hat:wizard');
     enter(room, b, 'tophat');
     room.handle(a, { t: 'start', scheme: { tardisPerTeam: 1 } });
+    await new Promise(resolve => setImmediate(resolve));
     for (const t of room.world!.tardis) if (t.team === 1) (t.hp = 0), (t.alive = false);
     for (let i = 0; i < 50 * 60 && room.started; i++) room.step();
     expect(room.started).toBe(false);

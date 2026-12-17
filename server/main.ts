@@ -129,18 +129,7 @@ function newRoom(): Room {
   r.onResult = (results) => void accounts?.recordResults(results).catch((e) => console.error('stats failed', e));
   r.onReport = (report) => void sendReport(report);
   r.onUsage = (action, who) => count('room', { kind: r.quick ? 'quick' : 'private', action }, who);
-  // An online try is used when a match starts with the look worn (the room has already counted it down on the player).
-  r.onTryUsed = (member, item) => {
-    if (!member.userId) return;
-    const userId = member.userId;
-    void accounts
-      ?.useTry(userId, item)
-      .then((left) => {
-        // The account's own count is the truth (another connection may have used one too).
-        member.triesLeft = left ?? 0;
-      })
-      .catch((e) => console.error('online try not recorded', e));
-  };
+  r.onTryUsed = async (member, item) => member.userId && accounts ? accounts.useTry(member.userId, item) : null;
   return r;
 }
 
