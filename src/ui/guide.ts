@@ -62,7 +62,7 @@ export function onlineGuide(): HTMLElement {
     t('🌐 Playing online'),
     [
       t('**Quick play:** play people you don’t know. Tap Quick play and you’re matched with up to 3 other players. Everyone gets a made-up team name, so nobody sees the names you typed. Tired of waiting? Tap “Play a CPU instead”.'),
-      t('**With friends:** tap “Create a room”, then share the 5-letter room code or the invite link. Your friends type the code in the Room code box and tap Join (or just open the link). The host can add CPU teams, picks the game style and starts the match.'),
+      t('**With friends:** tap “Create a room”, then share the 8-letter room code or the invite link. Your friends type the code in the Room code box and tap Join (or just open the link). The host can add CPU teams, picks the game style and starts the match.'),
       t('**Slow or dropped connection?** You’ll see ⚠️ Slow connection, and if it stops for a few seconds the game reconnects by itself and puts you back in your place. While you’re away, the computer plays your turns.'),
       t('**Rematch:** after a match everyone goes back to the room, so you can play again straight away.'),
       t('**Friends** (signed in): swap friend codes on the Play online screen. Once you’ve both said yes, you see when each other is online, can join their room, or invite them to yours. There’s no chat.'),

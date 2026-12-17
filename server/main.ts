@@ -201,7 +201,7 @@ const REPORTS_PER_10_MIN = 5;
 function newCode(): string {
   for (;;) {
     let c = '';
-    for (let i = 0; i < 5; i++) c += CODE_CHARS[randomInt(CODE_CHARS.length)]; // unguessable from earlier codes
+    for (let i = 0; i < 8; i++) c += CODE_CHARS[randomInt(CODE_CHARS.length)]; // unguessable from earlier codes
     if (!rooms.has(c)) return c;
   }
 }
@@ -255,7 +255,7 @@ const wss = new WebSocketServer({ server: http, maxPayload: 96 * 1024 });
 
 /** Open connections, and recent room creations, per client address. */
 const connsByIp = new Map<string, number>();
-const createsByIp = new Map<string, number[]>();
+const recentActions = new Map<string, number[]>();
 
 /** The player's address: Fly's proxy puts it in fly-client-ip. */
 function clientIp(req: import('node:http').IncomingMessage): string {
@@ -265,11 +265,15 @@ function clientIp(req: import('node:http').IncomingMessage): string {
 
 /** Note a room creation by this address; false if it has made too many this minute. */
 function ipMayCreate(ip: string): boolean {
+  return admit(ip, CREATES_PER_IP_PER_MIN);
+}
+
+function admit(ip: string, limit: number, windowMs = 60_000): boolean {
   const now = Date.now();
-  const recent = (createsByIp.get(ip) ?? []).filter((t) => now - t < 60_000);
-  if (recent.length >= CREATES_PER_IP_PER_MIN) return false;
+  const recent = (recentActions.get(ip) ?? []).filter((t) => now - t < windowMs);
+  if (recent.length >= limit) return false;
   recent.push(now);
-  createsByIp.set(ip, recent);
+  recentActions.set(ip, recent);
   return true;
 }
 
@@ -285,7 +289,7 @@ setInterval(() => {
   }
   // Forget addresses with nothing recent.
   const now = Date.now();
-  for (const [ip, times] of createsByIp) if (times.every((t) => now - t >= 60_000)) createsByIp.delete(ip);
+  for (const [ip, times] of recentActions) if (times.every((t) => now - t >= 60_000)) recentActions.delete(ip);
 }, HEARTBEAT_MS);
 
 wss.on('connection', (ws: WebSocket, req) => {
@@ -319,11 +323,13 @@ wss.on('connection', (ws: WebSocket, req) => {
   // Messages are handled in order, once we know what the player owns.
   let queue: Promise<void> = owned.then(() => undefined);
   let lastCreate = 0;
+  let lastResync = -Infinity;
   let reports: number[] = [];
   let budget = MSG_PER_SEC;
   const refill = setInterval(() => (budget = MSG_PER_SEC), 1000);
   const member: Member = {
     send(msg: ServerMsg) {
+      if (ws.bufferedAmount > 2_000_000) return ws.terminate();
       if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(msg));
     },
   };
@@ -376,6 +382,23 @@ wss.on('connection', (ws: WebSocket, req) => {
   });
 
   const handle = (msg: ClientMsg, ownedItems: string[]): void => {
+    // Share expensive operation budgets across reconnects and all rooms at this address.
+    if (msg.t === 'join' || msg.t === 'watch') {
+      if (!admit('lookup:' + ip, 20)) return fail(tk('Please wait a moment and try again.'));
+    }
+    if (msg.t === 'start' && (!admit('start:' + ip, 2, 5000) || !admit('starts', 8, 1000))) {
+      return fail(tk('Please wait a moment and try again.'));
+    }
+    if (msg.t === 'resync') {
+      const now = Date.now();
+      if (now - lastResync < 2000) return ws.close(1013, 'Please reconnect shortly.');
+      lastResync = now;
+    }
+    if (msg.t === 'resync' || msg.t === 'watch' || msg.t === 'join') {
+      if (ws.bufferedAmount > 256_000 || !admit('snapshot:' + ip, 8, 5000) || !admit('snapshots', 20, 1000)) {
+        return ws.close(1013, 'Please reconnect shortly.');
+      }
+    }
     if (msg.t === 'create' || msg.t === 'join' || msg.t === 'quick') {
       const problem = versionProblem(msg.v);
       if (problem) return fail(problem);

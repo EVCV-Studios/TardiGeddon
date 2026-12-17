@@ -30,26 +30,30 @@ export function encodeCustomMap(t: Terrain): string {
 
 /** The map's land, or null if it isn't a sane map. */
 export function decodeCustomMap(s: unknown): Terrain | null {
+  return parseMap(s, true) as Terrain | null;
+}
+
+function parseMap(s: unknown, decode: boolean): Terrain | true | null {
   if (typeof s !== 'string' || s.length > CUSTOM_MAX_LENGTH) return null;
   const m = /^(\d{3,4})x(\d{3,4}):([0-9a-z.]+)$/.exec(s);
   if (!m) return null;
   const w = Number(m[1]);
   const h = Number(m[2]);
   if (w < 800 || h < 500 || w > CUSTOM_MAX_W || h > CUSTOM_MAX_H) return null;
-  const t = createTerrain(w, h);
+  const t = decode ? createTerrain(w, h) : null;
   let p = 0;
   let value = 0;
   for (const part of m[3].split('.')) {
     if (part.length === 0 || part.length > 6) return null;
     const n = parseInt(part, 36);
-    if (!(n >= 0) || p + n > t.mask.length) return null;
-    if (value === 1) t.mask.fill(1, p, p + n);
+    if (!(n >= 0) || p + n > w * h) return null;
+    if (t && value === 1) t.mask.fill(1, p, p + n);
     p += n;
     value = 1 - value;
   }
-  return p === t.mask.length ? t : null;
+  return p === w * h ? (t ?? true) : null;
 }
 
 export function isCustomMap(s: unknown): s is string {
-  return decodeCustomMap(s) !== null;
+  return parseMap(s, false) === true;
 }
