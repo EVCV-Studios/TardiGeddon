@@ -5,6 +5,7 @@
 import { creatorOnlyEmblem } from '../src/render/emblems';
 import { createServer } from 'node:http';
 import { createHmac, randomBytes, randomInt } from 'node:crypto';
+import { gameOrigins } from './access';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { triedLook } from '../src/shop/tryOn';
 import { Room, wearableTeam, type Member, type PlayerReport } from './room';
@@ -254,7 +255,11 @@ const http = createServer(async (req, res) => {
 });
 
 // Room for a custom map in the host's rules (CUSTOM_MAX_LENGTH, terrain/custom.ts).
-const wss = new WebSocketServer({ server: http, maxPayload: 96 * 1024 });
+const allowedOrigins = gameOrigins(process.env);
+const wss = new WebSocketServer({
+  server: http, path: '/', maxPayload: 96 * 1024,
+  verifyClient: ({ origin }: { origin: string }) => allowedOrigins.has(origin),
+});
 
 /** Open connections, and recent room creations, per client address. */
 const connsByIp = new Map<string, number>();

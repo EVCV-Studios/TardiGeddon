@@ -1454,6 +1454,14 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     const r = await fetch(`${base}/api/auth/verify-email?token=${encodeURIComponent(token)}`, { headers: { cookie } });
     expect(r.status).toBe(200);
     expect((await me(cookie)).user!.emailVerified).toBe(true);
+
+    const other = await signUp('verify-only@example.com');
+    const link = linkToken(await mailTo('verify-only@example.com', /confirm/i), 'verify');
+    const anonymous = await fetch(`${base}/api/auth/verify-email?token=${encodeURIComponent(link)}`);
+    expect(anonymous.status).toBe(200);
+    expect(anonymous.headers.get('set-cookie')).toBeNull();
+    expect(anonymous.headers.get('set-auth-token')).toBeNull();
+    expect((await me(other.cookie)).user!.emailVerified).toBe(true);
   });
 
   it("puts a player's name into emails as text, never as HTML", async () => {
