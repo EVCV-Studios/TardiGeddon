@@ -1175,7 +1175,7 @@ export async function createAccounts(
       return json(res, 403, { error: tk('That purchase was made on a different TardiGeddon account. Sign in to that account to get the coins.') });
     }
     const id = `apple:${p.transactionId}`;
-    // Sandbox purchases (TestFlight, App Review) cost nothing: count them as £0, so the sales page stays true.
+    // Verified test receipts are recorded without production grants.
     const granted = await recordPurchase(db, {
       sessionId: id,
       userId: user.id,
@@ -1207,7 +1207,7 @@ export async function createAccounts(
       return json(res, 503, { error: 'try again' });
     }
     if (!n) return json(res, 400, { error: 'not a notification from the App Store' });
-    if (REVOKED_NOTIFICATIONS.includes(n.type) && n.purchase) {
+    if (REVOKED_NOTIFICATIONS.includes(n.type) && n.purchase && !n.purchase.sandbox) {
       await revokePurchase(db, `apple:${n.purchase.transactionId}`, 'refunded');
     }
     json(res, 200, { received: true });
@@ -1272,7 +1272,7 @@ export async function createAccounts(
       const known = await db.query('SELECT 1 FROM purchase WHERE id = $1 AND user_id = $2', [id, user.id]);
       return known.rowCount ? json(res, 200, { ok: true, coins: 0 }) : json(res, 409, { error: tk('That purchase has already been used.') });
     }
-    // Licence testers' purchases (purchaseType 0) cost nothing: count them as £0, so the sales page stays true.
+    // Verified test receipts are recorded without production grants.
     const granted = await recordPurchase(db, {
       sessionId: id,
       userId: user.id,
@@ -1288,7 +1288,7 @@ export async function createAccounts(
     if (keep) {
       // Not acknowledged within 3 days, Google refunds it: the app sends it again until this works.
       await play.acknowledge(productId, token).catch((e: unknown) => console.error('google play acknowledge failed', e));
-      return json(res, 200, { ok: true, coins: 0, pack: pack.id });
+      return json(res, 200, { ok: true, coins: 0, pack: p.purchaseType === 0 ? undefined : pack.id });
     }
     await play.consume(productId, token).catch(async (e: unknown) => {
       console.error('google play consume failed', e);
