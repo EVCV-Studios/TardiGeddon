@@ -329,7 +329,7 @@ export function Home() {
             <div className="screen screen-card">
               <Shot
                 name="shot-lobby"
-                alt="An online room with its five-letter code, three teams and a Start match button."
+                alt="An online room with its invite code, three teams and a Start match button."
                 width={900}
                 height={1022}
               />

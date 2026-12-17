@@ -31,7 +31,7 @@ export function EventBanner() {
       </span>
       <p>
         <strong>On now: {s.name}</strong>, until {shortDay(first.to)}
-        {more.length ? <> (and {more.map((x) => x.season.name).join(', ')})</> : null}. Double Slime for every match, an event
+        {more.length ? <> (and {more.map((x) => x.season.name).join(', ')})</> : null}. Double Slime for signed-in online matches, an event
         world, and a free {hatName(s.hat)} hat to keep when you finish a match. <Link to="/events">All events</Link>
       </p>
       <a className="btn btn-play btn-small" href={PLAY_URL}>

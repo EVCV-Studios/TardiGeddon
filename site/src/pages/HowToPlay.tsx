@@ -309,7 +309,7 @@ export function HowToPlay() {
           </li>
           <li>
             <strong>Online:</strong> Quick play finds you a match with other players, or create a room and send your friends
-            its 5-letter code. You can also watch a room without playing.
+            its eight-character code or invite link. You can also watch a room without playing.
           </li>
           <li>
             <strong>Daily challenges:</strong> Target Smash and Rope Race, the same map for everyone, with{' '}
