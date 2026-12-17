@@ -265,11 +265,9 @@ export class Room {
   quick = false;
   /** Told when someone new joins, and when a match (or a rematch) starts: for the anonymous play statistics. */
   onUsage: ((what: 'joined' | 'started' | 'rematch', who: Member[]) => void) | null = null;
-  /**
-   * A signed-in player's online try is used: a match has started with their team wearing the look
-   * they tried, seen by at least one other player. The server records it against their account.
-   */
-  onTryUsed: ((member: Member, item: string) => void) | null = null;
+  /** Reserve a trial before releasing the match to clients. */
+  onTryUsed: ((member: Member, item: string) => Promise<number | null>) | null = null;
+  private reserving = false;
   /** Matches started in this room. */
   private played = 0;
 
@@ -315,7 +313,7 @@ export class Room {
     if (this.watchers.size >= MAX_WATCHERS) return false;
     this.watchers.add(member);
     member.send({ t: 'room', code: this.code, slots: this.lobbySlots(), you: -1, token: '', started: this.started });
-    if (this.state) {
+    if (this.state && !this.reserving) {
       this.flush();
       member.send({ t: 'snapshot', state: encodeWorld(this.state), teams: this.teams, you: -1 });
     }
@@ -337,7 +335,7 @@ export class Room {
       this.emptySince = 0;
       if (!this.slots[this.host]?.member) this.host = this.slots.indexOf(back);
       this.broadcastRoom();
-      if (this.state) this.sendSnapshot(back);
+      if (this.state && !this.reserving) this.sendSnapshot(back);
       return true;
     }
     if (this.state || this.slots.length >= MAX_TEAMS) return false;
@@ -375,6 +373,7 @@ export class Room {
   }
 
   handle(member: Member, msg: ClientMsg): void {
+    if (this.reserving) return;
     const idx = this.slots.findIndex((s) => s.member === member);
     if (idx < 0) return;
     const slot = this.slots[idx];
@@ -442,6 +441,7 @@ export class Room {
 
   /** Advance the match by one tick (call at 50 Hz). */
   step(): void {
+    if (this.reserving) return;
     const s = this.state;
     if (!s) return;
     for (const sl of this.slots) if (!sl.cpu && !sl.member) sl.absent++;
@@ -589,7 +589,19 @@ export class Room {
       return;
     }
     this.cpus.clear();
-    this.useTries();
+    const trials = this.slots.filter(sl => sl.member && sl.tried && wearsLook(sl.team, sl.tried));
+    if (trials.length && this.humansConnected >= 2) {
+      this.reserving = true;
+      void Promise.all(trials.map(sl => this.reserveTrial(sl))).then(() => {
+        this.reserving = false;
+        this.beginPlay(seed);
+      });
+    } else {
+      this.beginPlay(seed);
+    }
+  }
+
+  private beginPlay(seed: number): void {
     // (The players, not anyone watching.)
     this.onUsage?.(this.played++ ? 'rematch' : 'started', this.slots.flatMap((s) => (s.member ? [s.member] : [])));
     this.tally = new MatchTally(this.teams.length);
@@ -606,20 +618,27 @@ export class Room {
     for (const w of this.watchers) w.send({ t: 'start', seed, scheme: this.scheme, teams: this.teams, you: -1 });
   }
 
-  /**
-   * Online tries: a try is used when a match starts with the team wearing the look, and only if
-   * someone else is there to see it (not a CPU-only game). Each account's try counts once per start.
-   */
-  private useTries(): void {
-    const humans = this.slots.filter((s) => !s.cpu && s.member);
-    if (humans.length < 2) return;
-    for (const sl of humans) {
-      const who = sl.member!;
-      if (!sl.tried || sl.triedUsed || !who.userId || (who.triesLeft ?? 0) <= 0 || !wearsLook(sl.team, sl.tried)) continue;
-      sl.triedUsed = true;
-      who.triesLeft = Math.max(0, (who.triesLeft ?? 0) - 1);
-      this.onTryUsed?.(who, sl.tried);
+  private async reserveTrial(sl: Slot): Promise<void> {
+    const who = sl.member!;
+    const item = sl.tried!;
+    let left: number | null = null;
+    try {
+      left = await this.onTryUsed?.(who, item) ?? null;
+    } catch (error) {
+      console.error('Trial unavailable', error);
     }
+    who.triesLeft = left ?? 0;
+    if (left !== null) {
+      sl.triedUsed = true;
+      return;
+    }
+    // The world is already validated. Update the lobby, start packet and snapshots together.
+    const i = this.slots.indexOf(sl);
+    const owned = sl.owned ?? [];
+    sl.tried = undefined;
+    sl.team = wearableTeam(sl.team, owned);
+    this.teams[i] = wearableTeam(this.teams[i], owned);
+    this.state!.teams[i] = wearableTeam(this.state!.teams[i], owned);
   }
 
   /** Tell a player their Fire came after their turn had run out (once per turn). */

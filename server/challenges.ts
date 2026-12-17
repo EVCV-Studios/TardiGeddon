@@ -41,21 +41,29 @@ export function acceptableDay(day: unknown, now: Date = new Date()): day is stri
 }
 
 /** Check a run by playing it; null if the frames aren't a real run. */
-export function checkRun(kind: ChallengeKind, day: string, packed: unknown, charge?: unknown): { result: ChallengeResult; digest: string } | null {
+export function checkRun(kind: ChallengeKind, day: string, packed: unknown, charge?: unknown): { result: ChallengeResult; digest: string; legacy: string } | null {
   const frames = unpackFrames(packed, cleanFrame);
   if (!frames) return null;
   // The player's way of charging throws (Settings → Controls) shapes the run, so it's played back with it.
   const style = CHARGE_STYLES.find((c) => c === charge) ?? 'normal';
-  // Fingerprint the simulated frames after ghost substitutions and end-of-run trimming.
+  // Hash physical outcomes so ignored controls do not produce new identities.
+  const legacy = createHash('sha256');
   const hash = createHash('sha256');
   const result = playBack(kind, day, { name: 'Player', color: 0xe04848, cpu: false, charge: style }, frames, run => {
-    hash.update(JSON.stringify(run.packed()));
+    legacy.update(JSON.stringify(run.packed()));
+  }, s => {
+    hash.update(JSON.stringify([
+      s.tardis.map(t => [t.x, t.y, t.vx, t.vy, t.hp, t.rope]),
+      s.projectiles.map(p => [p.weapon, p.x, p.y, p.vx, p.vy]),
+    ]));
   });
-  return { result, digest: hash.digest('hex') };
+  return { result, digest: hash.digest('hex'), legacy: legacy.digest('hex') };
 }
 
 /** Keep the first owner even after a better score replaces this run. */
-export async function claimTrace(db: Pool, userId: string, kind: ChallengeKind, day: string, digest: string): Promise<boolean> {
+export async function claimTrace(db: Pool, userId: string, kind: ChallengeKind, day: string, digest: string, legacy: string): Promise<boolean> {
+  // Honour exact claims made before this release until the short trace window expires.
+  if ((await db.query('SELECT 1 FROM challenge_trace WHERE day=$1 AND kind=$2 AND digest=$3 AND user_id IS DISTINCT FROM $4', [day, kind, legacy, userId])).rowCount) return false;
   const claim = await db.query(
     `INSERT INTO challenge_trace (day, kind, digest, user_id) VALUES ($1, $2, $3, $4)
      ON CONFLICT (day, kind, digest) DO UPDATE SET user_id = EXCLUDED.user_id
