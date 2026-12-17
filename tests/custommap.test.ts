@@ -38,6 +38,12 @@ describe('custom maps', () => {
     expect(() => createWorld({ seed: 5, teams, scheme: { customMap: sea } })).toThrow(/room/);
   });
 
+  it('validates the maximum blank map without accepting it for play', () => {
+    const customMap = '4000x1500:' + (4000 * 1500).toString(36);
+    expect(isCustomMap(customMap)).toBe(true);
+    expect(() => createWorld({ seed: 1, teams, scheme: { customMap } })).toThrow(/room/);
+  });
+
   it('refuse anything that isn’t a sane map', () => {
     for (const bad of ['', 'x', '2000x1000:', '2000x1000:zzzzzzz', '99999x1000:1', '2000x1000:1.2', '2000x1000:-1', 42, null, '2000x1000:' + 'a.'.repeat(200_000)]) {
       expect(isCustomMap(bad), String(bad).slice(0, 30)).toBe(false);

@@ -243,14 +243,14 @@ export function showOnline(
     const joinRow = el('div', 'join-row');
     const code = el('input', 'code-input');
     code.placeholder = t('Room code');
-    code.maxLength = 5;
+    code.maxLength = 8;
     code.autocapitalize = 'characters';
     code.value = opts.code ?? '';
     const join = el('button', 'big-btn secondary', t('Join'));
     join.onclick = async () => {
       const v = code.value.trim().toUpperCase();
-      if (v.length < 5) {
-        status.textContent = t('Enter the 5-letter room code.');
+      if (v.length !== 8) {
+        status.textContent = t('Enter the 8-letter room code.');
         return;
       }
       const c = await connect();
@@ -265,8 +265,8 @@ export function showOnline(
     watch.title = t('Watch this room’s match without playing');
     watch.onclick = async () => {
       const v = code.value.trim().toUpperCase();
-      if (v.length < 5) {
-        status.textContent = t('Enter the 5-letter room code.');
+      if (v.length !== 8) {
+        status.textContent = t('Enter the 8-letter room code.');
         return;
       }
       const c = await connect();

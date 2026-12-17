@@ -179,6 +179,7 @@ export function createWorld(cfg: WorldConfig): WorldState {
   const size = mapSizeFor(needed);
   // A map from the map editor brings its own size.
   const custom = scheme.customMap ? decodeCustomMap(scheme.customMap) : null;
+  if (custom && !custom.mask.includes(1)) throw new Error('That map has no room for players.');
   const w = custom?.w ?? cfg.mapW ?? size.w;
   const h = custom?.h ?? cfg.mapH ?? size.h;
   const waterY = h - 70;
@@ -188,7 +189,7 @@ export function createWorld(cfg: WorldConfig): WorldState {
   const weather = pickWeather(cfg.seed, scheme);
 
   // Retry seeds until the map has room for every tardi.
-  for (let attempt = 0; attempt < 50; attempt++) {
+  for (let attempt = 0; attempt < (custom ? 3 : 50); attempt++) {
     const seed = (cfg.seed + attempt * 7919) | 0;
     const terrain = custom ? { w, h, mask: custom.mask.slice() } : generateMap({ w, h, waterY, seed, ceiling: scheme.race, style });
     const rng = createRng(seed ^ 0x5eed);

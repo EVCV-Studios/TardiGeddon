@@ -32,7 +32,7 @@ test('two players can play an online match', async ({ browser }, info) => {
   await a.getByRole('button', { name: 'Play online' }).click();
   await a.getByRole('button', { name: 'Create a room' }).click();
   const code = (await a.locator('.room-code').textContent())!.trim();
-  expect(code).toMatch(/^[A-Z2-9]{5}$/);
+  expect(code).toMatch(/^[A-Z2-9]{8}$/);
 
   // The second player uses the invite link.
   await b.goto(`/?room=${code}`);
