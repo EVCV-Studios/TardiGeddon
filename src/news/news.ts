@@ -46,6 +46,19 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-17-rewards',
+    date: '2026-12-17',
+    kind: 'update',
+    text: {
+      en: { title: 'Gifts and private matches', body: ['Gifts require purchased coins. Private matches only earn XP and Slime under the daily CPU limits.'] },
+      es: { title: 'Regalos y partidas privadas', body: ['Los regalos requieren monedas compradas. Las partidas privadas solo dan XP y Slime con los límites diarios de la CPU.'] },
+      'pt-BR': { title: 'Presentes e partidas privadas', body: ['Presentes exigem moedas compradas. Partidas privadas só dão XP e Slime com os limites diários da CPU.'] },
+      de: { title: 'Geschenke und private Spiele', body: ['Geschenke kosten gekaufte Münzen. Private Spiele bringen nur XP und Slime bis zum täglichen CPU-Limit.'] },
+      fr: { title: 'Cadeaux et parties privées', body: ['Les cadeaux nécessitent des pièces achetées. Les parties privées rapportent uniquement des XP et du Slime dans les limites quotidiennes du mode CPU.'] },
+      ja: { title: 'ギフトとプライベート対戦', body: ['ギフトには購入したコインが必要です。プライベート対戦では、CPU戦と同じ1日の上限までXPとスライムだけを獲得できます。'] },
+    },
+  },
+  {
     id: '2026-12-14-results-fit',
     date: '2026-12-14',
     kind: 'update',

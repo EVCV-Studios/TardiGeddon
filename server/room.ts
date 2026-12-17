@@ -504,12 +504,10 @@ export class Room {
         seen.add(sl.userId);
         return [{ i, userId: sl.userId }];
       });
-      // The online Slime rate needs two or more different accounts playing each
-      // other; against the CPU or guests it pays the CPU rate, under its daily cap.
-      const slime = paid.length >= 2 ? ('online' as const) : ('cpu' as const);
       // Quick play between two or more accounts is ranked (private rooms never are).
       const ranked = this.quick && paid.length >= 2;
-      const results: MatchResult[] = paid.map(({ i, userId }) => ({ userId, mode: 'online' as const, slime, won: s.turn.winner === i, ...this.tally!.teams[i], ...(ranked ? { ranked } : {}) }));
+      const slime = ranked ? ('online' as const) : ('cpu' as const);
+      const results: MatchResult[] = paid.map(({ i, userId }) => ({ userId, mode: 'online' as const, slime, privateRoom: !this.quick, won: s.turn.winner === i, ...this.tally!.teams[i], ...(ranked ? { ranked } : {}) }));
       if (results.length) this.onResult?.(results);
       // A look tried online was for that one match: back to the default for any rematch.
       for (const sl of this.slots) {
