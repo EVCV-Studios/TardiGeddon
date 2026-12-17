@@ -250,7 +250,7 @@ export function unpackFrames(packed: unknown, clean: (w: unknown) => InputFrame)
  * happened. The stand-in team's frames are replaced by skips whatever was
  * sent, and anything after the run's end is ignored.
  */
-export function playBack(kind: ChallengeKind, day: string, you: TeamConfig, frames: readonly InputFrame[]): ChallengeResult {
+export function playBack(kind: ChallengeKind, day: string, you: TeamConfig, frames: readonly InputFrame[], onReplay?: (run: ChallengeRun) => void): ChallengeResult {
   const s = createWorld(challengeWorld(kind, day, you));
   const run = new ChallengeRun(kind, day);
   const events: SimEvent[] = [];
@@ -261,5 +261,6 @@ export function playBack(kind: ChallengeKind, day: string, you: TeamConfig, fram
     events.length = 0;
     if (over) break;
   }
+  onReplay?.(run);
   return run.result(s);
 }

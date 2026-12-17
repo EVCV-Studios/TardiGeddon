@@ -21,7 +21,7 @@
 // See docs/ACCOUNTS.md for setup.
 
 import { addFriend, friendCode, friendLists, migrateFriends, normaliseFriendCode, removeFriend, type FriendRow } from './friends';
-import { acceptableDay, board, checkRun, migrateChallenges, saveRun } from './challenges';
+import { acceptableDay, board, checkRun, claimTrace, migrateChallenges, saveRun } from './challenges';
 import { Standings, challengeNews, challengeStatus, decideHeld, heldPrizes, migrateChallengePrizes, settleDue, weekBoard } from './challengePrizes';
 import { isWeek, lastClosedWeek } from '../src/challenge/prizes';
 import { givePrize, migratePrizes, prizeBadge, prizeItems, prizeNews, prizeNote, recentPrizes, winnerBadge } from './prizes';
@@ -645,47 +645,6 @@ export async function createAccounts(
     }
   }
 
-  /** Last CPU-match report per player, to stop a page spamming the stats. */
-  const lastReport = new Map<string, number>();
-
-  /**
-   * The game reports a finished match against the CPU (online matches are
-   * counted by the server itself). Players could fake these, but they only
-   * affect their own stats, so sanity limits are enough.
-   */
-  async function reportCpuMatch(req: IncomingMessage, res: ServerResponse): Promise<void> {
-    const user = await userFrom(req.headers);
-    if (!user) return json(res, 401, { error: tk('Please sign in first.') });
-    let body: Record<string, unknown>;
-    try {
-      body = JSON.parse((await readBody(req)).toString('utf8')) as Record<string, unknown>;
-    } catch {
-      return json(res, 400, { error: tk('Bad request.') });
-    }
-    const now = Date.now();
-    if (now - (lastReport.get(user.id) ?? 0) < 20_000) return json(res, 429, { error: tk('Too many reports.') });
-    lastReport.set(user.id, now);
-    const count = (v: unknown, max: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.round(v))) : 0);
-    const result: MatchResult = {
-      userId: user.id,
-      mode: 'cpu',
-      won: body.won === true,
-      popped: count(body.popped, 40),
-      damage: count(body.damage, 20_000),
-      selfDamage: count(body.selfDamage, 20_000),
-      selfPopped: count(body.selfPopped, 40),
-    };
-    // (XP first: it counts a first match once, not again as part of the earlier ones.)
-    const xp = await earnXp(db, result);
-    await recordResults(db, [result]);
-    const slime = await earnSlime(db, result, eventDay());
-    const eventItems = await grantEventHats(db, user.id, eventDay());
-    const goals = await recordGoals(db, user.id, { mode: 'cpu', won: result.won, popped: result.popped });
-    // That may have been the invited player's last match before their reward.
-    await settleInvite(db, user.id);
-    json(res, 200, { ok: true, slime, xp, goals, eventItems });
-  }
-
   /** A new player says which friend invited them (by the friend's code). */
   async function inviteApi(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const user = await userFrom(req.headers);
@@ -970,6 +929,20 @@ export async function createAccounts(
   }
 
   const lastRun = new Map<string, number>();
+  const attempts = new Map<string, { token: string; day: string; kind: string; expires: number }>();
+  async function startAttempt(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    const user = await userFrom(req.headers);
+    if (!user) return json(res, 401, { error: tk('Please sign in first.') });
+    const body = await readJson(req);
+    const day = challengeDay();
+    if (!body || body.day !== day || !isChallengeKind(body.kind)) return json(res, 400, { error: tk('Bad request.') });
+    const now = Date.now();
+    for (const [id, a] of attempts) if (a.expires <= now) attempts.delete(id);
+    const token = randomBytes(32).toString('base64url');
+    attempts.set(user.id, { token, kind: body.kind, day, expires: now + 3_600_000 });
+    json(res, 200, { token });
+  }
+
   /** A daily challenge run: played through the sim here, never taken on trust. */
   async function challengeSubmit(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const user = await userFrom(req.headers);
@@ -979,9 +952,18 @@ export async function createAccounts(
     // Playing a run back costs real work: one every few seconds each.
     const now = Date.now();
     if (now - (lastRun.get(user.id) ?? 0) < 5_000) return json(res, 429, { error: tk('Too many runs. Try again in a moment.') });
+    const attempt = attempts.get(user.id);
+    if (!attempt || attempt.expires <= now || attempt.token !== body.token || attempt.day !== body.day || attempt.kind !== body.kind) {
+      return json(res, 400, { error: tk('Bad request.') });
+    }
+    attempts.delete(user.id);
     lastRun.set(user.id, now);
-    const result = checkRun(body.kind, body.day, body.frames, body.charge);
-    if (!result || !result.done) return json(res, 400, { error: tk('That run didn’t finish.') });
+    const checked = checkRun(body.kind, body.day, body.frames, body.charge);
+    if (!checked?.result.done) return json(res, 400, { error: tk('That run didn’t finish.') });
+    const { result, digest } = checked;
+    if (!(await claimTrace(db, user.id, body.kind, body.day, digest))) {
+      return json(res, 409, { error: tk('Bad request.') });
+    }
     const best = await saveRun(db, user.id, body.kind, body.day, result);
     // The week's standings (server/challengePrizes.ts) have changed; a closed week is paid before anything else is done with this one.
     standings.clear();
@@ -1640,7 +1622,8 @@ export async function createAccounts(
         } else if (path === '/api/share-reward' && req.method === 'POST') {
           await shareReward(req, res);
         } else if (path === '/api/stats/match' && req.method === 'POST') {
-          await reportCpuMatch(req, res);
+          // Older clients still post local results. Only server rooms settle matches.
+          json(res, 410, { ok: false });
         } else if (path === '/api/invite' && req.method === 'POST') {
           await inviteApi(req, res);
         } else if (path.startsWith('/api/newsletter') || path.startsWith('/api/admin/newsletter')) {
@@ -1664,6 +1647,8 @@ export async function createAccounts(
           await prizesApi(req, res);
         } else if ((path === '/api/friends' && req.method === 'GET') || (['/api/friends/add', '/api/friends/remove', '/api/friends/invite'].includes(path) && req.method === 'POST')) {
           await friendsApi(req, res, path);
+        } else if (path === '/api/challenge/start' && req.method === 'POST') {
+          await startAttempt(req, res);
         } else if (path === '/api/challenge/submit' && req.method === 'POST') {
           await challengeSubmit(req, res);
         } else if (path === '/api/challenge/board' && req.method === 'GET') {
@@ -1744,7 +1729,6 @@ export async function createAccounts(
     countUsage: usage.count,
     /** Tests only: forget the per-player rate limits. */
     resetLimits(): void {
-      lastReport.clear();
       lastWish.clear();
       lastRun.clear();
       friendAsks.clear();

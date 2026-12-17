@@ -5,7 +5,7 @@
 
 import { eggForEvent, eggForNames } from './eggRules';
 import { shown } from './render/palette';
-import { account, keepEventHats, myUnlockedWeapons, ownedItems, wearHud, refreshAccount, reportCpuMatch, wearArena, wearMusic, triedTeamLooks, wearSounds, wornLooks } from './account/session';
+import { account, keepEventHats, myUnlockedWeapons, ownedItems, wearHud, refreshAccount, startChallenge, wearArena, wearMusic, triedTeamLooks, wearSounds, wornLooks } from './account/session';
 import { MatchTally } from './stats/tally';
 import { MedalWatch } from './stats/medals';
 import { champion, recordWin } from './stats/series';
@@ -113,7 +113,7 @@ export class Match {
   /** The tutorial's coach card (tutorial matches only). */
   private coach: Coach | null = null;
   private events: SimEvent[] = [];
-  /** Counts pops and damage in a vs-CPU match, for the signed-in player's stats (team 0). */
+  /** Counts pops and damage in a vs-CPU match, for local goals (team 0). */
   private tally: MatchTally | null = null;
   /** The whole match, for watching again (Replays in the lobby). */
   private matchRec = new MatchRecorder();
@@ -122,6 +122,7 @@ export class Match {
   /** Words on screen for the sounds (Settings → Accessibility). */
   private captions = new Captions();
   /** A daily challenge run: records its frames for the leaderboard and says when it's over. */
+  private attempt: Promise<string | null> = Promise.resolve(null);
   private challenge: ChallengeRun | null = null;
   /** Everyone's numbers for the end-of-match screen (every kind of match). */
   private stats: MatchTally | null = null;
@@ -211,6 +212,7 @@ export class Match {
       const p = loadProfiles()[0];
       const you: TeamConfig = { name: p.name, color: p.color, ...wornLooks(p), names: matchNames(p, 0), cpu: false, charge: chargeStyle(controls()) };
       const day = challengeDay();
+      this.attempt = startChallenge(mode.challenge, day);
       this.challenge = new ChallengeRun(mode.challenge, day);
       this.local = createWorld(challengeWorld(mode.challenge, day, you));
       this.usageMode = mode.challenge;
@@ -403,7 +405,7 @@ export class Match {
     const packed = run.packed();
     sfx.fanfare();
     setTimeout(() => {
-      if (!this.destroyed) showChallengeResult(this.ui, run.kind, run.day, result, packed, s.teams[0].charge, this.onAgain, this.onMenu);
+      if (!this.destroyed) showChallengeResult(this.ui, run.kind, run.day, result, packed, s.teams[0].charge, this.attempt, this.onAgain, this.onMenu);
     }, 1800);
   }
 
@@ -838,11 +840,6 @@ export class Match {
               noteCpuResult(e.winner === 0);
               // Not signed in: Today counts on this device (nothing is paid).
               if (!account().me?.user) noteLocalMatch({ mode: 'cpu', won: e.winner === 0, popped: this.tally.teams[0].popped });
-              void reportCpuMatch({ won: e.winner === 0, ...this.tally.teams[0] }).then(({ slime, xp }) => {
-                if (slime > 0 && !this.destroyed) this.hud.showBanner(t('+{n} Slime 🟢', { n: slime }), 0x5aa83a, 3);
-                this.showXp(xp);
-                this.showGoals();
-              });
             } else if (this.net && this.net.ls.you >= 0 && account().me?.user) {
               // Online, the server counts the match: ask what it paid once it has.
               setTimeout(() => void refreshAccount().then(() => {

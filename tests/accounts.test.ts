@@ -189,6 +189,11 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'http://localhost:5173', cookie }, body: JSON.stringify(body) });
   const me = async (cookie: string) => (await (await fetch(base + '/api/me', { headers: { cookie } })).json()) as MeResponse;
 
+  async function cpuResult(userId: string, won = false, popped = 0) {
+    await accounts.recordResults([{ userId, mode: 'cpu', won, popped, damage: 0, selfDamage: 0, selfPopped: 0 }]);
+    return (await accounts.db.query('SELECT cpu_slime_today FROM wallet WHERE user_id = $1', [userId])).rows[0].cpu_slime_today;
+  }
+
   async function signUp(email: string): Promise<{ cookie: string; id: string }> {
     const r = await post('/api/auth/sign-up/email', { email, password: 'correct horse', name: 'Tester' });
     expect(r.status).toBe(200);
@@ -500,13 +505,11 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     const goalSlime = async () => GOAL_SLIME * ((await accounts.db.query('SELECT 1 FROM player_goal WHERE user_id = $1 AND paid', [id])).rowCount ?? 0);
     expect((await me(cookie)).wallet.slime).toBe(65 + (await goalSlime()));
     // CPU games pay less and stop at 200 a day.
-    const r = (await (await post('/api/stats/match', { won: true, popped: 2 }, cookie)).json()) as { slime: number };
-    expect(r.slime).toBe(29);
+    expect(await cpuResult(id, true, 2)).toBe(29);
     await accounts.db.query('UPDATE wallet SET cpu_slime_today = 190 WHERE user_id = $1', [id]);
     await accounts.db.query("UPDATE wallet SET cpu_slime_day = current_date WHERE user_id = $1", [id]);
     accounts.resetLimits();
-    const r2 = (await (await post('/api/stats/match', { won: true, popped: 2 }, cookie)).json()) as { slime: number };
-    expect(r2.slime).toBe(10);
+    expect(await cpuResult(id, true, 2)).toBe(200);
     // (200 XP reached on the way: level 2 pays its 50 Slime.)
     expect((await me(cookie)).wallet.slime).toBe(65 + 29 + 10 + LEVEL_SLIME + (await goalSlime()));
     // Spend it: 600 for the Pollen Pinball.
@@ -523,14 +526,12 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     const { cookie, id } = await signUp('event@example.com');
     eventDay = new Date('2026-12-02T12:00:00Z'); // TardiGeddon's birthday
     try {
-      const r = (await (await post('/api/stats/match', { won: true, popped: 2 }, cookie)).json()) as { slime: number; eventItems: string[] };
-      expect(r.slime).toBe(58);
-      expect(r.eventItems).toEqual(['hat:cake']);
+      expect(await cpuResult(id, true, 2)).toBe(58);
       expect((await me(cookie)).owned).toContain('hat:cake');
       // Once is enough: the next match doesn't give it again.
       accounts.resetLimits();
-      const r2 = (await (await post('/api/stats/match', { won: false, popped: 0 }, cookie)).json()) as { eventItems: string[] };
-      expect(r2.eventItems).toEqual([]);
+      await cpuResult(id);
+      expect((await me(cookie)).owned.filter(x => x === 'hat:cake')).toHaveLength(1);
       // Online matches give it too.
       eventDay = new Date('2026-12-15T12:00:00Z'); // winter festival
       await accounts.recordResults([{ userId: id, mode: 'online', won: false, popped: 0, damage: 0, selfDamage: 0, selfPopped: 0 }]);
@@ -968,10 +969,11 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     await accounts.recordResults([r(true), r(true)]);
     await accounts.recordResults([r(false), { ...r(true), userId: 'nobody' }]);
     await accounts.recordResults([r(true)]);
-    // A CPU match reported by the game (silly numbers are capped).
+    // Local reports cannot change account progression.
     const rep = await post('/api/stats/match', { won: true, popped: 999, damage: 50, selfDamage: 5, selfPopped: 0 }, cookie);
-    expect(rep.status).toBe(200);
-    expect((await post('/api/stats/match', { won: true }, cookie)).status).toBe(429); // too soon after the last
+    expect(rep.status).toBe(410);
+    expect((await me(cookie)).stats.cpuPlayed).toBe(0);
+    await accounts.recordResults([{ ...r(true, 'cpu'), popped: 40, damage: 50, selfDamage: 5, selfPopped: 0 }]);
     const m = await me(cookie);
     expect(m.stats).toEqual({
       onlinePlayed: 4, onlineWon: 3, cpuPlayed: 1, cpuWon: 1,
@@ -981,7 +983,7 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
       rating: 1000, ratedGames: 0,
     });
     expect(Date.parse(m.user!.createdAt)).toBeGreaterThan(0);
-    expect((await post('/api/stats/match', { won: true })).status).toBe(401);
+    expect((await post('/api/stats/match', { won: true })).status).toBe(410);
   });
 
   it('rewards inviting a friend once they confirm their email and play 3 matches: both get coins, once', async () => {
@@ -1004,7 +1006,7 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     // Three matches, but the email isn't confirmed yet: nothing.
     const match = async () => {
       accounts.resetLimits();
-      expect((await post('/api/stats/match', { won: false }, b.cookie)).status).toBe(200);
+      await cpuResult(b.id);
     };
     for (let i = 0; i < 3; i++) await match();
     expect((await me(b.cookie)).wallet.coins).toBe(0);
@@ -1050,7 +1052,7 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
       await accounts.db.query('UPDATE "user" SET "emailVerified" = true WHERE id = $1', [c.id]);
       for (let i = 0; i < 3; i++) {
         accounts.resetLimits();
-        await post('/api/stats/match', { won: false }, c.cookie);
+        await cpuResult(c.id);
       }
       expect((await me(c.cookie)).wallet.coins).toBe(INVITE_COINS);
       expect((await me(a.cookie)).wallet.coins).toBe(INVITE_COINS);
@@ -1064,13 +1066,12 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     expect(first.levelNews).toBeUndefined();
     // A win with three pops against the CPU: 50 + 25 + 15.
     accounts.resetLimits();
-    const r = (await (await post('/api/stats/match', { won: true, popped: 3 }, a.cookie)).json()) as { xp: number };
-    expect(r.xp).toBe(90);
+    await cpuResult(a.id, true, 3);
     expect((await me(a.cookie)).level).toMatchObject({ xp: 90, level: 1, into: 90, need: 200 });
     // The CPU pays only 600 XP a day.
     for (let i = 0; i < 12; i++) {
       accounts.resetLimits();
-      await post('/api/stats/match', { won: true, popped: 8 }, a.cookie);
+      await cpuResult(a.id, true, 8);
     }
     const day = await me(a.cookie);
     expect(day.level!.xp).toBe(CPU_XP_PER_DAY);
@@ -1109,7 +1110,7 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     await accounts.db.query('DELETE FROM player_xp WHERE user_id = $1', [other.id]);
     await accounts.db.query('INSERT INTO player_stats (user_id, cpu_played, cpu_won) VALUES ($1, 4, 2)', [other.id]);
     accounts.resetLimits();
-    await post('/api/stats/match', { won: false, popped: 0 }, other.cookie);
+    await cpuResult(other.id);
     expect((await me(other.cookie)).level!.xp).toBe(4 * 50 + 2 * 25 + 50);
   });
 
@@ -1198,7 +1199,7 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     expect((await me(fan.cookie)).invite).toMatchObject({ invited: 'waiting', reward: CREATOR_INVITE_COINS, creator: 'Ninja', played: 0 });
     for (let i = 0; i < 3; i++) {
       accounts.resetLimits();
-      await post('/api/stats/match', { won: false }, fan.cookie);
+      await cpuResult(fan.id);
     }
     const fm = await me(fan.cookie);
     expect(fm.wallet.coins).toBe(CREATOR_INVITE_COINS);
@@ -1673,25 +1674,31 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     expect((await post('/api/challenge/submit', { kind: 'targets', day, frames: [] })).status).toBe(401);
     const a = await signUp('champ@example.com');
     const b = await signUp('lazy@example.com');
+    const start = async (cookie: string) => (await (await post('/api/challenge/start', { kind: 'targets', day }, cookie)).json() as { token: string }).token;
     const good = run(true);
     const idle = run(false);
     // Unfinished runs, other days and made-up kinds are refused.
-    expect((await post('/api/challenge/submit', { kind: 'targets', day, frames: [-10] }, a.cookie)).status).toBe(400);
+    expect((await post('/api/challenge/submit', { kind: 'targets', day, token: await start(a.cookie), frames: [-10] }, a.cookie)).status).toBe(400);
     accounts.resetLimits();
     expect((await post('/api/challenge/submit', { kind: 'targets', day: '2001-01-01', frames: good.packed }, a.cookie)).status).toBe(400);
     expect((await post('/api/challenge/submit', { kind: 'chess', day, frames: good.packed }, a.cookie)).status).toBe(400);
     // A real run: the server's own playback gives the same result.
-    const r = await post('/api/challenge/submit', { kind: 'targets', day, frames: good.packed }, a.cookie);
+    const token = await start(a.cookie);
+    const r = await post('/api/challenge/submit', { kind: 'targets', day, token, frames: good.packed }, a.cookie);
     expect(r.status).toBe(200);
     const done = (await r.json()) as { result: unknown; xp?: number };
     expect(done.result).toEqual(good.result);
     // The first run of the day pays XP (50); a run again the same day doesn't.
     expect(done.xp).toBe(CHALLENGE_XP);
     expect((await post('/api/challenge/submit', { kind: 'targets', day, frames: good.packed }, a.cookie)).status).toBe(429);
-    expect((await post('/api/challenge/submit', { kind: 'targets', day, frames: idle.packed }, b.cookie)).status).toBe(200);
+    accounts.resetLimits();
+    expect((await post('/api/challenge/submit', { kind: 'targets', day, token, frames: good.packed }, a.cookie)).status).toBe(400);
+    expect((await post('/api/challenge/submit', { kind: 'targets', day, token: await start(b.cookie), frames: [...good.packed, -1] }, b.cookie)).status).toBe(409);
+    accounts.resetLimits();
+    expect((await post('/api/challenge/submit', { kind: 'targets', day, token: await start(b.cookie), frames: idle.packed }, b.cookie)).status).toBe(200);
     // A worse run later doesn't replace the best.
     accounts.resetLimits();
-    expect((await post('/api/challenge/submit', { kind: 'targets', day, frames: idle.packed }, a.cookie)).status).toBe(200);
+    expect((await post('/api/challenge/submit', { kind: 'targets', day, token: await start(a.cookie), frames: idle.packed }, a.cookie)).status).toBe(409);
     const board = (await (await fetch(`${base}/api/challenge/board?kind=targets&day=${day}`, { headers: { cookie: b.cookie } })).json()) as { rows: { rank: number; name: string; value: number; you?: boolean }[]; me: { rank: number } | null };
     expect(board.rows.map((x) => [x.rank, x.value])).toEqual([[1, good.result.value], [2, 0]]);
     expect(board.rows[1].you).toBe(true);
