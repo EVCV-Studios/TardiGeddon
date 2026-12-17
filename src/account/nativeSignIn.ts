@@ -53,7 +53,7 @@ export function takeVerifier(): string | null {
 
 /** What a link back from the browser tab says, or null if it isn't one. */
 export function parseSignInLink(url: string): { token: string } | { error: string } | null {
-  if (!url.startsWith(APP_SIGNIN_RETURN + '?')) return null;
+  if (!url.startsWith(APP_SIGNIN_RETURN + '#')) return null;
   const q = new URLSearchParams(url.slice(APP_SIGNIN_RETURN.length + 1));
   const token = q.get('token');
   return token ? { token } : { error: q.get('error') ?? 'cancelled' };

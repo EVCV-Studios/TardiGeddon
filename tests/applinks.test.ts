@@ -29,6 +29,7 @@ describe('links that open the app', () => {
     const d = aasa.applinks.details[0];
     expect(d.appIDs).toEqual(['R3TQ7LC3G6.com.tardigeddon.app']);
     // Apple uses the first component that matches: the exclusions must come first.
+    expect(d.components).toContainEqual({ '/': '/app-signin' });
     const firstInclude = d.components.findIndex((c) => !c.exclude);
     expect(d.components.slice(0, firstInclude).map((c) => Object.keys(c['?'] ?? {})[0])).toEqual(['shop', 'autostart']);
     expect(d.components.slice(firstInclude).map((c) => c['/'])).toContain('/play/');
