@@ -881,6 +881,9 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     // Back on from the Account page: waiting again until the new email's link is clicked.
     const mailsBefore = sent.length;
     await post('/api/newsletter/account', { on: true, source: 'account' }, cookie);
+    for (const action of ['confirm', 'unsubscribe']) {
+      expect(await (await post('/api/newsletter/' + action, { token: accountToken })).json()).toEqual({ ok: false });
+    }
     expect((await me(cookie)).newsletter).toEqual({ status: 'pending', asked: true });
     await new Promise((r) => setTimeout(r, 50));
     const again = sent.slice(mailsBefore).find((m) => m.to === 'news-account@example.com' && /TardiGeddon news/.test(m.subject));

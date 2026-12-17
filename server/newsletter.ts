@@ -72,6 +72,8 @@ export async function askForNews(db: Pool, email: string, source: unknown, lang:
   const r = await db.query<{ token: string; status: string }>(
     `INSERT INTO newsletter (email, status, source, wording, lang, token) VALUES ($1, 'pending', $2, $3, $4, $5)
      ON CONFLICT (email) DO UPDATE SET
+       token = CASE WHEN newsletter.status = 'subscribed' THEN newsletter.token ELSE EXCLUDED.token END,
+       confirmed_at = CASE WHEN newsletter.status = 'subscribed' THEN newsletter.confirmed_at ELSE NULL END,
        status = CASE WHEN newsletter.status = 'subscribed' THEN 'subscribed' ELSE 'pending' END,
        source = CASE WHEN newsletter.status = 'subscribed' THEN newsletter.source ELSE EXCLUDED.source END,
        wording = CASE WHEN newsletter.status = 'subscribed' THEN newsletter.wording ELSE EXCLUDED.wording END,
@@ -124,6 +126,8 @@ export async function setAccountNews(
     `INSERT INTO newsletter (email, user_id, status, source, wording, lang, token) VALUES ($1, $2, 'pending', $3, $4, $5, $6)
      ON CONFLICT (email) DO UPDATE SET
        user_id = EXCLUDED.user_id,
+       token = CASE WHEN newsletter.status = 'subscribed' THEN newsletter.token ELSE EXCLUDED.token END,
+       confirmed_at = CASE WHEN newsletter.status = 'subscribed' THEN newsletter.confirmed_at ELSE NULL END,
        status = CASE WHEN newsletter.status = 'subscribed' THEN 'subscribed' ELSE 'pending' END,
        source = CASE WHEN newsletter.status = 'subscribed' THEN newsletter.source ELSE EXCLUDED.source END,
        wording = CASE WHEN newsletter.status = 'subscribed' THEN newsletter.wording ELSE EXCLUDED.wording END,
@@ -168,7 +172,7 @@ export async function reconfirmAccountNews(db: Pool): Promise<{ email: string; t
     if (!done.rowCount) {
       rows = (
         await c.query<{ email: string; token: string }>(
-          `UPDATE newsletter SET status = 'pending', confirmed_at = NULL, asked_at = now()
+          `UPDATE newsletter SET status = 'pending', token = gen_random_uuid()::text, confirmed_at = NULL, asked_at = now()
             WHERE status = 'subscribed' AND user_id IS NOT NULL RETURNING email, token`,
         )
       ).rows;

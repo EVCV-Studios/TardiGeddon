@@ -8,6 +8,7 @@ import { createHmac, randomBytes, randomInt } from 'node:crypto';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { triedLook } from '../src/shop/tryOn';
 import { Room, wearableTeam, type Member, type PlayerReport } from './room';
+import { ReportLimits } from './reportLimits';
 import { escapeHtml, smtpMailer } from './mail';
 import { createAccounts, type Accounts, type Presence } from './accounts';
 import { unlockedWeapons } from '../src/shop/catalog';
@@ -176,11 +177,13 @@ async function sendReport(r: PlayerReport): Promise<void> {
     'Accounts can be looked up by id in the database ("user" table). See docs/ONLINE.md, "Reports".',
   ].join('\n');
   console.log(`report: room ${r.room}, ${r.reason}, reported ${r.reported.userId ?? r.reported.pid}`);
-  if (!reportMailer) return;
+  if (!reportMailer || !reportLimits.beginMail()) return;
   try {
     await reportMailer({ to: REPORT_TO, subject: `TardiGeddon report: ${REASONS[r.reason]} (room ${r.room})`, text, html: `<pre>${escapeHtml(text)}</pre>` });
   } catch (e) {
     console.error('report email not sent:', e instanceof Error ? e.message : e, '\n' + text);
+  } finally {
+    reportLimits.endMail();
   }
 }
 
@@ -196,7 +199,7 @@ function playerId(userId: string | undefined): string {
 }
 
 /** Reports one connection may send: a few a minute is plenty for real use. */
-const REPORTS_PER_10_MIN = 5;
+const reportLimits = new ReportLimits();
 
 function newCode(): string {
   for (;;) {
@@ -324,7 +327,6 @@ wss.on('connection', (ws: WebSocket, req) => {
   let queue: Promise<void> = owned.then(() => undefined);
   let lastCreate = 0;
   let lastResync = -Infinity;
-  let reports: number[] = [];
   let budget = MSG_PER_SEC;
   const refill = setInterval(() => (budget = MSG_PER_SEC), 1000);
   const member: Member = {
@@ -459,10 +461,7 @@ wss.on('connection', (ws: WebSocket, req) => {
       return leaveRoom(member);
     }
     if (msg.t === 'report') {
-      const now = Date.now();
-      reports = reports.filter((t) => now - t < 10 * 60_000);
-      if (reports.length >= REPORTS_PER_10_MIN) return fail(tk('You have sent a lot of reports. Please email support@tardigeddon.com instead.'));
-      reports.push(now);
+      if (!reportLimits.allow(ip, member.userId)) return fail(tk('You have sent a lot of reports. Please email support@tardigeddon.com instead.'));
       if (typeof msg.idx !== 'number' || typeof msg.reason !== 'string') return;
     }
     try {
