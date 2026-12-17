@@ -8,7 +8,7 @@ import UIKit
 /// iOS's own sign-in sheet (ASWebAuthenticationSession, Safari underneath).
 /// The sheet opens the server's /api/app/social, the player signs in with
 /// Google there, and the server sends them back to
-/// com.tardigeddon.app://signin?token=…, which the sheet catches and hands to
+/// https://tardigeddon.com/app-signin#token=…, which the sheet catches and hands to
 /// the game (the same hand-off as Apple's in the Android app; docs/ACCOUNTS.md).
 /// The token only works with the verifier the game kept, so the link is safe
 /// even if another app saw it.
@@ -24,14 +24,17 @@ public class WebSignInPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthenticationPr
     private var session: ASWebAuthenticationSession?
 
     @objc func open(_ call: CAPPluginCall) {
-        guard let address = call.getString("url"), let url = URL(string: address), url.scheme == "https",
-              let scheme = call.getString("scheme"), !scheme.isEmpty else {
+        guard let address = call.getString("url"), let url = URL(string: address), url.scheme == "https" else {
             call.resolve(["status": "error", "message": "bad url"])
+            return
+        }
+        guard #available(iOS 17.4, *) else {
+            call.resolve(["status": "error", "message": "Use email or Apple sign-in on older iOS versions."])
             return
         }
         DispatchQueue.main.async {
             self.session?.cancel()
-            let session = ASWebAuthenticationSession(url: url, callbackURLScheme: scheme) { [weak self] callback, error in
+            let session = ASWebAuthenticationSession(url: url, callback: .https(host: "tardigeddon.com", path: "/app-signin")) { [weak self] callback, error in
                 self?.session = nil
                 if let callback = callback {
                     call.resolve(["status": "ok", "url": callback.absoluteString])

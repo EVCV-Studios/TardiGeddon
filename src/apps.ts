@@ -83,6 +83,7 @@ export const ANDROID_CERT_SHA256: string[] = [
 /** /.well-known/apple-app-site-association: which links open the iOS app. */
 export function appleAppSiteAssociation(): object {
   return {
+    webcredentials: { apps: [`${APPLE_TEAM_ID}.com.tardigeddon.app`] },
     applinks: {
       details: [
         {
@@ -92,6 +93,7 @@ export function appleAppSiteAssociation(): object {
             { '/': '/play/', '?': { shop: '*' }, exclude: true },
             { '/': '/play/', '?': { autostart: '*' }, exclude: true },
             // The game and its shared links: rooms, friends, invites, and our emails.
+            { '/': '/app-signin' },
             { '/': '/play' },
             { '/': '/play/' },
             { '/': '/play/index.html' },

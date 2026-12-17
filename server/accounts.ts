@@ -1338,7 +1338,7 @@ export async function createAccounts(
   const CHALLENGE_COOKIE = 'tardi-app-challenge';
   const secureCookie = baseURL.startsWith('https://') ? '; Secure' : '';
   const toApp = (res: ServerResponse, query: Record<string, string>, cookies: string[] = []) => {
-    res.writeHead(302, { location: `${APP_SIGNIN_RETURN}?${new URLSearchParams(query)}`, 'cache-control': 'no-store', 'set-cookie': cookies });
+    res.writeHead(302, { location: `${APP_SIGNIN_RETURN}#${new URLSearchParams(query)}`, 'cache-control': 'no-store', 'set-cookie': cookies });
     res.end();
   };
 

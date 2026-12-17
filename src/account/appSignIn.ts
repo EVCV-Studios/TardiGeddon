@@ -4,8 +4,8 @@
 // the app opens; AndroidManifest.xml). See docs/ACCOUNTS.md, "Google and Apple
 // in the Android app".
 
-/** Where the browser tab hands the sign-in back: `?token=` or `?error=`. */
-export const APP_SIGNIN_RETURN = 'com.tardigeddon.app://signin';
+/** Where the browser tab hands the sign-in back: `#token=` or `#error=`. */
+export const APP_SIGNIN_RETURN = 'https://tardigeddon.com/app-signin';
 
 /** A challenge or verifier: 43 characters of base64url (32 random bytes, or a SHA-256). */
 export const isChallenge = (s: unknown): s is string => typeof s === 'string' && /^[A-Za-z0-9_-]{43}$/.test(s);

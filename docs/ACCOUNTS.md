@@ -560,7 +560,7 @@ when the server has that provider switched on (as above).
      app is told it was cancelled. Otherwise that makes a **one-time token** (Better Auth's one-time-token plugin,
      2 minutes, stored hashed) and saves the challenge with its hash
      (`app_signin`), then sends the tab to
-     `com.tardigeddon.app://signin?token=…` (the app's own link,
+     `https://tardigeddon.com/app-signin#token=…` (the app's own link,
      `AndroidManifest.xml`).
   4. The app posts `{token, verifier}` to `POST /api/app/redeem`, which
      checks the verifier against the challenge (once only: a wrong one uses
@@ -579,8 +579,8 @@ The same hand-off as Apple's on Android, with iOS's own sign-in sheet
 (`ASWebAuthenticationSession`, which Google allows; it refuses web views)
 instead of a Chrome tab: `ios/App/App/WebSignInPlugin.swift` ↔
 `src/account/webSignIn.ts`, `signInWithSheet` in `src/account/session.ts`.
-The sheet opens `/api/app/social?provider=google&challenge=…` and catches the
-`com.tardigeddon.app://signin?token=…` link itself (nothing to register in
+On iOS 17.4 and later the sheet opens `/api/app/social?provider=google&challenge=…` and catches the
+`https://tardigeddon.com/app-signin#token=…` link itself (nothing to register in
 `Info.plist`), and it's a private browser each time (no "wants to use … to
 sign in" question, and no one else's Google sign-in left on a shared iPad).
 `/api/app/redeem` also sends the iOS app its sign-in token (`set-auth-token`;
