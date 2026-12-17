@@ -174,7 +174,7 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
       { DATABASE_URL: DB, BETTER_AUTH_SECRET: 'x'.repeat(16) + Math.random(), GAME_URL: GAME, TRUSTED_ORIGINS: IOS_APP, STRIPE_SECRET_KEY: 'sk_test_not_used', STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET, ADMIN_EMAILS: 'Boss@example.com', FOUNDER_UNTIL: '2000-01-01', FOUNDER_EMAILS: 'Founder@example.com', EARLY_BIRD_UNTIL: '2000-01-01', GOOGLE_CLIENT_ID: 'tardi-test.apps.googleusercontent.com', GOOGLE_CLIENT_SECRET: 'not-used' },
       { stripe, mailer, play, appStore, appleIdToken, appleTokens, turnstile, eventDay: () => eventDay },
     );
-    await accounts.db.query(`DELETE FROM purchase; DELETE FROM spend; DELETE FROM gift; DELETE FROM creator_payout; DELETE FROM creator_player; DELETE FROM creator; DELETE FROM "user"; DELETE FROM done_once WHERE name LIKE 'japan_alert_%';`);
+    await accounts.db.query(`DELETE FROM apple_revocation; DELETE FROM purchase; DELETE FROM spend; DELETE FROM gift; DELETE FROM creator_payout; DELETE FROM creator_player; DELETE FROM creator; DELETE FROM "user"; DELETE FROM done_once WHERE name LIKE 'japan_alert_%';`);
     server = createServer((req, res) => void accounts.handle(req, res));
     await new Promise<void>((r) => server.listen(0, r));
     base = `http://localhost:${(server.address() as AddressInfo).port}`;
@@ -696,18 +696,18 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     // No account tag at all (not started by our app): refused too.
     playPurchases.set('t5', { productId: 'coins_200_1', purchaseState: 0, consumptionState: 0 });
     expect((await buy('t5', 'coins_200_1')).status).toBe(403);
-    // A licence tester's purchase grants coins but counts as £0 on the sales page.
+    // A licence tester's purchase grants no coins and counts as £0 on the sales page.
     playPurchases.set('t4', { productId: 'coins_200_1', purchaseState: 0, consumptionState: 0, purchaseType: 0, obfuscatedExternalAccountId: tag });
     expect((await buy('t4', 'coins_200_1')).status).toBe(200);
     const rows = await accounts.db.query<{ amount: number; item: string }>(`SELECT amount, item FROM purchase WHERE user_id = $1 ORDER BY item`, [id]);
     expect(rows.rows).toEqual([{ amount: 0, item: 'coins:200' }, { amount: 499, item: 'coins:500' }]);
-    expect((await me(cookie)).wallet.coins).toBe(750);
+    expect((await me(cookie)).wallet.coins).toBe(550);
 
     // Refunded through Google: the coins go back.
     voided = [{ purchaseToken: 't1' }];
     await accounts.checkVoided();
     await accounts.checkVoided(); // the hourly check sees it again: still only once
-    expect((await me(cookie)).wallet.coins).toBe(200);
+    expect((await me(cookie)).wallet.coins).toBe(0);
     voided = [];
   });
 
@@ -740,23 +740,28 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     // Another player sending this player's purchase: refused.
     const other = await signUp('apple-other@example.com');
     expect((await post('/api/shop/apple', { transaction: 'signed-a1' }, other.cookie)).status).toBe(403);
-    // A sandbox purchase (TestFlight, App Review) grants coins but counts as £0 on the sales page.
+    // A sandbox purchase (TestFlight, App Review) grants no coins and counts as £0 on the sales page.
     expect((await buy(bought('a7', { productId: 'coins_200_1', sandbox: true, region: 'GB' }))).status).toBe(200);
     const rows = await accounts.db.query<{ amount: number; item: string; region: string }>(`SELECT amount, item, region FROM purchase WHERE user_id = $1 ORDER BY item`, [id]);
     expect(rows.rows).toEqual([{ amount: 0, item: 'coins:200', region: 'GB' }, { amount: 499, item: 'coins:500', region: 'JP' }]);
-    expect((await me(cookie)).wallet.coins).toBe(750);
+    expect((await me(cookie)).wallet.coins).toBe(550);
 
     // Refunded through Apple: Apple's notification takes the coins back, once.
     const notify = (signedPayload: string) => fetch(base + '/api/shop/apple/notifications', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ signedPayload }) });
     expect((await notify('forged')).status).toBe(400);
+    const late = bought('late');
+    appleNotes.set('early', { type: 'REFUND', purchase: applePurchases.get(late)! });
+    expect((await notify('early')).status).toBe(200);
+    expect((await buy(late)).status).toBe(409);
+    expect((await me(cookie)).wallet.coins).toBe(550);
     appleNotes.set('refund-a1', { type: 'REFUND', purchase: applePurchases.get('signed-a1')! });
     expect((await notify('refund-a1')).status).toBe(200);
     expect((await notify('refund-a1')).status).toBe(200); // Apple retries: still only once
-    expect((await me(cookie)).wallet.coins).toBe(200);
+    expect((await me(cookie)).wallet.coins).toBe(0);
     // Other notifications are just acknowledged.
     appleNotes.set('ask-a7', { type: 'CONSUMPTION_REQUEST', purchase: applePurchases.get('signed-a7')! });
     expect((await notify('ask-a7')).status).toBe(200);
-    expect((await me(cookie)).wallet.coins).toBe(200);
+    expect((await me(cookie)).wallet.coins).toBe(0);
   });
 
   it('sells supporter packs for money on every store, only while their sale runs: looks granted once, kept, badged and refundable', async () => {
@@ -1458,6 +1463,21 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     expect(r.status).toBe(200);
     const mail = await mailTo('quote@example.com', /confirm/i);
     expect(mail.html).toContain('Zoe O&#39;Brien');
+  });
+
+  it('reverses pending and redeemed gifts once when the funding is refunded', async () => {
+    const giver = await signUp('refundgiver@example.com');
+    const friend = await signUp('refundfriend@example.com');
+    await accounts.db.query(`UPDATE "user" SET "emailVerified" = true, "createdAt" = now() - interval '2 days' WHERE id = $1`, [giver.id]);
+    await sendWebhook('checkout.session.completed', paid('cs_reversal', giver.id, 'coins:5000'));
+    const buy = async () => (await (await post('/api/gift/buy', { item: 'hat:wizard' }, giver.cookie)).json() as { code: string }).code;
+    const first = await buy();
+    const second = await buy();
+    expect((await post('/api/gift/redeem', { code: first }, friend.cookie)).status).toBe(200);
+    for (let i = 0; i < 2; i++) await sendWebhook('charge.refunded', { id: 'ch_reversal', refunded: true, payment_intent: 'pi_cs_reversal' });
+    expect((await post('/api/gift/redeem', { code: second }, friend.cookie)).status).toBe(404);
+    expect((await me(friend.cookie)).owned).not.toContain('hat:wizard');
+    expect((await me(giver.cookie)).wallet.coins).toBe(0);
   });
 
   it('gives looks as gifts with one-use codes, with limits and take-backs', async () => {

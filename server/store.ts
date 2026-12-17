@@ -122,6 +122,8 @@ export async function migrate(db: Pool): Promise<void> {
     CREATE INDEX IF NOT EXISTS coin_lot_purchase ON coin_lot (purchase_id);
     -- Which lots a gift's coins came from, so cancelling it puts them back.
     ALTER TABLE gift ADD COLUMN IF NOT EXISTS lots jsonb;
+    ALTER TABLE inventory ADD COLUMN IF NOT EXISTS gift_id bigint;
+    CREATE TABLE IF NOT EXISTS apple_revocation (payment_intent text PRIMARY KEY);
     -- One-off data jobs that have run, so they never run twice.
     CREATE TABLE IF NOT EXISTS done_once (
       name text PRIMARY KEY,
@@ -635,12 +637,20 @@ export async function recordPurchase(db: Pool, p: PaidCheckout): Promise<boolean
   const c = await db.connect();
   try {
     await c.query('BEGIN');
+    const test = p.amount === 0 && /^(apple|gplay):/.test(p.sessionId);
+    if (p.paymentIntent?.startsWith('apple:')) {
+      await c.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [p.paymentIntent]);
+      if ((await c.query('SELECT 1 FROM apple_revocation WHERE payment_intent = $1', [p.paymentIntent])).rowCount) {
+        await c.query('ROLLBACK');
+        return false;
+      }
+    }
     const ins = await c.query(
       `INSERT INTO purchase (id, user_id, item, amount, currency, payment_intent, status, region)
-       VALUES ($1, $2, $3, $4, $5, $6, 'paid', $7) ON CONFLICT (id) DO NOTHING`,
-      [p.sessionId, p.userId, p.item, p.amount, p.currency, p.paymentIntent, cleanRegion(p.region)],
+       VALUES ($1, $2, $3, $4, $5, $6, $8, $7) ON CONFLICT (id) DO NOTHING`,
+      [p.sessionId, p.userId, p.item, p.amount, p.currency, p.paymentIntent, cleanRegion(p.region), test ? 'test' : 'paid'],
     );
-    if (ins.rowCount === 1) {
+    if (!test && ins.rowCount === 1) {
       const pack = coinPack(p.item);
       if (pack) {
         // Remember what this payment gave, so a refund takes back exactly that
@@ -649,7 +659,6 @@ export async function recordPurchase(db: Pool, p: PaidCheckout): Promise<boolean
         await c.query('UPDATE purchase SET coins = $2 WHERE id = $1', [p.sessionId, coins]);
         await credit(c, p.userId, coins, 0);
         // The pack's own coins cost the payment; its bonus coins are free.
-        // A licence tester's purchase (amount 0) cost nothing either.
         const lot = `INSERT INTO coin_lot (user_id, purchase_id, paid, region, coins, value, currency, left_coins)
                      SELECT $1, $2, $3, $4, $5::int, $6, $7, $5::int WHERE EXISTS (SELECT 1 FROM "user" WHERE id = $1)`;
         await c.query(lot, [p.userId, p.sessionId, p.amount > 0, cleanRegion(p.region), pack.coins, p.amount, p.currency]);
@@ -677,7 +686,7 @@ export async function recordPurchase(db: Pool, p: PaidCheckout): Promise<boolean
       }
     }
     await c.query('COMMIT');
-    return ins.rowCount === 1;
+    return !test && ins.rowCount === 1;
   } catch (e) {
     await c.query('ROLLBACK');
     throw e;
@@ -702,6 +711,10 @@ export async function revokePurchase(db: Pool, paymentIntent: string, status: 'r
   const c = await db.connect();
   try {
     await c.query('BEGIN');
+    if (paymentIntent.startsWith('apple:')) {
+      await c.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [paymentIntent]);
+      await c.query('INSERT INTO apple_revocation VALUES ($1) ON CONFLICT DO NOTHING', [paymentIntent]);
+    }
     const r = await c.query<{ id: string; user_id: string | null; item: string; coins: number | null }>(
       `UPDATE purchase SET status = $2, refunded_at = now() WHERE payment_intent = $1 AND status = 'paid' RETURNING id, user_id, item, coins`,
       [paymentIntent, status],
@@ -714,6 +727,18 @@ export async function revokePurchase(db: Pool, paymentIntent: string, status: 'r
         await credit(c, row.user_id, -(row.coins ?? pack.coins), 0);
         // Its own coins go; any already spent come off the player's other coins.
         await c.query('UPDATE coin_lot SET left_coins = 0, revoked = true WHERE purchase_id = $1', [row.id]);
+        // Reverse the spend once, even for a gift funded by several lots.
+        const gifts = await c.query<{ id: string; coins: number; spend_id: string | null; lots: LotUse[] }>(
+          `UPDATE gift g SET cancelled_at = now()
+           WHERE from_user = $1 AND cancelled_at IS NULL AND EXISTS (
+             SELECT 1 FROM coin_lot l WHERE l.purchase_id = $2
+               AND g.lots @> jsonb_build_array(jsonb_build_object('id', l.id::text))
+           ) RETURNING id, coins, spend_id, lots`, [row.user_id, row.id],
+        );
+        for (const gift of gifts.rows) {
+          await c.query("DELETE FROM inventory WHERE gift_id = $1 AND source = 'gift'", [gift.id]);
+          await restoreGift(c, row.user_id, gift);
+        }
         await settleLots(c, row.user_id);
       } else if (supporterPack(row.item)) {
         // Its looks go, except any another supporter pack they still have also gives.
@@ -773,9 +798,9 @@ export async function salesReport(db: Pool, days: number, jpyPerGbp = DEFAULT_JP
               count(*) FILTER (WHERE NOT sale) AS refunded,
               coalesce(sum(amount) FILTER (WHERE NOT sale), 0) AS refunded_amount
        FROM (
-         SELECT item, currency, amount, true AS sale FROM purchase WHERE ${since.replace('%s', 'created_at')}
+         SELECT item, currency, amount, true AS sale FROM purchase WHERE status <> 'test' AND ${since.replace('%s', 'created_at')}
          UNION ALL
-         SELECT item, currency, amount, false FROM purchase WHERE status <> 'paid' AND ${since.replace('%s', 'coalesce(refunded_at, created_at)')}
+         SELECT item, currency, amount, false FROM purchase WHERE status IN ('refunded', 'disputed') AND ${since.replace('%s', 'coalesce(refunded_at, created_at)')}
        ) AS p
        GROUP BY item, currency ORDER BY amount DESC`,
       args,
@@ -881,7 +906,7 @@ export async function redeemGift(db: Pool, userId: string, code: string): Promis
     const missing = items.filter((i) => !have.rows.some((h) => h.item === i));
     // Already has it all: the code stays unused, so it can go to someone else.
     if (!missing.length) return fail('owned');
-    for (const i of missing) await c.query(`INSERT INTO inventory (user_id, item, source) VALUES ($1, $2, 'gift')`, [userId, i]);
+    for (const i of missing) await c.query(`INSERT INTO inventory (user_id, item, source, gift_id) VALUES ($1, $2, 'gift', $3)`, [userId, i, gift.id]);
     await c.query('UPDATE gift SET to_user = $2, redeemed_at = now() WHERE id = $1', [gift.id, userId]);
     await c.query('COMMIT');
     return { ok: true, item: gift.item, items: missing, from: gift.from_name, message: GIFT_MESSAGES[gift.message] ?? '' };
@@ -903,11 +928,24 @@ export async function redeemPromo(db: Pool, userId: string, items: string[]): Pr
   return added;
 }
 
+async function restoreGift(c: PoolClient, userId: string, g: { coins: number; spend_id: string | null; lots: LotUse[] | null }): Promise<void> {
+  await credit(c, userId, g.coins, 0);
+  // The coins go back where they came from (unless that payment was refunded since).
+  for (const u of g.lots ?? []) {
+    await c.query('UPDATE coin_lot SET left_coins = least(coins, left_coins + $3) WHERE id = $1 AND user_id = $2 AND NOT revoked', [u.id, userId, u.n]);
+  }
+  await settleLots(c, userId);
+  // Not a sale after all.
+  if (g.spend_id) await c.query('DELETE FROM spend WHERE id = $1', [g.spend_id]);
+}
+
 /** Take back a gift nobody has claimed yet: the coins go back to the sender. */
 export async function cancelGift(db: Pool, userId: string, giftId: number): Promise<boolean> {
   const c = await db.connect();
   try {
     await c.query('BEGIN');
+    // Refunds also lock the wallet before the gift.
+    await c.query('SELECT 1 FROM wallet WHERE user_id = $1 FOR UPDATE', [userId]);
     const r = await c.query<{ coins: number; spend_id: string | null; lots: LotUse[] | null }>(
       `UPDATE gift SET cancelled_at = now()
        WHERE id = $1 AND from_user = $2 AND redeemed_at IS NULL AND cancelled_at IS NULL
@@ -919,14 +957,7 @@ export async function cancelGift(db: Pool, userId: string, giftId: number): Prom
       await c.query('ROLLBACK');
       return false;
     }
-    await credit(c, userId, g.coins, 0);
-    // The coins go back where they came from (unless that payment was refunded since).
-    for (const u of g.lots ?? []) {
-      await c.query('UPDATE coin_lot SET left_coins = least(coins, left_coins + $3) WHERE id = $1 AND user_id = $2 AND NOT revoked', [u.id, userId, u.n]);
-    }
-    await settleLots(c, userId);
-    // Not a sale after all.
-    if (g.spend_id) await c.query('DELETE FROM spend WHERE id = $1', [g.spend_id]);
+    await restoreGift(c, userId, g);
     await c.query('COMMIT');
     return true;
   } catch (e) {
