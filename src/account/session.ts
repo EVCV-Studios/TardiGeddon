@@ -889,20 +889,6 @@ export async function managePurchases(): Promise<void> {
   if (r.url) location.href = r.url;
 }
 
-/** A finished match against the CPU, for the signed-in player's stats (online ones are counted by the server). */
-export async function reportCpuMatch(r: { won: boolean; popped: number; damage: number; selfDamage: number; selfPopped: number }): Promise<{ slime: number; xp: number }> {
-  if (!me?.user) return { slime: 0, xp: 0 };
-  let got = { slime: 0, xp: 0 };
-  try {
-    const x = await call<{ slime?: number; xp?: number }>('/api/stats/match', r);
-    got = { slime: x.slime ?? 0, xp: x.xp ?? 0 };
-  } catch {
-    /* stats are a nice-to-have */
-  }
-  await refreshAccount();
-  return got;
-}
-
 /**
  * Sign-in providers the apps can offer. iOS: Apple's own sheet, and Google in
  * iOS's sign-in sheet (Apple always offered alongside, as Apple requires).
@@ -1209,9 +1195,20 @@ export async function decideChallengePrize(id: number, action: 'pay' | 'drop'): 
   return (await call<{ held: HeldPrize[] }>(`/api/admin/challenge-prizes/${id}`, { action })).held;
 }
 
-/** Send a finished run; the server plays it back and keeps the player's best. */
-export function submitChallenge(kind: string, day: string, frames: unknown, charge: string): Promise<{ me: BoardRow | null; xp?: number }> {
-  return call<{ me: BoardRow | null; xp?: number }>('/api/challenge/submit', { kind, day, frames, charge });
+/** Request a single-use attempt. Offline play still works without a leaderboard. */
+export async function startChallenge(kind: string, day: string): Promise<string | null> {
+  if (!me?.user) return null;
+  try {
+    return (await call<{ token: string }>('/api/challenge/start', { kind, day })).token;
+  } catch {
+    return null;
+  }
+}
+
+export async function submitChallenge(kind: string, day: string, frames: unknown, charge: string, attempt: Promise<string | null>): Promise<{ me: BoardRow | null; xp?: number }> {
+  const token = await attempt;
+  if (!token) throw new Error(t('The leaderboard can’t be reached right now.'));
+  return call<{ me: BoardRow | null; xp?: number }>('/api/challenge/submit', { kind, day, frames, charge, token });
 }
 
 /** A friend (server/friends.ts), named by their friend code. */

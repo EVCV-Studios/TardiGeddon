@@ -4,6 +4,7 @@
 // and challenge: their best run. Names shown are account names (checked
 // when the account is made, src/names.ts).
 
+import { createHash } from 'node:crypto';
 import type { Pool } from 'pg';
 import { CHARGE_STYLES } from '../src/sim/types';
 import { challengeDay, playBack, unpackFrames, type ChallengeKind, type ChallengeResult } from '../src/challenge/daily';
@@ -23,6 +24,12 @@ export async function migrateChallenges(db: Pool): Promise<void> {
       at      timestamptz NOT NULL DEFAULT now(),
       PRIMARY KEY (day, kind, user_id)
     );
+    CREATE TABLE IF NOT EXISTS challenge_trace (
+      day date NOT NULL, kind text NOT NULL, digest text NOT NULL,
+      user_id text REFERENCES "user"(id) ON DELETE SET NULL,
+      PRIMARY KEY (day, kind, digest)
+    );
+    DELETE FROM challenge_trace WHERE day < current_date - 2;
     CREATE INDEX IF NOT EXISTS challenge_score_board ON challenge_score (day, kind, score DESC, at);
   `);
 }
@@ -34,12 +41,28 @@ export function acceptableDay(day: unknown, now: Date = new Date()): day is stri
 }
 
 /** Check a run by playing it; null if the frames aren't a real run. */
-export function checkRun(kind: ChallengeKind, day: string, packed: unknown, charge?: unknown): ChallengeResult | null {
+export function checkRun(kind: ChallengeKind, day: string, packed: unknown, charge?: unknown): { result: ChallengeResult; digest: string } | null {
   const frames = unpackFrames(packed, cleanFrame);
   if (!frames) return null;
   // The player's way of charging throws (Settings → Controls) shapes the run, so it's played back with it.
   const style = CHARGE_STYLES.find((c) => c === charge) ?? 'normal';
-  return playBack(kind, day, { name: 'Player', color: 0xe04848, cpu: false, charge: style }, frames);
+  // Fingerprint the simulated frames after ghost substitutions and end-of-run trimming.
+  const hash = createHash('sha256');
+  const result = playBack(kind, day, { name: 'Player', color: 0xe04848, cpu: false, charge: style }, frames, run => {
+    hash.update(JSON.stringify(run.packed()));
+  });
+  return { result, digest: hash.digest('hex') };
+}
+
+/** Keep the first owner even after a better score replaces this run. */
+export async function claimTrace(db: Pool, userId: string, kind: ChallengeKind, day: string, digest: string): Promise<boolean> {
+  const claim = await db.query(
+    `INSERT INTO challenge_trace (day, kind, digest, user_id) VALUES ($1, $2, $3, $4)
+     ON CONFLICT (day, kind, digest) DO UPDATE SET user_id = EXCLUDED.user_id
+     WHERE challenge_trace.user_id = EXCLUDED.user_id RETURNING user_id`,
+    [day, kind, digest, userId],
+  );
+  return claim.rowCount === 1;
 }
 
 /** Keep the run if it beats the player's best for the day. Returns their best afterwards. */

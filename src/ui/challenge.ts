@@ -135,6 +135,7 @@ export function showChallengeResult(
   packed: unknown,
   /** How Fire charged throws in this run (the server plays it back the same way). */
   charge: string,
+  attempt: Promise<string | null>,
   onAgain: () => void,
   onMenu: () => void,
 ): void {
@@ -194,7 +195,7 @@ export function showChallengeResult(
     if (account().me) void showBoard();
   } else {
     status.textContent = t('Checking your run…');
-    submitChallenge(kind, day, packed, charge).then(
+    submitChallenge(kind, day, packed, charge, attempt).then(
       (r) => {
         const said = r.me ? t('You’re number {rank} today!', { rank: r.me.rank }) : t('Sent.');
         status.textContent = r.xp ? `${said} ${t('+{n} XP', { n: r.xp })}` : said;

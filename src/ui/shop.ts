@@ -1684,7 +1684,7 @@ function listPage(me: MeResponse, ctx: HubContext, state: ShopState): HTMLElemen
     body.append(empty);
   }
   if (group.id === 'weapons') {
-    body.append(el('p', 'account-note', t('Earn Slime in every online game and in one-on-one games against the CPU (up to 200 Slime a day from CPU games). Unlocked weapons appear in the matches you start.')));
+    body.append(el('p', 'account-note', t('Earn Slime in online games, including online CPU games (up to 200 Slime a day from CPU games). Unlocked weapons appear in the matches you start.')));
   }
   wrap.append(scrolled(body, `list:${group.id}:${state.category}`, state));
   return wrap;

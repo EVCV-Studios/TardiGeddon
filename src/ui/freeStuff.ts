@@ -78,8 +78,8 @@ export function freeStuff(me: MeResponse, ctx: HubContext): HTMLElement {
     page.append(way(on.season.emoji, t(on.season.name), `${eventPerks(on.season.hat)} ${t('Until {date}.', { date: seasonEnds(on.season) })}`, art));
   }
 
-  // Slime from every match.
-  page.append(way('🟢', t('Slime from every match'), t('Earn Slime in every online game and in one-on-one games against the CPU (up to 200 Slime a day from CPU games). Unlocked weapons appear in the matches you start.')));
+  // Slime from online matches.
+  page.append(way('🟢', t('Slime from online matches'), t('Earn Slime in online games, including online CPU games (up to 200 Slime a day from CPU games). Unlocked weapons appear in the matches you start.')));
 
   // Two looks for tapping Share (shop/shareRewards.ts): there once the age rule has said yes.
   page.append(shareRewardCard());
