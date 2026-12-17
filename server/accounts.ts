@@ -21,7 +21,8 @@
 // See docs/ACCOUNTS.md for setup.
 
 import { addFriend, friendCode, friendLists, migrateFriends, normaliseFriendCode, removeFriend, type FriendRow } from './friends';
-import { acceptableDay, board, checkRun, claimTrace, migrateChallenges, saveRun } from './challenges';
+import { submitRun } from './checkWorker';
+import { acceptableDay, board, claimTrace, migrateChallenges, saveRun } from './challenges';
 import { Standings, challengeNews, challengeStatus, decideHeld, heldPrizes, migrateChallengePrizes, settleDue, weekBoard } from './challengePrizes';
 import { isWeek, lastClosedWeek } from '../src/challenge/prizes';
 import { givePrize, migratePrizes, prizeBadge, prizeItems, prizeNews, prizeNote, recentPrizes, winnerBadge } from './prizes';
@@ -957,9 +958,11 @@ export async function createAccounts(
     if (!attempt || attempt.expires <= now || attempt.token !== body.token || attempt.day !== body.day || attempt.kind !== body.kind) {
       return json(res, 400, { error: tk('Bad request.') });
     }
+    const job = submitRun(body.kind, body.day, body.frames, body.charge);
+    if (!job) return json(res, 429, { error: tk('Too many runs. Try again in a moment.') });
     attempts.delete(user.id);
     lastRun.set(user.id, now);
-    const checked = checkRun(body.kind, body.day, body.frames, body.charge);
+    const checked = await job;
     if (!checked?.result.done) return json(res, 400, { error: tk('That run didn’t finish.') });
     const { result, digest } = checked;
     if (!(await claimTrace(db, user.id, body.kind, body.day, digest))) {
