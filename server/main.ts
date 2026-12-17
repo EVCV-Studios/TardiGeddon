@@ -20,6 +20,7 @@ import { TICK_RATE } from '../src/sim/types';
 import { tk } from '../src/i18n/tk';
 import { waitBucket, type UsageDetail, type UsageEvent } from '../src/usage/catalog';
 import { mayCount } from './usage';
+import { SocketWork, terrainAvailable } from './workLimits';
 import { handleLink } from './links';
 
 const PORT = Number(process.env.PORT) || 8787;
@@ -44,6 +45,7 @@ const MAX_CONN_PER_IP = 8;
 /** Drop connections that stop answering pings (a phone that lost signal, or a stalled script). */
 const HEARTBEAT_MS = 30_000;
 
+const socketWork = new SocketWork();
 const rooms = new Map<string, Room>();
 /** Everyone connected, for friends' online status and invites. */
 const connected = new Set<Member>();
@@ -105,7 +107,7 @@ function count<E extends UsageEvent>(e: E, detail: UsageDetail<E>, who: Member[]
 /** Quick play uses the short-turn style, which suits strangers on phones. */
 const QUICK_SCHEME = SCHEME_PRESETS.find((p) => p.id === 'quick')!.scheme;
 const matchmaker = new Matchmaker((players, cpu) => {
-  if (rooms.size >= MAX_ROOMS) {
+  if (rooms.size >= MAX_ROOMS || !terrainAvailable(rooms.values())) {
     for (const p of players) p.member.send({ t: 'error', msg: tk('The server is full right now. Please try again soon.') });
     return false;
   }
@@ -299,6 +301,12 @@ wss.on('connection', (ws: WebSocket, req) => {
     ws.close(1013, 'Too many connections from your network. Please close some game tabs and try again.');
     return;
   }
+  if (wss.clients.size > 600 || !admit('connect:' + ip, 24) || !socketWork.begin(ip)) {
+    ws.close(1013, 'Please reconnect shortly.');
+    return;
+  }
+  // Backpressure during sign-in instead of keeping a chain of parsed messages.
+  ws.pause();
   connsByIp.set(ip, open + 1);
   alive.set(ws, true);
   ws.on('pong', () => alive.set(ws, true));
@@ -307,7 +315,8 @@ wss.on('connection', (ws: WebSocket, req) => {
   const ticket = new URL(req.url ?? '/', 'http://x').searchParams.get('ticket');
   // Signed-out players still have the looks everyone has (EVERYONE_ITEMS).
   const player = accounts ? accounts.playerFor(req.headers, ticket).catch(() => ({ owned: withEveryone([]) })) : Promise.resolve({ owned: withEveryone([]) });
-  const owned = player.then((p) => {
+  void player.then((p) => {
+    if (ws.readyState !== ws.OPEN) return;
     member.userId = 'userId' in p ? p.userId : undefined;
     member.pid = playerId(member.userId);
     member.unlocked = unlockedWeapons(p.owned);
@@ -318,10 +327,8 @@ wss.on('connection', (ws: WebSocket, req) => {
     member.badge = 'badge' in p ? p.badge : undefined;
     member.level = 'level' in p ? p.level : undefined;
     member.triesLeft = 'triesLeft' in p ? p.triesLeft : undefined;
-    return p.owned;
-  });
-  // Messages are handled in order, once we know what the player owns.
-  let queue: Promise<void> = owned.then(() => undefined);
+    ws.resume();
+  }).catch(() => ws.terminate()).finally(() => socketWork.finish(ip));
   let lastCreate = 0;
   let lastResync = -Infinity;
   let reports: number[] = [];
@@ -364,21 +371,18 @@ wss.on('connection', (ws: WebSocket, req) => {
     return true;
   };
 
-  ws.on('message', (data) => {
-    if (--budget < 0) return;
-    let msg: ClientMsg;
-    try {
-      msg = JSON.parse(String(data)) as ClientMsg;
-    } catch {
+  ws.on('message', (data, binary) => {
+    if (ws.readyState !== ws.OPEN || !member.owned) return;
+    if (binary || !Buffer.isBuffer(data) || --budget < 0 || !socketWork.accept(ip, data.length)) {
+      ws.terminate();
       return;
     }
-    if (!msg || typeof msg !== 'object') return;
-    queue = queue
-      .then(async () => {
-        // The player may have gone while we looked up what they own.
-        if (ws.readyState === ws.OPEN) handle(msg, await owned);
-      })
-      .catch((e) => console.error('bad message', e));
+    try {
+      const msg = JSON.parse(data.toString()) as ClientMsg;
+      if (msg && typeof msg === 'object') handle(msg, member.owned);
+    } catch {
+      ws.terminate();
+    }
   });
 
   const handle = (msg: ClientMsg, ownedItems: string[]): void => {
@@ -386,7 +390,7 @@ wss.on('connection', (ws: WebSocket, req) => {
     if (msg.t === 'join' || msg.t === 'watch') {
       if (!admit('lookup:' + ip, 20)) return fail(tk('Please wait a moment and try again.'));
     }
-    if (msg.t === 'start' && (!admit('start:' + ip, 2, 5000) || !admit('starts', 8, 1000))) {
+    if (msg.t === 'start' && (!terrainAvailable(rooms.values()) || !admit('start:' + ip, 2, 5000) || !admit('starts', 8, 1000))) {
       return fail(tk('Please wait a moment and try again.'));
     }
     if (msg.t === 'resync') {
