@@ -40,6 +40,7 @@ import type { IncomingHttpHeaders, IncomingMessage, ServerResponse } from 'node:
 import { Pool } from 'pg';
 import Stripe from 'stripe';
 import { betterAuth, type BetterAuthOptions, type BetterAuthPlugin } from 'better-auth';
+import { publicAuthPath } from './access';
 import { oneTimeToken } from 'better-auth/plugins/one-time-token';
 import { APP_SIGNIN_RETURN, isChallenge } from '../src/account/appSignIn';
 import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
@@ -263,7 +264,7 @@ export async function createAccounts(
             // Tapping the link confirms the email and signs in wherever it opened (the
             // website, or the app, which gets its token from the reply), like most games.
             // Only the first time: a link for an email already confirmed signs nobody in.
-            autoSignInAfterVerification: true,
+            autoSignInAfterVerification: false,
             sendVerificationEmail: async ({ user, token }: { user: { email: string; name: string }; token: string }) =>
               send(verifyEmail(user.email, user.name, gameLink('verify', token))),
           },
@@ -1472,7 +1473,7 @@ export async function createAccounts(
           // another site, even one on a sibling subdomain, can't spend a player's coins.
           // (Better Auth checks its own /api/auth/* requests the same way.)
           json(res, 403, { error: tk('Please use the game at tardigeddon.com.') });
-        } else if (path.startsWith('/api/auth/one-time-token/')) {
+        } else if (path.startsWith('/api/auth/') && !publicAuthPath(path)) {
           // Only for handing sign-ins to the app, through /api/app/redeem's checks.
           json(res, 404, { error: tk('Not found.') });
         } else if (path === '/api/app/social' && req.method === 'GET') {
