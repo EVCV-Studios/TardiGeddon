@@ -123,6 +123,7 @@ export async function migrate(db: Pool): Promise<void> {
     -- Which lots a gift's coins came from, so cancelling it puts them back.
     ALTER TABLE gift ADD COLUMN IF NOT EXISTS lots jsonb;
     ALTER TABLE inventory ADD COLUMN IF NOT EXISTS gift_id bigint;
+    -- Legacy table name. Both Apple and Stripe can deliver refunds before payment.
     CREATE TABLE IF NOT EXISTS apple_revocation (payment_intent text PRIMARY KEY);
     -- One-off data jobs that have run, so they never run twice.
     CREATE TABLE IF NOT EXISTS done_once (
@@ -191,12 +192,12 @@ interface LotUse {
  * coins that appeared from nowhere (e.g. added by hand) become a free lot.
  * Returns what was taken. Call inside the transaction that changed the wallet.
  */
-async function settleLots(c: PoolClient, userId: string): Promise<LotUse[]> {
+async function settleLots(c: PoolClient, userId: string, gift = false): Promise<LotUse[]> {
   const w = await c.query<{ coins: number }>('SELECT coins FROM wallet WHERE user_id = $1', [userId]);
   const target = Math.max(0, w.rows[0]?.coins ?? 0);
   const lots = await c.query<{ id: string; left_coins: number }>(
-    'SELECT id, left_coins FROM coin_lot WHERE user_id = $1 AND left_coins > 0 ORDER BY paid, created_at, id FOR UPDATE',
-    [userId],
+    'SELECT id, left_coins FROM coin_lot WHERE user_id = $1 AND left_coins > 0 ORDER BY (paid = $2) DESC, created_at, id FOR UPDATE',
+    [userId, gift],
   );
   const have = lots.rows.reduce((a, l) => a + l.left_coins, 0);
   if (have < target) {
@@ -384,7 +385,7 @@ export interface MatchResult {
   mode: 'online' | 'cpu';
   /**
    * Which Slime rate applies, if not the mode's: an online match only pays the
-   * online rate when two or more different accounts played each other;
+   * online rate when two or more different accounts played quick play;
    * otherwise it pays like a CPU game, under the daily cap.
    */
   slime?: 'online' | 'cpu';
@@ -395,6 +396,7 @@ export interface MatchResult {
   selfPopped: number;
   /** A quick-play match between signed-in players: it changes their ratings. */
   ranked?: boolean;
+  privateRoom?: boolean;
 }
 
 /** Add finished matches to the players' stats. */
@@ -638,7 +640,7 @@ export async function recordPurchase(db: Pool, p: PaidCheckout): Promise<boolean
   try {
     await c.query('BEGIN');
     const test = p.amount === 0 && /^(apple|gplay):/.test(p.sessionId);
-    if (p.paymentIntent?.startsWith('apple:')) {
+    if (p.paymentIntent && !p.paymentIntent.startsWith('gplay:')) {
       await c.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [p.paymentIntent]);
       if ((await c.query('SELECT 1 FROM apple_revocation WHERE payment_intent = $1', [p.paymentIntent])).rowCount) {
         await c.query('ROLLBACK');
@@ -711,7 +713,7 @@ export async function revokePurchase(db: Pool, paymentIntent: string, status: 'r
   const c = await db.connect();
   try {
     await c.query('BEGIN');
-    if (paymentIntent.startsWith('apple:')) {
+    if (!paymentIntent.startsWith('gplay:')) {
       await c.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [paymentIntent]);
       await c.query('INSERT INTO apple_revocation VALUES ($1) ON CONFLICT DO NOTHING', [paymentIntent]);
     }
@@ -857,13 +859,23 @@ export async function buyGift(db: Pool, userId: string, itemId: string, message:
       await c.query('ROLLBACK');
       return { ok: false, why: 'limit' };
     }
+    // Gifts transfer value to another player. Only purchased coins can fund them.
+    await settleLots(c, userId);
+    const funds = await c.query(
+      'SELECT 1 FROM coin_lot WHERE user_id = $1 AND paid AND NOT revoked HAVING sum(left_coins) >= $2',
+      [userId, g.coins],
+    );
+    if (!funds.rowCount) {
+      await c.query('ROLLBACK');
+      return { ok: false, why: 'poor' };
+    }
     const paid = await c.query('UPDATE wallet SET coins = coins - $2::int WHERE user_id = $1 AND coins >= $2::int', [userId, g.coins]);
     if (paid.rowCount !== 1) {
       await c.query('ROLLBACK');
       return { ok: false, why: 'poor' };
     }
     const spend = await c.query<{ id: string }>(`INSERT INTO spend (item, currency, amount) VALUES ($1, 'coins', $2) RETURNING id`, [itemId, g.coins]);
-    const lots = await settleLots(c, userId);
+    const lots = await settleLots(c, userId, true);
     await c.query(
       `INSERT INTO gift (code_hash, hint, item, coins, message, from_user, spend_id, lots) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
       [hashCode(code), code.slice(-4), itemId, g.coins, msg, userId, spend.rows[0].id, JSON.stringify(lots)],

@@ -1717,8 +1717,10 @@ export async function createAccounts(
     async recordResults(results: MatchResult[]): Promise<void> {
       // (XP first: it counts a first match once, not again as part of the earlier ones.)
       for (const r of results) await earnXp(db, { ...r, xp: r.slime });
-      await recordResults(db, results);
       for (const r of results) await earnSlime(db, r, eventDay());
+      // Host-configured matches earn capped XP and Slime only.
+      results = results.filter(r => !r.privateRoom);
+      await recordResults(db, results);
       for (const r of results) await grantEventHats(db, r.userId, eventDay());
       // (An online room with only one account in it pays like a CPU game, so it isn't an online match for goals.)
       for (const r of results) await recordGoals(db, r.userId, { mode: r.mode === 'online' && r.slime !== 'cpu' ? 'online' : 'cpu', won: r.won, popped: r.popped });

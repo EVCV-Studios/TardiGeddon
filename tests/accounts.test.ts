@@ -471,6 +471,17 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     expect((await from('http://localhost:5173')).status).toBe(402); // allowed through (no coins yet)
   });
 
+  it('remembers early Stripe refunds and keeps free coins personal', async () => {
+    const { id, cookie } = await signUp('early-refund@example.com');
+    await accounts.db.query(`UPDATE "user" SET "emailVerified" = true, "createdAt" = now() - interval '2 days' WHERE id = $1`, [id]);
+    await sendWebhook('charge.refunded', { id: 'ch_early', refunded: true, payment_intent: 'pi_cs_early' });
+    await sendWebhook('checkout.session.completed', paid('cs_early', id, 'coins:500'));
+    expect((await me(cookie)).wallet.coins).toBe(0);
+    await accounts.db.query('INSERT INTO wallet(user_id, coins) VALUES ($1, 800) ON CONFLICT(user_id) DO UPDATE SET coins = 800', [id]);
+    expect((await post('/api/gift/buy', { item: 'hat:pirate' }, cookie)).status).toBe(402);
+    expect((await me(cookie)).wallet.coins).toBe(800);
+  });
+
   it('records the coins each payment gave, and a refund takes back exactly that', async () => {
     const { cookie, id } = await signUp('bonus@example.com');
     await sendWebhook('checkout.session.completed', paid('cs_b1', id, 'coins:2000'));

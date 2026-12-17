@@ -280,7 +280,7 @@ describe('online room', () => {
     for (const t of room.world!.tardis) if (t.team === 1) t.hp = 0, t.alive = false;
     for (let i = 0; i < 50 * 60 && room.started; i++) room.step();
     expect(reported).toHaveLength(1);
-    // A signed-out opponent: stats count it online, but Slime is paid at the capped CPU rate.
+    // Private rooms get the capped rate even with a guest.
     expect(reported[0]).toMatchObject([{ userId: 'user-a', mode: 'online', slime: 'cpu', won: true }]);
   });
 
@@ -294,7 +294,7 @@ describe('online room', () => {
     return reported[0] ?? [];
   };
 
-  it('pays the online Slime rate only when two different accounts play each other', () => {
+  it.each([true, false])('reserves the online rate for distinct accounts in quick play (quick=%s)', (quick) => {
     const room = new Room('KLMNO', Date.now, () => 0.42);
     const a = new Client();
     a.userId = 'user-a';
@@ -302,9 +302,11 @@ describe('online room', () => {
     b.userId = 'user-b';
     room.join(a, team('Alpha'));
     room.join(b, team('Bravo'));
+    room.quick = quick;
+    const slime = quick ? 'online' : 'cpu';
     expect(finish(room, a)).toMatchObject([
-      { userId: 'user-a', slime: 'online' },
-      { userId: 'user-b', slime: 'online' },
+      { userId: 'user-a', slime, privateRoom: !quick },
+      { userId: 'user-b', slime, privateRoom: !quick },
     ]);
   });
 
