@@ -87,8 +87,7 @@ export function Support() {
       </Q>
       <Q q="How do I earn Slime?">
         <p>
-          Sign in and play: you earn Slime for every online match (more for a win and for each pop), and for games against
-          the computer, up to a daily limit.
+          Sign in and play online to earn Slime. You earn more for winning and for each pop. Online matches against the computer have a daily limit. Offline matches don’t earn Slime.
         </p>
       </Q>
       <Q q="I bought coins but they haven’t arrived.">

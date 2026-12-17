@@ -40,7 +40,7 @@ export function Events() {
       <h1 className="display section-title">Seasonal events</h1>
       <p className="lead">
         TardiGeddon has {SEASONS.length} events through the year, and they start by themselves. During every one: double
-        Slime for each match, the event’s own world to play in, and a free hat that’s yours to keep once you finish a match.
+        Slime when you play online while signed in, the event’s own world to play in, and a free hat that’s yours to keep once you finish a match.
         Event hats are never sold.
       </p>
       <ol className="event-list">
