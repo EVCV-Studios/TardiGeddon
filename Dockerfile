@@ -4,6 +4,8 @@ FROM node:22-slim
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
+# npm can silently skip the platform binary required by tsx. Fail before shipping.
+RUN node -e "require('esbuild').transformSync('const ready: boolean = true', { loader: 'ts' })"
 COPY tsconfig.json ./
 COPY src ./src
 COPY server ./server
