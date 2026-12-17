@@ -41,6 +41,10 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
   release:
+    # Concurrent edits to the same Play track invalidate each other.
+    concurrency:
+      group: android-play-internal
+      cancel-in-progress: false
     if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     env:
