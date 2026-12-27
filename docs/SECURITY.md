@@ -93,8 +93,8 @@ the owner needs to keep doing. Last full review: 10 October 2026.
   (`https://challenges.cloudflare.com/turnstile/v0/siteverify`, with the secret,
   the token, the player's address and a fresh idempotency key; 10 seconds at
   most). It **fails closed**: no token, one over 2,048 characters, a token that
-  is bad, used or expired, one made for another action (`roadmap_vote` or
-  `suggestion`) or served from another hostname, Cloudflare unreachable or
+  is bad, used or expired, one made for another action (`roadmap_vote`, `suggestion`,
+  `signup` or `password_reset`) or served from another hostname, Cloudflare unreachable or
   slow, or an answer it can't read all mean no. With no keys set in
   production, voting and ideas are switched off (503), never unchecked.
   Tokens are single-use: the game gets a new one for each request and resets
@@ -103,7 +103,10 @@ the owner needs to keep doing. Last full review: 10 October 2026.
   `tardigeddon.com`, `www.tardigeddon.com`) and the **phone apps**
   (`TURNSTILE_APP_SITE_KEY`, `TURNSTILE_APP_SECRET_KEY`; `app.tardigeddon.com`,
   or `TURNSTILE_APP_HOSTNAMES`). The secrets live only in `fly secrets`; the
-  site keys are public and reach the game through `/api/me` (signed in only).
+  site keys are public and reach the game through `/api/me` even before sign-in.
+  Email registration and reset requests send the token in X-Turnstile-Token.
+  The server selects the widget by trusted Origin before invoking Better Auth.
+  Older apps must use the website for these two actions.
   A developer's computer with no keys set uses Cloudflare's always-pass test
   keys; production never does.
 - A vote needs an account (20 a minute each, 60 a minute per address) and an
@@ -127,7 +130,7 @@ the owner needs to keep doing. Last full review: 10 October 2026.
   the visitor presses "Show the entry form", and Cloudflare Turnstile's check
   (`script-src` and `frame-src https://challenges.cloudflare.com`, which is all it
   needs: `connect-src` is only for its pre-clearance mode), loaded by the
-  game only when a signed-in player opens the Roadmap. (The policy is one
+  game on email signup and reset submissions or signed-in Roadmap visits. (The policy is one
   header for the whole site, so the website's pages allow it too; they never
   load it.) The phone apps' web view may open it
   (`allowNavigation` in `capacitor.config.ts`).

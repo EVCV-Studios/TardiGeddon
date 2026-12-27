@@ -185,8 +185,13 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     await accounts?.close();
   });
 
+  function securityHeaders(path: string, platform = 'web'): Record<string, string> {
+    if (path === '/api/auth/sign-up/email') return { 'x-turnstile-token': 'good:signup:' + platform };
+    if (path === '/api/auth/request-password-reset') return { 'x-turnstile-token': 'good:password_reset:' + platform };
+    return {};
+  }
   const post = (path: string, body: unknown, cookie = '') =>
-    fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'http://localhost:5173', cookie }, body: JSON.stringify(body) });
+    fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'http://localhost:5173', cookie, ...securityHeaders(path) }, body: JSON.stringify(body) });
   const me = async (cookie: string) => (await (await fetch(base + '/api/me', { headers: { cookie } })).json()) as MeResponse;
 
   async function cpuResult(userId: string, won = false, popped = 0) {
@@ -270,14 +275,14 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     // A second server on the same database, with Stripe as the seller.
     const managed = await createAccounts(
       { DATABASE_URL: DB, BETTER_AUTH_SECRET: 'y'.repeat(16) + Math.random(), GAME_URL: GAME, STRIPE_SECRET_KEY: 'sk_test_not_used', STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET, STRIPE_MANAGED_PAYMENTS: 'on', STRIPE_AUTOMATIC_TAX: 'on' },
-      { stripe, mailer: null },
+      { stripe, mailer: null, turnstile },
     );
     const srv = createServer((req, res) => void managed.handle(req, res));
     await new Promise<void>((r) => srv.listen(0, r));
     const url = `http://localhost:${(srv.address() as AddressInfo).port}`;
     try {
       const send = (path: string, body: unknown, cookie = '') =>
-        fetch(url + path, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'http://localhost:5173', cookie }, body: JSON.stringify(body) });
+        fetch(url + path, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'http://localhost:5173', cookie, ...securityHeaders(path) }, body: JSON.stringify(body) });
       const su = await send('/api/auth/sign-up/email', { email: 'managed@example.com', password: 'correct horse', name: 'Tester' });
       const cookie = su.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
       expect((await send('/api/shop/checkout', { item: 'coins:500', consent: true, grownUp: true }, cookie)).status).toBe(200);
@@ -1885,8 +1890,28 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     expect((await get(b.cookie)).friends).toEqual([]);
   });
 
-  it('gives the security check’s public site keys to signed-in players only', async () => {
-    expect((await me('')).turnstile).toBeUndefined();
+  it('blocks missing, failed, cross-action and cross-platform checks before auth', async () => {
+    for (const path of ['/api/auth/sign-up/email', '/api/auth/request-password-reset']) {
+      const send = (token?: string) => fetch(base + path, {
+        method: 'POST',
+        headers: { origin: new URL(GAME).origin, 'content-type': 'application/json', ...(token ? { 'x-turnstile-token': token } : {}) },
+        body: '{}',
+      });
+      const signup = path.endsWith('/email');
+      const pre = await fetch(base + path, { method: 'OPTIONS', headers: { origin: new URL(GAME).origin } });
+      expect(pre.headers.get('access-control-allow-headers')).toContain('x-turnstile-token');
+      expect((await send()).status).toBe(403);
+      expect((await send('spent')).status).toBe(403);
+      expect((await send(signup ? 'good:password_reset:web' : 'good:signup:web')).status).toBe(403);
+      expect((await send(signup ? 'good:signup:app' : 'good:password_reset:app')).status).toBe(403);
+      expect((await send('down')).status).toBe(503);
+      // A fresh token gets through to Better Auth, which rejects the empty form.
+      expect((await send(signup ? 'good:signup:web' : 'good:password_reset:web')).status).toBe(400);
+    }
+  });
+
+  it('provides public widget keys before and after sign-in', async () => {
+    expect((await me('')).turnstile).toEqual({ web: 'site-key-web', app: 'site-key-app' });
     const { cookie } = await signUp('keys@example.com');
     expect((await me(cookie)).turnstile).toEqual({ web: 'site-key-web', app: 'site-key-app' });
   });
@@ -2176,7 +2201,7 @@ describe.skipIf(!DB)('accounts and shop (Postgres)', () => {
     const app = (path: string, body?: unknown, token = '') =>
       fetch(base + path, {
         method: body === undefined ? 'GET' : 'POST',
-        headers: { origin: IOS_APP, ...(body === undefined ? {} : { 'content-type': 'application/json' }), ...(token ? { authorization: `Bearer ${token}` } : {}) },
+        headers: { origin: IOS_APP, ...securityHeaders(path, 'app'), ...(body === undefined ? {} : { 'content-type': 'application/json' }), ...(token ? { authorization: `Bearer ${token}` } : {}) },
         body: body === undefined ? undefined : JSON.stringify(body),
       });
     const pre = await fetch(base + '/api/me', { method: 'OPTIONS', headers: { origin: IOS_APP, 'access-control-request-headers': 'authorization' } });

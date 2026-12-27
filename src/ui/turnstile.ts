@@ -1,8 +1,7 @@
-// Cloudflare Turnstile in the game: the security check behind voting on the
-// roadmap and sending ideas (server/turnstile.ts has the other half).
+// Cloudflare Turnstile in the game: the security check behind account requests,
+// roadmap votes and ideas (server/turnstile.ts has the other half).
 //
-// - Nothing is loaded until the Roadmap view is opened by a signed-in player
-//   (preloadTurnstile): the menu stays small, and signed-out players never touch Cloudflare.
+// - Load only on email signup/reset submission or signed-in Roadmap visits.
 // - Each check is one token that works once, for five minutes. withTurnstile gets a
 //   fresh one for each request and resets the widget afterwards, whether the request
 //   worked or not, so a retry never sends a spent token.
@@ -13,7 +12,7 @@
 import { lang, t } from '../i18n/i18n';
 import { isNativeApp } from '../native';
 
-export type TurnstileAction = 'roadmap_vote' | 'suggestion';
+export type TurnstileAction = 'roadmap_vote' | 'suggestion' | 'signup' | 'password_reset';
 
 interface TurnstileApi {
   render(container: HTMLElement, options: Record<string, unknown>): string;
@@ -43,10 +42,10 @@ export type TurnstileProblem = 'load' | 'failed';
 
 /** The security check couldn't be had: its message is ready to show, in the player's language. */
 export class TurnstileError extends Error {
-  constructor(readonly problem: TurnstileProblem) {
+  constructor(readonly problem: TurnstileProblem, accountRequest = false) {
     super(
       problem === 'load'
-        ? isNativeApp()
+        ? isNativeApp() && !accountRequest
           ? t('The security check couldn’t load in the app. You can vote and suggest ideas at tardigeddon.com/play instead.')
           : t('The security check couldn’t load. Check your connection and try again.')
         : t('The security check didn’t pass. Please try again.'),
@@ -161,12 +160,15 @@ function widgetFor(api: TurnstileApi, action: TurnstileAction, siteKey: string):
 }
 
 /**
- * Run `use` with a fresh Turnstile token for `action` (a vote or a suggestion). Throws a TurnstileError
+ * Run `use` with a fresh Turnstile token for `action`. Throws a TurnstileError
  * (with a message to show) if the check can't load or doesn't pass. The widget is reset afterwards
  * whatever happens: a token is good for one request.
  */
 export async function withTurnstile<T>(action: TurnstileAction, siteKey: string, use: (token: string) => Promise<T>): Promise<T> {
-  const api = await loadTurnstile();
+  const api = await loadTurnstile().catch((err) => {
+    if (action === 'signup' || action === 'password_reset') throw new TurnstileError('load', true);
+    throw err;
+  });
   const w = widgetFor(api, action, siteKey);
   try {
     const token = await new Promise<string>((resolve, reject) => {

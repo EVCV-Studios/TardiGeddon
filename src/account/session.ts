@@ -3,6 +3,7 @@
 // its session cookie (in the iOS app, a token instead: ./token.ts). Ownership is enforced by the server for online games;
 // the copy cached here only decides what this device shows as unlocked.
 
+import { withTurnstile } from '../ui/turnstile';
 import type { TodayShown } from '../shop/goals';
 import { ARENAS, SURPRISE_ARENA } from '../render/arenas';
 import { currentSeason, eventHatsNow, seasonArenaOpen } from '../render/seasons';
@@ -97,7 +98,7 @@ export interface MeResponse {
   supporterSale?: boolean;
   /** Bought a supporter pack: 💖 patron or 💛 supporter. */
   supporterBadge?: 'patron' | 'supporter';
-  /** Cloudflare Turnstile's public site keys, for the security check on votes and suggestions (server/turnstile.ts): the website's, and the phone apps'. Signed in only. */
+  /** Cloudflare Turnstile's public site keys, for the security check on votes and suggestions (server/turnstile.ts): the website's, and the phone apps'. Available before sign-in. */
   turnstile?: { web?: string; app?: string };
 }
 
@@ -495,10 +496,11 @@ export function myUnlockedWeapons(): string[] {
   return unlockedWeapons(ownedItems());
 }
 
-async function call<T>(path: string, body?: unknown): Promise<T> {
+async function call<T>(path: string, body?: unknown, turnstileToken?: string): Promise<T> {
   const base = apiBase();
   if (!base) throw new Error(t('Accounts are not available here.'));
   const headers: Record<string, string> = body === undefined ? {} : { 'content-type': 'application/json' };
+  if (turnstileToken) headers['x-turnstile-token'] = turnstileToken;
   const tokens = signsInWithToken();
   const sent = tokens ? await authToken() : null;
   if (sent) headers.authorization = `Bearer ${sent}`;
@@ -666,14 +668,21 @@ export async function signIn(email: string, password: string): Promise<void> {
   await refreshAccount();
 }
 
+async function checkedAccountRequest(action: 'signup' | 'password_reset', body: unknown) {
+  const key = me?.turnstile?.[turnstilePlatform()];
+  if (!key) throw new Error(t('We couldn’t run the security check just now. Please try again.'));
+  const path = action === 'signup' ? '/api/auth/sign-up/email' : '/api/auth/request-password-reset';
+  await withTurnstile(action, key, (token) => call(path, body, token));
+}
+
 export async function signUp(name: string, email: string, password: string): Promise<void> {
-  await call('/api/auth/sign-up/email', { name, email, password });
+  await checkedAccountRequest('signup', { name, email, password });
   await refreshAccount();
 }
 
 /** Email a password reset link (if there's an account for that email; the answer is the same either way). */
 export async function requestPasswordReset(email: string): Promise<void> {
-  await call('/api/auth/request-password-reset', { email });
+  await checkedAccountRequest('password_reset', { email });
 }
 
 /** Set a new password with the token from the reset link. Signs out every device. */

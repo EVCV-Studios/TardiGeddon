@@ -46,6 +46,19 @@ export const NEWS_LANGS: Lang[] = ['en', 'es', 'pt-BR', 'de', 'fr', 'ja'];
 
 export const NEWS: NewsPost[] = [
   {
+    id: '2026-12-27-account-check',
+    date: '2026-12-27',
+    kind: 'update',
+    text: {
+      en: { title: 'Account security', body: ['Email registration and password reset requests now include a security check. On an older app, update or use tardigeddon.com/play.'] },
+      es: { title: 'Seguridad de la cuenta', body: ['El registro por correo y las solicitudes para restablecer la contraseña ahora incluyen una comprobación de seguridad. Actualiza la aplicación o usa tardigeddon.com/play.'] },
+      'pt-BR': { title: 'Segurança da conta', body: ['O cadastro por e-mail e os pedidos de redefinição de senha agora têm uma verificação de segurança. Atualize o aplicativo ou use tardigeddon.com/play.'] },
+      de: { title: 'Kontosicherheit', body: ['Bei der Registrierung per E-Mail und beim Anfordern eines neuen Passworts gibt es jetzt eine Sicherheitsprüfung. Aktualisiere die App oder nutze tardigeddon.com/play.'] },
+      fr: { title: 'Sécurité du compte', body: ['Un contrôle de sécurité protège désormais les inscriptions par e-mail et les demandes de réinitialisation du mot de passe. Mets à jour ton application ou utilise tardigeddon.com/play.'] },
+      ja: { title: 'アカウントの安全対策', body: ['メールでの登録とパスワード再設定の申請にセキュリティチェックを追加しました。古いアプリをお使いの場合は、更新するか tardigeddon.com/play をご利用ください。'] },
+    },
+  },
+  {
     id: '2026-12-17-rewards',
     date: '2026-12-17',
     kind: 'update',
