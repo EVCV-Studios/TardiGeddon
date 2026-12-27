@@ -32,8 +32,8 @@
 #   put the site in a frame (no clickjacking of the shop or account pages).
 #   The exceptions: the giveaway entry form (Sociamonials, app.socialmi.co.uk) on /giveaway,
 #   and Cloudflare Turnstile (challenges.cloudflare.com: its script and its frame),
-#   which the game loads only when a signed-in player opens the Roadmap, to check a
-#   vote or an idea comes from a real player (docs/ROADMAP.md). Turnstile needs only
+#   loaded on email registration and password reset requests and when
+#   signed-in players open the Roadmap (docs/SECURITY.md). Turnstile needs only
 #   script-src and frame-src (connect-src is for its pre-clearance mode, which we don't use).
 # - HSTS: browsers only ever use HTTPS for tardigeddon.com.
 # Keep in step with docs/SECURITY.md when adding anything third-party.

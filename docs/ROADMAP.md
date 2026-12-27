@@ -117,8 +117,8 @@ How it's set up (`server/turnstile.ts`):
   published **always-pass test keys** are used, so you can try it all locally
   with `npm run dev` and `npm run server` (with `DATABASE_URL`). Real keys work
   on `localhost` too.
-- The game loads Cloudflare's script **only when a signed-in player opens the
-  Roadmap**, never for signed-out players and not at all otherwise. In the
+- The game loads Cloudflare's script when a signed-in player opens the
+  Roadmap or a player submits an email signup or password reset request. In the
   apps, if it can't load, the game says so and points to tardigeddon.com/play.
 - The Content-Security-Policy in `site/public/_headers` allows
   `https://challenges.cloudflare.com` for scripts and frames (that's all
@@ -139,7 +139,7 @@ How it's set up (`server/turnstile.ts`):
                    TURNSTILE_APP_SITE_KEY=… TURNSTILE_APP_SECRET_KEY=…
    ```
 
-   (The site keys reach the game through `/api/me`, signed in only; nothing is
+   (The site keys reach the game through `/api/me`, even before sign-in; nothing is
    needed at build time, and secrets never leave the server.) A platform is
    only on when both its keys are set.
 3. `npm run deploy:server`, so the server has the roadmap tables and routes (it makes them

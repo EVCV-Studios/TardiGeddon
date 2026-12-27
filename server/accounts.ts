@@ -443,7 +443,7 @@ export async function createAccounts(
     if (origin && origins.has(origin)) {
       res.setHeader('access-control-allow-origin', origin);
       res.setHeader('access-control-allow-credentials', 'true');
-      res.setHeader('access-control-allow-headers', signsInWithToken(origin) ? 'content-type, authorization' : 'content-type');
+      res.setHeader('access-control-allow-headers', signsInWithToken(origin) ? 'content-type, authorization, x-turnstile-token' : 'content-type, x-turnstile-token');
       res.setHeader('access-control-allow-methods', 'GET, POST, OPTIONS');
       res.setHeader('vary', 'origin');
     }
@@ -803,8 +803,8 @@ export async function createAccounts(
     }
     const r = await turnstile.verify(body?.turnstileToken, clientIp(req), action, platform);
     if (r.ok) return true;
-    if (r.reason === 'unconfigured') json(res, 503, { error: tk('Voting and suggestions are not available right now. Please try again later.') });
-    else if (r.reason === 'unavailable') json(res, 503, { error: tk('We couldn’t run the security check just now. Please try again.') });
+    if (r.reason === 'unconfigured' && (action === 'roadmap_vote' || action === 'suggestion')) json(res, 503, { error: tk('Voting and suggestions are not available right now. Please try again later.') });
+    else if (r.reason === 'unavailable' || r.reason === 'unconfigured') json(res, 503, { error: tk('We couldn’t run the security check just now. Please try again.') });
     else json(res, 403, { error: tk('The security check didn’t pass. Please try again.') });
     return false;
   }
@@ -1492,6 +1492,17 @@ export async function createAccounts(
           res.on('finish', () => {
             if (res.statusCode >= 400) console.warn(`auth: ${req.method} ${path} -> ${res.statusCode} (origin ${req.headers.origin ?? 'none'})`);
           });
+          if (req.method === 'POST' && (path === '/api/auth/sign-up/email' || path === '/api/auth/request-password-reset')) {
+            const origin = req.headers.origin;
+            const platform = origin === 'https://app.tardigeddon.com' || origin === 'capacitor://app.tardigeddon.com' ? 'app' : 'web';
+            const action = path === '/api/auth/sign-up/email' ? 'signup' : 'password_reset';
+            const token = req.headers['x-turnstile-token'];
+            if (!token || !fromGame(req)) {
+              json(res, 403, { error: tk('Please use the game at tardigeddon.com.') });
+              return true;
+            }
+            if (!(await turnstilePassed(req, res, { platform, turnstileToken: token }, action))) return true;
+          }
           await authHandler(req, res);
         } else if (path === '/api/ws-ticket' && req.method === 'POST') {
           await wsTicket(req, res);
@@ -1587,9 +1598,9 @@ export async function createAccounts(
           // Coin packs can be bought in the Android app (Google Play Billing).
           if (play) me.playBilling = true;
           if (appStore) me.appStore = true;
-          // The security check's public site keys, for voting and suggestions (signed in only).
+          // The security check's public site keys, including signed-out account requests.
           const siteKeys = turnstile.siteKeys();
-          if (user && (siteKeys.web || siteKeys.app)) me.turnstile = siteKeys;
+          if (siteKeys.web || siteKeys.app) me.turnstile = siteKeys;
           if (isAdmin(user)) me.admin = true;
           json(res, 200, me);
         } else if (path === '/api/gift/buy' && req.method === 'POST') {

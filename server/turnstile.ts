@@ -1,4 +1,4 @@
-// Cloudflare Turnstile: the check that a vote or a suggestion comes from a real
+// Cloudflare Turnstile: the check that an account request, vote or suggestion comes from a real
 // player using the game, not a script. The game shows a widget (src/ui/turnstile.ts),
 // which gives a one-use token; the server asks Cloudflare whether it's good
 // before doing anything (docs/SECURITY.md, docs/ROADMAP.md).
@@ -14,10 +14,10 @@
 import { randomUUID } from 'node:crypto';
 
 /** What a token is for: the widget on the page sets it, and we check it came back. */
-export type TurnstileAction = 'roadmap_vote' | 'suggestion';
+export type TurnstileAction = 'roadmap_vote' | 'suggestion' | 'signup' | 'password_reset';
 export type TurnstilePlatform = 'web' | 'app';
 
-export const TURNSTILE_ACTIONS: TurnstileAction[] = ['roadmap_vote', 'suggestion'];
+export const TURNSTILE_ACTIONS: TurnstileAction[] = ['roadmap_vote', 'suggestion', 'signup', 'password_reset'];
 
 export interface TurnstileEnv {
   /** The website widget's keys (the site key is public: it goes to the game). */
